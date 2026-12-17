@@ -160,13 +160,13 @@
 	<div class="form-grupo"> 
   	
   	<label class="titulo"> Datos Inventario </label>
-		<div class="nota-informativa nota-informativa-compacta" role="note"><span class="nota-informativa-icono" aria-hidden="true">i</span><div><strong>Control de stock:</strong><p>si lo marca, informe el Stock Actual; al llegar a 0 aparecerá agotado y no podrá añadirse al pedido.</p></div></div>
+		<div class="nota-informativa nota-informativa-compacta" role="note"><span class="nota-informativa-icono" aria-hidden="true">i</span><div><strong>Control de stock:</strong><p>si lo marca, informe el Stock Actual inicial en el alta; al llegar a 0 aparecerá agotado y no podrá añadirse al pedido. Después, el stock solo cambia desde Gestión de Inventario y los pedidos y recepciones.</p></div></div>
 
 		<div class="form-fila">
 		
   			<div class="form-campo-200"> 
   				<label class="label"> Stock Actual <span *ngIf="producto.proConSto" class="obligatorio">*</span> </label> 
-<input type="number" min="0" step="1" [ngModel]="producto.proStoAct" (ngModelChange)="producto.proStoAct = normalizarStock($event)" name="proStoAct" [required]="producto.proConSto">
+<input type="number" min="0" step="1" [ngModel]="producto.proStoAct" (ngModelChange)="producto.proStoAct = normalizarStock($event)" name="proStoAct" [required]="producto.proConSto && modoFormulario === 'insertar'" [disabled]="modoFormulario !== 'insertar'">
   			</div>
 
   			<div class="form-campo-200"> 

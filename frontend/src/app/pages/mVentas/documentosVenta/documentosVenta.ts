@@ -35,6 +35,8 @@ import { PersonaService } from '../../../services/persona.service';
 import { ProductoService } from '../../../services/producto.service';
 import { ServicioService } from '../../../services/servicio.service';
 import { MallaService } from '../../../services/malla.service';
+import { ComponenteService } from '../../../services/componente.service';
+import { Componente } from '../../../interfaces/componente.interface';
 @Component({
   selector: 'DocumentosVenta',
   providers: [{provide:DocumentoVentaService,useFactory:()=>inject(ActivatedRoute).snapshot.data['modulo']==='compras'?inject(DocumentoCompraService):new DocumentoVentaService(inject(HttpClient))}],
@@ -61,6 +63,8 @@ export class DocumentosVenta {
  quitarFiltroResumen(){this.filtroResumen='';this.router.navigate([],{relativeTo:this.route,queryParams:{filtro:null,documento:null,empresa:null},queryParamsHandling:'merge',replaceUrl:true});this.consultar();}
 
  private pdfRegistro=inject(DocumentoRegistroPdfService);
+ private componenteService=inject(ComponenteService);
+ componentesDestino: Componente[] = [];
  get documentoImprimible():DocumentoVenta|null {
   if(this.registroEmpleado||this.operacionCompra)return null;
   if(this.vista==='tabla')return this.seleccionado?.dovId?this.seleccionado:null;
@@ -400,6 +404,9 @@ export class DocumentosVenta {
     l.dvdDes = c.descuento;
     l.dvdIva = c.iva;
     l.dvdDurUni = c.duracion;
+    // Un artículo nuevo parte de su receta completa y sin tamaño elegido.
+    l.dvdTam = null;
+    l.dvdCmpSel = null;
     this.linea(l);
   }
   linea(l: DocumentoVentaDetalle) {
@@ -515,11 +522,14 @@ export class DocumentosVenta {
   private enriquecerPersonas(documentos: DocumentoVenta[]): DocumentoVenta[] { return documentos.map(documento => ({...documento, personaNomCom: documento.personaNomCom || this.nombrePersona(documento.perId)})); }
   prepararRecepcion(){
     if(!this.seleccionado)return;const d=this.seleccionado;
-    this.apiCompras.recibidas(d.dovId).subscribe({next:r=>{this.recepcionLineas=d.detalles.map(l=>({...l,pendiente:l.dvdCan-(r[l.dvdId]||0),cantidad:0,productoDestinoId:d.proveedorEmpresaId?null:l.proId}));this.numeroProveedorOperacion='';this.operacionCompra='recepcion';},error:e=>this.error(e)});
+    this.componenteService.listar().subscribe({next:c=>this.componentesDestino=c.filter(x=>x.cmpTipMov!=='B'),error:e=>this.error(e)});
+    this.apiCompras.recibidas(d.dovId).subscribe({next:r=>{this.recepcionLineas=d.detalles.map(l=>({...l,pendiente:l.dvdCan-(r[l.dvdId]||0),cantidad:0,destinoStock:!d.proveedorEmpresaId&&l.proId?'P:'+l.proId:null}));this.numeroProveedorOperacion='';this.operacionCompra='recepcion';},error:e=>this.error(e)});
   }
+  // El destino de stock de una línea recibida se codifica como 'P:<producto>' o 'C:<componente>'.
+  private destino(valor:string|null,clase:'P'|'C'):number|null{return valor?.startsWith(clase+':')?Number(valor.slice(2)):null;}
   guardarRecepcion(){
     if(!this.validarFormulario(true))return;
-    if(!this.seleccionado)return;const lineas=this.recepcionLineas.filter(l=>l.cantidad>0).map(l=>({lineaId:l.dvdId,cantidad:l.cantidad,productoDestinoId:l.productoDestinoId||null}));
+    if(!this.seleccionado)return;const lineas=this.recepcionLineas.filter(l=>l.cantidad>0).map(l=>({lineaId:l.dvdId,cantidad:l.cantidad,productoDestinoId:this.destino(l.destinoStock,'P'),componenteDestinoId:this.destino(l.destinoStock,'C')}));
     if(!lineas.length){avisarAplicacion('Indique al menos una cantidad recibida.');return;}
     this.ejecutarOperacionCompra(this.apiCompras.recibir(this.seleccionado.dovId,{fecha:this.fechaOperacion,numeroProveedor:this.numeroProveedorOperacion,lineas}));
   }

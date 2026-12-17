@@ -43,6 +43,7 @@ import { Personas } from './pages/mPersonas/personas/personas';
 import { ComplementosPersona } from './pages/mPersonas/complementosPersona/complementosPersona';
 import { Productos } from './pages/mProductos/productos/productos';
 import { Componentes } from './pages/mProductos/componentes/componentes';
+import { Inventario } from './pages/mProductos/inventario/inventario';
 import { Promociones } from './pages/mProductos/promociones/promociones';
 import { Servicios } from './pages/mServicios/servicios/servicios';
 import { DocumentosVenta } from './pages/mVentas/documentosVenta/documentosVenta';
@@ -331,6 +332,7 @@ export const routes: Routes = [
 
   { path: 'productos/componentes', component: Componentes, canActivate: [authGuard], title: 'Componentes' },
   { path: 'productos/gestionComponentes', component: Componentes, canActivate: [authGuard], data: { modoGestion: true }, title: 'Gestión de Componentes' },
+  { path: 'productos/inventario', component: Inventario, canActivate: [authGuard], title: 'Gestión de Inventario' },
   { path: 'productos/promociones', component: Promociones, canActivate: [authGuard], title: 'Registro de Promociones' },
   { path: 'productos/gestionPromociones', component: Promociones, canActivate: [authGuard], data: { modoGestion: true }, title: 'Gestión de Promociones' },
 

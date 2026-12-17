@@ -139,6 +139,8 @@ Los SID, números, URLs y rutas no se consideran contraseñas, aunque deben gest
 
 ## 11. Imágenes, módulos y pagos
 
+Los factores `PRODUCTOS / FACTOR_TAMANO_PORCION`, `_MEDIA`, `_ENTERA`, `_PEQUENA`, `_MEDIANA`, `_GRANDE` y `_XL` multiplican la receta de componentes de un producto vendido en ese tamaño (valores iniciales 0,125 · 0,5 · 1 · 0,75 · 1 · 1,5 · 2). Admiten un número mayor que 0 y como máximo 100; sin parámetro activo se aplica 1. Se crean al arrancar y al dar de alta una empresa. Véase [Inventario](../backend/docs/INVENTARIO.md).
+
 RUTA_IMAGENES se configura en ADMINISTRACION, PRODUCTOS y SERVICIOS con la raíz común de imágenes de la empresa. El backend añade empresa y tipo. RUTA_DOCUMENTOS_MODULOS, en ADMINISTRACION, guarda los adjuntos del maestro de módulos. Véase [ficheros e imágenes](../backend/docs/FICHEROS_IMAGENES.md).
 
 Los ocho parámetros PAGO_BIZUM_* se detallan en [Configuración](../backend/docs/CONFIGURACION.md). El pago con Redsys requiere credenciales válidas, un terminal Bizum y URL públicas de retorno y notificación; activar el parámetro por sí solo no completa la puesta en marcha. La clave de firma se cifra y enmascara. El mismo documento explica REQUERIR_CLAVE_MODIFICACION_CADENA y CLAVE_MODIFICACION_CADENA; esta última es una clave operativa y no comparte la protección de credenciales.

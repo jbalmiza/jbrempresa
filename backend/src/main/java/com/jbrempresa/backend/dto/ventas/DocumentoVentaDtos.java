@@ -29,7 +29,9 @@ public final class DocumentoVentaDtos {
             @NotNull @Positive Integer dvdCan,
             @NotNull @PositiveOrZero BigDecimal dvdPre,
             @NotNull @DecimalMin("0") @DecimalMax("100") BigDecimal dvdDes,
-            @NotNull @DecimalMin("0") @DecimalMax("100") BigDecimal dvdIva) {
+            @NotNull @DecimalMin("0") @DecimalMax("100") BigDecimal dvdIva,
+            @Size(max = 20) String dvdTam,
+            @Size(max = 1000) String dvdCmpSel) {
         public DocumentoVentaDetalle entidad() {
             DocumentoVentaDetalle d = new DocumentoVentaDetalle();
             d.setDvdTipLin(dvdTipLin);
@@ -40,6 +42,8 @@ public final class DocumentoVentaDtos {
             d.setDvdPre(dvdPre);
             d.setDvdDes(dvdDes);
             d.setDvdIva(dvdIva);
+            d.setDvdTam(dvdTam);
+            d.setDvdCmpSel(dvdCmpSel);
             return d;
         }
     }
@@ -86,11 +90,11 @@ public final class DocumentoVentaDtos {
     public record DetalleSalida(
             Long dvdId, Long dovId, String dvdTipLin, Long proId, Long serId,
             String dvdNom, String dvdObs, Integer dvdCan, BigDecimal dvdPre, BigDecimal dvdDes,
-            BigDecimal dvdIva, BigDecimal dvdImp, Integer dvdDurUni, Integer dvdDurTot) {
+            BigDecimal dvdIva, BigDecimal dvdImp, Integer dvdDurUni, Integer dvdDurTot, String dvdTam, String dvdCmpSel) {
         public static DetalleSalida desde(DocumentoVentaDetalle d) {
             return new DetalleSalida(d.getDvdId(), d.getDovId(), d.getDvdTipLin(), d.getProId(), d.getSerId(),
                     d.getDvdNom(), d.getDvdObs(), d.getDvdCan(), d.getDvdPre(), d.getDvdDes(), d.getDvdIva(), d.getDvdImp(),
-                    d.getDvdDurUni(), d.getDvdDurTot());
+                    d.getDvdDurUni(), d.getDvdDurTot(), d.getDvdTam(), d.getDvdCmpSel());
         }
     }
 

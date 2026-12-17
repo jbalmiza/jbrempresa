@@ -28,6 +28,7 @@ Los registros `CAMBIOS.md` son históricos. Sirven para saber qué se modificó,
 - [Guía de uso](../frontend/docs/GUIA_USO.md)
 - [Catálogo y experiencia de pedido](../frontend/docs/CATALOGO.md)
 - [Promociones en la interfaz](../frontend/docs/PROMOCIONES.md)
+- [Gestión de Inventario](../frontend/docs/INVENTARIO.md)
 - [Avisos y alertas](../frontend/docs/AVISOS_ALERTAS.md)
 - [Mensajería interna](../frontend/docs/MENSAJERIA_INTERNA.md)
 - [Recursos y agendas](../frontend/docs/RECURSOS.md)
@@ -50,6 +51,7 @@ Los registros `CAMBIOS.md` son históricos. Sirven para saber qué se modificó,
 - [Contrato API](../backend/docs/API.md)
 - [Inventario de endpoints](../backend/docs/API_INVENTARIO.md) — generado.
 - [Modelo de datos](../backend/docs/MODELO_DATOS.md)
+- [Inventario de productos y componentes](../backend/docs/INVENTARIO.md)
 - [Inventario de entidades](../backend/docs/MODELO_INVENTARIO.md) — generado.
 - [Seguridad y autorización](../backend/docs/SEGURIDAD.md)
 - [Pruebas](../backend/docs/PRUEBAS.md)

@@ -1,5 +1,32 @@
 # Cambios del backend
 
+## 2026-12-17 — Inventario de productos y componentes
+
+- Decisiones confirmadas por el usuario:
+  - El stock se informa en Registro solo en el alta y después cambia desde Gestión de Inventario y los procesos.
+  - El alcance incluye componentes con consumo automático.
+  - Los extras consumen la nueva «cantidad por extra» del componente.
+  - Factor de consumo por tamaño en parámetros de PRODUCTOS.
+  - Sin stock suficiente de un componente se bloquea la venta.
+  - Todos los pedidos de venta mueven inventario, sea cual sea su origen.
+  - Equivalente en Compras: la recepción puede dar entrada a un producto o a un componente.
+- Nueva entidad `MovimientoInventario` (`movimientos_inventario`) e `InventarioService` como único punto que modifica `pro_sto_act` y `cmp_sto_act`, sin crear versiones del maestro. `InventarioController` publica `/inventario` con permiso PRODUCTOS.
+- Componentes: `cmp_con_sto`, `cmp_uni_med`, `cmp_sto_act`, `cmp_sto_min` y `cmp_can_ext`. Líneas de venta: `dvd_tam` y `dvd_cmp_sel`, también en `DetalleEntrada` y `DetalleSalida`. Compras: `componente_destino_id` y `RecepcionLinea.componenteDestinoId`.
+- El catálogo, el Registro de Ventas, las conversiones, la baja, la reactivación, la eliminación y la cancelación Bizum sincronizan el consumo por diferencias. Se retiran los métodos de stock de `ProductoService`. Modificar o deshacer un producto o componente conserva el stock vigente; el alta registra `STOCK_INICIAL`; eliminar el maestro elimina sus movimientos.
+- Parámetros `PRODUCTOS / FACTOR_TAMANO_*` creados al arrancar y al dar de alta una empresa, con validación en `ParametroController`.
+- Migración `20261217_inventario.sql`, aplicada a la base local. Incluye un saldo inicial `VENTA` para el único pedido de catálogo activo con productos controlados (empresa 4, PED-000001).
+- Directiva BE-DIR-056 y documento [Inventario](INVENTARIO.md); actualizados Módulos, API, Modelo de datos, Catálogo, Limitaciones (LIM-12), Manual de parámetros y Glosario. En API se sustituye el contrato obsoleto de `/compras` por la referencia a `/documentos-compra`.
+- Verificaciones:
+  - Compilación Maven y batería completa de pruebas: 126 correctas, incluidas 7 nuevas de `InventarioServiceTest` (receta, extras y factor; diferencias; devolución; bloqueo sin stock; recuento) y las adaptadas de recepción y catálogo.
+  - Reinicio del backend y migración aplicada.
+  - Prueba HTTP como jefe4: listado, entrada, recuento, salida decimal rechazada (400), salida excesiva rechazada (409) y acceso sin token rechazado (403). Quedan dos movimientos de prueba en el producto 111 de la empresa 4.
+  - Comprobación documental.
+- Revisión de directivas:
+  - Registro y Gestión: las operaciones están solo en Gestión.
+  - Ventas y Compras: equivalencia consultada y aplicada a la recepción.
+  - Las funciones están disponibles para todas las empresas.
+  - Decisiones planteadas de una en una.
+
 ## 2026-09-30 — Gestión de ventas propias del empleado
 
 - La consulta ya limitada por autor del alta se utiliza en Registro y Gestión. Histórico, baja y reactivación comprueban también la titularidad del pedido antes de operar; otros pedidos y tipos documentales continúan rechazados.

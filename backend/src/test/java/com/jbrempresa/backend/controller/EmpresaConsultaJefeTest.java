@@ -4,7 +4,7 @@ import java.util.*;import org.junit.jupiter.api.*;import org.springframework.sec
 import com.jbrempresa.backend.security.*;import com.jbrempresa.backend.entity.*;import com.jbrempresa.backend.repository.*;import com.jbrempresa.backend.service.ImagenService;import com.jbrempresa.backend.core.config.ConfiguracionBeneficioProductosService;
 class EmpresaConsultaJefeTest {
  final EmpresaRepository empresas=mock(EmpresaRepository.class);final EmpresaMovimientoRepository movimientos=mock(EmpresaMovimientoRepository.class);final AccesoPerfilService acceso=mock(AccesoPerfilService.class);
- final EmpresaController controller=new EmpresaController(empresas,mock(ImagenService.class),acceso,movimientos,mock(DomicilioRepository.class),mock(ConfiguracionBeneficioProductosService.class));
+ final EmpresaController controller=new EmpresaController(empresas,mock(ImagenService.class),acceso,movimientos,mock(DomicilioRepository.class),mock(ConfiguracionBeneficioProductosService.class),mock(com.jbrempresa.backend.core.config.ConfiguracionInventarioProductosService.class));
  final JwtUser usuario=new JwtUser("jefe","",1L,3L,2L);
  @BeforeEach void preparar(){SecurityContextHolder.getContext().setAuthentication(new UsernamePasswordAuthenticationToken(usuario,null,List.of()));Perfil perfil=new Perfil();perfil.setPerNom("Jefe");when(acceso.perfil(usuario)).thenReturn(perfil);Empresa e=new Empresa();e.setEmpId(3L);e.setEmpAct("true");when(empresas.findById(3L)).thenReturn(Optional.of(e));when(empresas.findByEmpId(3L)).thenReturn(Optional.of(e));when(empresas.save(any())).thenAnswer(i->i.getArgument(0));}
  @AfterEach void limpiar(){SecurityContextHolder.clearContext();}

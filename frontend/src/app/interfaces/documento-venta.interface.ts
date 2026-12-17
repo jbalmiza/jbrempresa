@@ -13,6 +13,8 @@ export interface DocumentoVentaDetalle {
   dvdImp: number;
   dvdDurUni: number;
   dvdDurTot: number;
+  dvdTam?: string | null;
+  dvdCmpSel?: string | null;
   referencia?: number;
 }
 export interface DocumentoVenta {

@@ -7,6 +7,7 @@ Estado: índice vigente. Revisión estructural: 2026-09-24. Entrada general: [Do
 - [Guía de uso](GUIA_USO.md)
 - [Catálogo](CATALOGO.md)
 - [Promociones](PROMOCIONES.md)
+- [Gestión de Inventario](INVENTARIO.md)
 - [Avisos y alertas](AVISOS_ALERTAS.md)
 - [Mensajería interna](MENSAJERIA_INTERNA.md)
 - [Recursos y agendas](RECURSOS.md)

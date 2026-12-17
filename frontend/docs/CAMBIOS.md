@@ -1,5 +1,25 @@
 # Cambios del frontend
 
+## 2026-12-17 — Gestión de Inventario
+
+- Nueva pantalla Productos › Gestión de Productos › **Gestión de Inventario** (`productos/inventario`).
+  - Una sola tabla visible, que cambia entre productos, componentes y movimientos.
+  - Acciones Consultar, Ver, Entrada, Salida, Recuento e Histórico.
+  - Formulario con Datos Identificación (incluido Id Histórico), Datos Artículo, Datos Operación y Datos Movimiento.
+  - Validación de obligatorios con foco y diálogos comunes. Servicio `InventarioService` e interfaz `inventario.interface.ts`.
+- Registro de Productos: Stock Actual solo editable en Insertar; la nota informativa explica la gestión posterior, también en Gestión de Productos.
+- Componentes: apartado Datos Inventario (Control Stock, Unidad Medida obligatoria con control, Stock Actual solo en alta, Stock Mínimo, Cantidad por extra) y columnas declaradas en la tabla.
+- Recepción de Compras: la columna *Entrada en stock propio* agrupa productos y componentes y envía `productoDestinoId` o `componenteDestinoId`.
+- Editor de Ventas: las líneas conservan `dvdTam` y `dvdCmpSel` y los restablecen al cambiar el artículo.
+- Manual de uso regenerado, con descripciones de Entrada, Salida, Recuento y del cambio de tabla en el generador.
+- Directiva FE-DIR-074 y documento [Gestión de Inventario](INVENTARIO.md); actualizados Guía de uso y Catálogo.
+- Verificaciones:
+  - Comprobación TypeScript y compilación Angular de desarrollo.
+  - Generación y verificación del manual: 270 apartados en 97 rutas.
+  - Prueba HTTP del contrato desde el backend.
+  - Comprobación documental.
+  - La pantalla no se ha revisado visualmente en el navegador.
+
 ## 2026-10-02 — Estado inicial del menú de Empleados
 
 - Al entrar en Empleados queda desplegado únicamente Gestión. Registro y Documentación se pueden abrir y cerrar normalmente; una ruta interna despliega su grupo activo. Se incorpora FE-DIR-073.

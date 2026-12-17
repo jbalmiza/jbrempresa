@@ -40,7 +40,7 @@ Productos incorpora `pro_nov`, `pro_mej_pre` y `pro_out`; Servicios incorpora `s
 
 ## Productos, servicios y ficheros
 
-`Producto` contiene tipo, nombre, descripcion, precios/clasificacion, stock, visibilidad, imagen y auditoria. `Servicio` contiene tipo, nombre, descripcion, duracion, precio, visibilidad, imagen y auditoria. Ambos se agrupan en el catalogo por tipo.
+`Producto` contiene tipo, nombre, descripcion, precios/clasificacion, stock, visibilidad, imagen y auditoria. `Componente` añade control de stock, unidad, stock actual y minimo y cantidad por extra. `MovimientoInventario` registra cada variacion de stock de ambos con causa y documento de origen; el stock no se versiona con el maestro ([Inventario](INVENTARIO.md)). `Servicio` contiene tipo, nombre, descripcion, duracion, precio, visibilidad, imagen y auditoria. Ambos se agrupan en el catalogo por tipo.
 
 `Adjunto` vincula metadatos y ruta fisica con empresa, modulo, entidad y registro. Solo un adjunto compatible debe actuar como imagen principal; al marcarlo se actualiza la referencia de imagen de la entidad.
 
@@ -48,7 +48,7 @@ Productos incorpora `pro_nov`, `pro_mej_pre` y `pro_out`; Servicios incorpora `s
 
 ## Ventas y compras
 
-`DocumentoVenta` es la cabecera comun de `PRE`, `PED`, `ALB` y `FAC`. `DocumentoVentaDetalle` contiene productos/servicios, cantidad, precio, importe y observaciones. `DocumentoVentaMovimiento` conserva el historico y la referencia entre documentos. La posicion, modalidad, ubicacion, fila, columna, direccion de envio y observaciones viven en el documento cuando aplican.
+`DocumentoVenta` es la cabecera comun de `PRE`, `PED`, `ALB` y `FAC`. `DocumentoVentaDetalle` contiene productos/servicios, cantidad, precio, importe, observaciones, tamaño vendido (`dvd_tam`) y componentes elegidos (`dvd_cmp_sel`). `DocumentoVentaMovimiento` conserva el historico y la referencia entre documentos. La posicion, modalidad, ubicacion, fila, columna, direccion de envio y observaciones viven en el documento cuando aplican.
 
 `Compra` representa el documento de compras con proveedor/persona, fechas, estado, importes, activo y auditoria.
 

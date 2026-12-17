@@ -306,6 +306,19 @@ Ver [contrato y permisos](API.md). Cada controlador enlazado define validación,
 |---|---|---|---|
 | GET | `/api/hello` | `String` | `hello()` |
 
+## InventarioController
+
+[Fuente](../src/main/java/com/jbrempresa/backend/controller/InventarioController.java).
+
+| Método | Ruta | Salida Java | Operación y parámetros Java |
+|---|---|---|---|
+| GET | `/inventario/{clase}` | `List<InventarioDtos.Articulo>` | `articulos(@PathVariable String clase)` |
+| GET | `/inventario/movimientos` | `List<MovimientoInventario>` | `movimientos()` |
+| GET | `/inventario/{clase}/{id}/movimientos` | `List<MovimientoInventario>` | `movimientosArticulo(@PathVariable String clase, @PathVariable Long id)` |
+| POST | `/inventario/{clase}/{id}/entrada` | `MovimientoInventario` | `entrada(@PathVariable String clase, @PathVariable Long id, @Valid @RequestBody InventarioDtos.Operacion operacion)` |
+| POST | `/inventario/{clase}/{id}/salida` | `MovimientoInventario` | `salida(@PathVariable String clase, @PathVariable Long id, @Valid @RequestBody InventarioDtos.Operacion operacion)` |
+| POST | `/inventario/{clase}/{id}/recuento` | `MovimientoInventario` | `recuento(@PathVariable String clase, @PathVariable Long id, @Valid @RequestBody InventarioDtos.Recuento recuento)` |
+
 ## MallaController
 
 [Fuente](../src/main/java/com/jbrempresa/backend/controller/MallaController.java).

@@ -74,6 +74,7 @@ Fuente: [app.routes.ts](../src/app/app.routes.ts). Las rutas con `authGuard` req
 | `/productos/productos` | Productos | authGuard |
 | `/productos/componentes` | Componentes | authGuard |
 | `/productos/gestionComponentes` | Componentes | authGuard |
+| `/productos/inventario` | Inventario | authGuard |
 | `/productos/promociones` | Promociones | authGuard |
 | `/productos/gestionPromociones` | Promociones | authGuard |
 | `/servicios/servicios` | Servicios | authGuard |

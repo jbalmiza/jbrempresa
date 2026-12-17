@@ -18,7 +18,7 @@ class CatalogoTamanoPedidoTest {
         var promociones=mock(PromocionCalculoService.class);var componentes=mock(ComponenteRepository.class);
         var relaciones=mock(ProductoComponenteRepository.class);
         var servicio=new CatalogoService(parametros,mock(EmpresaRepository.class),productos,mock(ServicioRepository.class),personas,
-                documentos,detalles,mock(CatalogoPosicionRepository.class),numerador,mock(ProductoService.class),mock(MallaService.class),
+                documentos,detalles,mock(CatalogoPosicionRepository.class),numerador,mock(InventarioService.class),mock(MallaService.class),
                 mock(TipoArticuloRepository.class),mock(AvisoAlertaService.class),mock(AsignacionPedidoService.class),
                 mock(FacturacionPedidoService.class),relaciones,componentes,mock(PromocionRepository.class),promociones);
         Parametro activo=new Parametro();activo.setParAct(true);activo.setParVal("true");
@@ -46,7 +46,7 @@ class CatalogoTamanoPedidoTest {
     }
     @Test void rechazaPedidoDeProductoNoDisponibleHoyAntesDeDescontarStock() {
         var parametros=mock(ParametroRepository.class);var productos=mock(ProductoRepository.class);
-        var stock=mock(ProductoService.class);
+        var stock=mock(InventarioService.class);
         var servicio=new CatalogoService(parametros,mock(EmpresaRepository.class),productos,mock(ServicioRepository.class),
                 mock(PersonaRepository.class),mock(DocumentoVentaRepository.class),mock(DocumentoVentaDetalleRepository.class),
                 mock(CatalogoPosicionRepository.class),mock(NumeradorDocumentoVentaService.class),stock,mock(MallaService.class),
@@ -70,7 +70,7 @@ class CatalogoTamanoPedidoTest {
         var parametros=mock(ParametroRepository.class);var productos=mock(ProductoRepository.class);
         var personas=mock(PersonaRepository.class);var documentos=mock(DocumentoVentaRepository.class);
         var detalles=mock(DocumentoVentaDetalleRepository.class);var numerador=mock(NumeradorDocumentoVentaService.class);
-        var promociones=mock(PromocionCalculoService.class);var stock=mock(ProductoService.class);
+        var promociones=mock(PromocionCalculoService.class);var stock=mock(InventarioService.class);
         var facturacion=mock(FacturacionPedidoService.class);
         var servicio=new CatalogoService(parametros,mock(EmpresaRepository.class),productos,mock(ServicioRepository.class),personas,
                 documentos,detalles,mock(CatalogoPosicionRepository.class),numerador,stock,mock(MallaService.class),
@@ -96,7 +96,8 @@ class CatalogoTamanoPedidoTest {
         assertThat(linea.getValue().getDvdNom()).isEqualTo("Pizza · Grande");
         assertThat(linea.getValue().getDvdPre()).isEqualByComparingTo("10");
         verify(promociones).calcular(eq(3L),argThat(ls->ls.size()==1 && ls.get(0).precioUnitario().compareTo(new BigDecimal("11"))==0),eq("CATALOGO"));
-        verify(stock).descontarStock(3L,7L,2,"CATALOGO");
+        verify(stock).sincronizarPedido(eq(pedido),anyList(),eq("CATALOGO"));
+        assertThat(linea.getValue().getDvdTam()).isEqualTo("GRANDE");assertThat(linea.getValue().getDvdCmpSel()).isEmpty();
         if(diferir){assertThat(pedido.getDovEst()).isEqualTo("PENDIENTE_PAGO");verifyNoInteractions(facturacion);servicio.activarPedidoCobrado(pedido);verify(facturacion).generar(eq(pedido),anyList(),eq("REDSYS_BIZUM"));assertThat(pedido.getDovPag()).isTrue();}else verify(facturacion).generar(eq(pedido),anyList(),eq("CATALOGO"));
     }
 }

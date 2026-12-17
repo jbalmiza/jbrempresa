@@ -21,12 +21,15 @@ public class ProductoService {
     private final MallaService mallaService;
     private final ProductoComponenteRepository componentesProducto;
     private final ComponenteRepository componentes;
+    private final InventarioService inventario;
 
-    public ProductoService(ProductoRepository repository, MallaService mallaService, ProductoComponenteRepository componentesProducto, ComponenteRepository componentes) {
+    public ProductoService(ProductoRepository repository, MallaService mallaService, ProductoComponenteRepository componentesProducto, ComponenteRepository componentes,
+            InventarioService inventario) {
         this.repository = repository;
         this.mallaService = mallaService;
         this.componentesProducto = componentesProducto;
         this.componentes = componentes;
+        this.inventario = inventario;
     }
 
     public Producto obtener(Long empId, Long id) { return vigente(empId, id); }
@@ -50,6 +53,7 @@ public class ProductoService {
         Producto guardado = repository.save(producto);
         guardarComponentes(guardado);
         mallaService.guardarDesdeProducto(guardado);
+        inventario.registrarStockInicial(empId, InventarioService.PRODUCTO, guardado.getProId(), usuario);
         return guardado;
     }
 
@@ -63,6 +67,8 @@ public class ProductoService {
         if (producto.getProVisCat() == null) producto.setProVisCat(anterior.getProVisCat());
         if (producto.getProIma() == null) producto.setProIma(anterior.getProIma());
         comprobarModificable(anterior);
+        // El stock solo cambia mediante Gestión de Inventario y los procesos que generan movimientos.
+        producto.setProStoAct(anterior.getProStoAct());
         anterior.setProAct(false);
         repository.saveAndFlush(anterior);
         producto.setEmpId(empId);
@@ -96,43 +102,7 @@ public class ProductoService {
         return repository.save(producto);
     }
 
-    @Transactional
-    public void descontarStock(Long empId, Long id, int cantidad, String usuario) {
-        entidadStock.find(com.jbrempresa.backend.entity.Empresa.class,empId,jakarta.persistence.LockModeType.PESSIMISTIC_WRITE);
-        Producto actual = vigente(empId, id);
-        if (!Boolean.TRUE.equals(actual.getProConSto())) return;
-        int stock = actual.getProStoAct() == null ? 0 : actual.getProStoAct().intValue();
-        if (cantidad > stock) conflicto("No hay stock suficiente para " + actual.getProNom() + ".");
-        Producto actualizado = new Producto();
-        BeanUtils.copyProperties(actual, actualizado);
-        actualizado.setProStoAct(stock - cantidad);
-        actualizado.setProCauMov("Salida por pedido de catálogo");
-        actualizar(empId, usuario, actualizado);
-    }
 
-    @Transactional
-    public void devolverStock(Long empId, Long id, int cantidad, String usuario) {
-        entidadStock.find(com.jbrempresa.backend.entity.Empresa.class,empId,jakarta.persistence.LockModeType.PESSIMISTIC_WRITE);
-        Producto actual = vigente(empId, id);
-        if (!Boolean.TRUE.equals(actual.getProConSto())) return;
-        Producto actualizado = new Producto();
-        BeanUtils.copyProperties(actual, actualizado);
-        actualizado.setProStoAct((actual.getProStoAct() == null ? 0 : actual.getProStoAct()) + cantidad);
-        actualizado.setProCauMov("Devolución por anulación de pedido de catálogo");
-        actualizar(empId, usuario, actualizado);
-    }
-    @jakarta.persistence.PersistenceContext private jakarta.persistence.EntityManager entidadStock;
-    @Transactional
-    public void ajustarStockRecepcion(Long empId,Long id,int cantidad,String usuario) {
-        entidadStock.find(com.jbrempresa.backend.entity.Empresa.class,empId,jakarta.persistence.LockModeType.PESSIMISTIC_WRITE);
-        Producto actual=vigente(empId,id);
-        entidadStock.refresh(actual,jakarta.persistence.LockModeType.PESSIMISTIC_WRITE);
-        if(!Boolean.TRUE.equals(actual.getProConSto()))return;
-        int stock=Math.addExact(actual.getProStoAct()==null?0:actual.getProStoAct(),cantidad);
-        if(stock<0)conflicto("No hay stock suficiente para revertir esta recepción.");
-        Producto actualizado=new Producto();BeanUtils.copyProperties(actual,actualizado);
-        actualizado.setProStoAct(stock);actualizado.setProCauMov(cantidad>0?"Entrada por recepción de compra":"Reversión de recepción de compra");actualizar(empId,usuario,actualizado);
-    }
     public List<Producto> historico(Long empId, Long id) { vigente(empId, id); return repository.findByEmpIdAndProIdOrderByProFecMovDesc(empId, id).stream().map(this::cargarComponentes).toList(); }
 
     @Transactional
@@ -140,6 +110,7 @@ public class ProductoService {
         vigente(empId, id);
         mallaService.eliminarDesdeProducto(empId, id);
         componentesProducto.deleteByEmpIdAndProId(empId, id);
+        inventario.eliminarMovimientos(empId, InventarioService.PRODUCTO, id);
         repository.deleteAll(repository.findByEmpIdAndProIdOrderByProFecMovDesc(empId, id));
     }
 
@@ -170,9 +141,11 @@ public class ProductoService {
         Producto anterior = repository.findByEmpIdAndProIdAndProIdHis(empId, id, actual.getProIdHis() - 1)
                 .orElseThrow(() -> new RuntimeException("Movimiento anterior no encontrado."));
         componentesProducto.deleteByEmpIdAndProIdAndProIdHis(empId, id, actual.getProIdHis());
+        Integer stockActual = actual.getProStoAct();
         repository.delete(actual);
         repository.flush();
         anterior.setProAct(true);
+        anterior.setProStoAct(stockActual);
         Producto restaurado = repository.save(anterior);
         if ("B".equals(actual.getProTipMov())) mallaService.guardarDesdeProducto(restaurado);
         else mallaService.actualizarDesdeProducto(restaurado);

@@ -134,6 +134,17 @@ public class ParametroController {
                         "El porcentaje de beneficio debe estar entre 0 y menos de 100.");
             }
         }
+        if (com.jbrempresa.backend.core.config.ConfiguracionInventarioProductosService.esFactor(parametro.getParMod(), parametro.getParCod())) {
+            try {
+                java.math.BigDecimal factor = new java.math.BigDecimal(parametro.getParVal().trim().replace(',', '.'));
+                if (factor.signum() <= 0 || factor.compareTo(new java.math.BigDecimal("100")) > 0) {
+                    throw new NumberFormatException();
+                }
+            } catch (NullPointerException | NumberFormatException ex) {
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                        "El factor de consumo por tamaño debe ser un número mayor que 0 y como máximo 100.");
+            }
+        }
         boolean sensible = esSensible(parametro.getParMod(), parametro.getParCod());
         if (!sensible && (parametro.getParVal() == null || parametro.getParVal().isBlank())) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "El valor es obligatorio.");

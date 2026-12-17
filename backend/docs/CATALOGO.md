@@ -49,7 +49,7 @@ Los días de `proDisLun` a `proDisDom` limitan la publicación del producto en e
 3. Reutilizar Persona si todos los contactos aportados coinciden; de otro modo crear una ficha mínima incompleta.
 4. Crear PED EMITIDO, origen CATALOGO, no pagado, en la empresa que vende.
 5. Resolver artículos e importes en servidor. Precio final por cantidad determina el total; base e IVA se derivan.
-6. Descontar stock controlado, guardar observaciones y detalles, llamar a asignación y factura automática; sincronizar malla cuando hay posición.
+6. Guardar observaciones y detalles con su tamaño y componentes elegidos, sincronizar el consumo de inventario (producto, receta con factor de tamaño y extras; se rechaza sin stock suficiente), llamar a asignación y factura automática; sincronizar malla cuando hay posición.
 7. Devolver numero, total, modalidad y ubicacion.
 
 Al pedir a un proveedor, CatalogoProveedorService identifica la compradora y crea mediante CompraProveedorService una compra vinculada al pedido de la suministradora, en la misma transacción. Los datos de contacto crean/reutilizan una Persona en la proveedora. Los cambios posteriores se proponen a la compradora para su aceptación; véase [Compras](MODULOS.md#equiparación-de-compras-con-ventas).
@@ -58,7 +58,7 @@ Al pedir a un proveedor, CatalogoProveedorService identifica la compradora y cre
 
 El [inventario](API_INVENTARIO.md) recoge configuración, posiciones/QR, imágenes y pedidos. /catalogo/gestion/pago devuelve la configuración, mientras `/catalogo/publico/{token}/pedidos/bizum` reserva el pedido y genera la redirección firmada Redsys; `/webhooks/redsys/bizum` confirma el cobro. /catalogo/proveedores lista proveedores accesibles. Relación, estado y fechas se vuelven a validar al pedir.
 
-Baja/eliminación de pedido y su cadena siguen el servicio documental, incluidas compensaciones de stock y retirada de tareas/reservas. No son operaciones del catálogo público.
+Baja/eliminación de pedido y su cadena siguen el servicio documental, incluida la devolución del consumo de inventario y la retirada de tareas/reservas. No son operaciones del catálogo público.
 
 ## Límites
 

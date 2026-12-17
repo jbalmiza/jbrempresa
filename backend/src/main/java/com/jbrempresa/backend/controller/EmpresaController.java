@@ -25,6 +25,7 @@ import com.jbrempresa.backend.repository.DomicilioRepository;
 import com.jbrempresa.backend.security.JwtUser;
 import com.jbrempresa.backend.security.AccesoPerfilService;
 import com.jbrempresa.backend.core.config.ConfiguracionBeneficioProductosService;
+import com.jbrempresa.backend.core.config.ConfiguracionInventarioProductosService;
 
 // Importa List.
 import java.util.List;
@@ -56,16 +57,19 @@ public class EmpresaController {
     private final EmpresaMovimientoRepository movimientos;
     private final DomicilioRepository domicilios;
     private final ConfiguracionBeneficioProductosService beneficioProductos;
+    private final ConfiguracionInventarioProductosService inventarioProductos;
 
     public EmpresaController(EmpresaRepository empresaRepository, ImagenService imagenService, AccesoPerfilService accesos,
             EmpresaMovimientoRepository movimientos, DomicilioRepository domicilios,
-            ConfiguracionBeneficioProductosService beneficioProductos) {
+            ConfiguracionBeneficioProductosService beneficioProductos,
+            ConfiguracionInventarioProductosService inventarioProductos) {
         this.empresaRepository = empresaRepository;
         this.imagenService = imagenService;
         this.accesos = accesos;
         this.movimientos = movimientos;
         this.domicilios = domicilios;
         this.beneficioProductos = beneficioProductos;
+        this.inventarioProductos = inventarioProductos;
     }
 
     // Obtiene el empresa autenticado.
@@ -137,6 +141,7 @@ public class EmpresaController {
         entrada.setEmpFecMov(LocalDateTime.now());
         Empresa guardada = empresaRepository.save(entrada);
         beneficioProductos.garantizar(guardada.getEmpId());
+        inventarioProductos.garantizar(guardada.getEmpId());
         return guardada;
     }
 

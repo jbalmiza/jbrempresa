@@ -14,6 +14,7 @@ Revisión: 2026-09-17. Fuente: contraste con código y auditoría documental. Es
 | LIM-08 · Operación | Hibernate update e inicializadores conviven con scripts SQL. No hay gestor general de migraciones ni Actuator. | Migración reproducible, restauración ensayada y observabilidad antes de datos reales. |
 | LIM-09 · Validación | Existen pruebas unitarias/integración parciales y comprobaciones locales registradas. | Recorrido E2E completo, concurrencia de stock/numeración y autorización de todos los módulos. |
 | LIM-10 · Confirmación de catálogo | Muestra número e importe; Cerrar funciona según el contexto de apertura. | Comprobante, nuevo pedido y estimación pública completa permanecen pendientes. |
+| LIM-12 · Inventario | Movimientos de productos y componentes, consumo de recetas con factor por tamaño, entradas por recepción y recuentos. | No incluye valoración de existencias, lotes ni caducidades, varios almacenes ni avisos automáticos de stock bajo para componentes. Al recalcular un pedido modificado se usa la receta vigente. Los pedidos anteriores al 17/12/2026 de origen distinto del catálogo no tienen consumo registrado hasta su siguiente operación. |
 | LIM-11 · Parámetros y agenda | El selector de proveedor de Producto filtra activa; el catálogo de Proveedores comprueba además las fechas. Reserva usa TERMINADA y tarea usa FINALIZADO. | Mantener documentadas las diferencias; una futura unificación exige cambio funcional explícito. |
 
 ## Evidencia

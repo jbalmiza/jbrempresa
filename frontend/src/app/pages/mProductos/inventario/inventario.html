@@ -1,0 +1,91 @@
+<supbar></supbar>
+<div class="menu">
+<sidebar modulo="productos"></sidebar>
+<main class="pagina">
+<label class="titulo">GESTIÓN DE INVENTARIO</label>
+
+<div barraAcciones *ngIf="vista === 'tabla'" class="toolbar">
+	<button class="boton" (click)="cambiarConjunto()">{{ siguienteConjunto }}</button>
+	<button class="boton boton-accion accion-consultar" (click)="consultar()">Consultar</button>
+	<button *ngIf="!esMovimientos && seleccionado" class="boton boton-accion accion-ver" (click)="ver()">Ver</button>
+	<button *ngIf="!esMovimientos && seleccionado && seleccionado.tipMov !== 'B'" class="boton" (click)="entrada()">Entrada</button>
+	<button *ngIf="!esMovimientos && seleccionado && seleccionado.tipMov !== 'B'" class="boton" (click)="salida()">Salida</button>
+	<button *ngIf="!esMovimientos && seleccionado && seleccionado.tipMov !== 'B'" class="boton" (click)="recuento()">Recuento</button>
+	<button *ngIf="!esMovimientos && seleccionado" class="boton boton-accion accion-historico" (click)="historico()">Histórico</button>
+	<button class="boton boton-accion accion-volver" (click)="volver()">Volver</button>
+</div>
+
+<section *ngIf="vista === 'formulario' && seleccionado" class="form-contenedor" #formularioInventario
+	[class.validacion-activa]="mostrarObligatorios" [class.solo-lectura]="!operacion">
+	<datosIdentificacion [campos]="[{etiqueta:'Id Empresa',valor:seleccionado.empId},{etiqueta:'Id ' + etiquetaArticulo,valor:seleccionado.artId},{etiqueta:'Id Histórico',valor:seleccionado.artIdHis}]"></datosIdentificacion>
+
+	<div class="form-grupo">
+		<label class="titulo">Datos Artículo</label>
+		<div class="form-fila">
+			<div class="form-campo-200"><label class="label">Clase</label><input [value]="etiquetaArticulo" disabled></div>
+			<div class="form-campo-500"><label class="label">Nombre</label><input [value]="seleccionado.nombre" disabled></div>
+			<div class="form-campo-200"><label class="label">Tipo</label><input [value]="seleccionado.tipo || ''" disabled></div>
+			<div class="form-campo-200"><label class="label">Categoría</label><input [value]="seleccionado.categoria || ''" disabled></div>
+		</div>
+		<div class="form-fila">
+			<div class="form-campo-200"><label class="label">Unidad Medida</label><input [value]="seleccionado.unidad || ''" disabled></div>
+			<div class="form-campo-200"><label class="label">Ubicación</label><input [value]="seleccionado.ubicacion || ''" disabled></div>
+			<div class="form-campo-200"><label class="label">Stock Actual</label><input [value]="seleccionado.stockActual" disabled></div>
+			<div class="form-campo-200"><label class="label">Stock Mínimo</label><input [value]="seleccionado.stockMinimo ?? ''" disabled></div>
+			<div class="form-campo-200"><label class="label">Estado</label><input [value]="$any(seleccionado).estadoDes" disabled></div>
+		</div>
+	</div>
+
+	<div *ngIf="operacion" class="form-grupo">
+		<label class="titulo">Datos Operación</label>
+		<div class="nota-informativa nota-informativa-compacta" role="note"><span class="nota-informativa-icono" aria-hidden="true">i</span><div>
+			<strong>{{ tipoMovimiento }}:</strong>
+			<p *ngIf="operacion === 'RECUENTO'">indique el stock contado físicamente; la diferencia con el stock actual se registra como movimiento de recuento.</p>
+			<p *ngIf="operacion !== 'RECUENTO'">el movimiento queda registrado con su causa y modifica el stock al guardar. {{ esEntero ? 'Los productos se cuentan en unidades enteras.' : 'Admite hasta cuatro decimales.' }}</p>
+		</div></div>
+		<div class="form-fila">
+			<div class="form-campo-200">
+				<label class="label">{{ operacion === 'RECUENTO' ? 'Stock contado' : 'Cantidad' }} <span class="obligatorio">*</span></label>
+				<input type="number" [min]="operacion === 'RECUENTO' ? 0 : (esEntero ? 1 : 0.0001)" [step]="esEntero ? 1 : 0.0001" [(ngModel)]="cantidad" name="cantidad" required>
+				<div class="mensaje-obligatorio" *ngIf="mostrarObligatorios && (cantidad === null || cantidad === undefined)">Valor Obligatorio</div>
+			</div>
+			<div *ngIf="operacion !== 'RECUENTO'" class="form-campo-200">
+				<label class="label">Causa <span class="obligatorio">*</span></label>
+				<select [(ngModel)]="causa" name="causa" required>
+					<option value="">Seleccione una causa</option>
+					<option *ngFor="let c of causasOperacion" [value]="c">{{ causaTexto(c) }}</option>
+				</select>
+				<div class="mensaje-obligatorio" *ngIf="mostrarObligatorios && !causa">Valor Obligatorio</div>
+			</div>
+			<div class="form-campo-200"><label class="label">Stock resultante</label><input [value]="stockResultante ?? ''" disabled></div>
+		</div>
+		<div class="form-fila">
+			<div class="form-campo-500"><label class="label">Observaciones</label><input maxlength="500" [(ngModel)]="observaciones" name="observaciones"></div>
+		</div>
+	</div>
+
+	<datosMovimiento [tipo]="tipoMovimiento" [causa]="causaMovimiento"
+		[usuario]="operacion ? usuario : (seleccionado.usuMov || '')" [fecha]="operacion ? null : seleccionado.fecMov"
+		[activo]="seleccionado.act" [previsualizarMovimiento]="!!operacion"></datosMovimiento>
+
+	<div barraAcciones class="toolbar">
+		<button *ngIf="operacion" class="boton boton-accion accion-guardar" (click)="guardar()">Guardar</button>
+		<button class="boton boton-accion accion-cancelar" (click)="cancelar()">{{ operacion ? 'Cancelar' : 'Volver' }}</button>
+	</div>
+</section>
+
+<section *ngIf="vista === 'historico'" class="tabla-contenedor">
+	<label class="titulo">HISTÓRICO DE INVENTARIO · {{ seleccionado?.nombre }}</label>
+	<div barraAcciones class="toolbar"><button class="boton boton-accion accion-volver" (click)="volverAConsulta()">Volver</button></div>
+	<tabla [columnas]="columnasMovimientos" [titulosColumnas]="titulosMovimientos" [columnasOcultasPorDefecto]="['empId','mviCau','mviDocTip','mviDocId']" [datos]="historicoArticulo"></tabla>
+</section>
+
+<section *ngIf="vista === 'tabla'" class="tabla-contenedor">
+	<tabla *ngIf="!esMovimientos" [titulo]="tituloTabla" [columnas]="columnasArticulos" [titulosColumnas]="titulosArticulos"
+		[columnasOcultasPorDefecto]="['clase','artIdHis','tipMov','cauMov','usuMov','fecMov','act']" [datos]="articulos"
+		(filtroSolicitado)="consultar()" (filaSeleccionada)="seleccionado = $event"></tabla>
+	<tabla *ngIf="esMovimientos" [titulo]="tituloTabla" [columnas]="columnasMovimientos" [titulosColumnas]="titulosMovimientos"
+		[columnasOcultasPorDefecto]="['mviCau','mviDocTip','mviDocId']" [datos]="movimientos" (filtroSolicitado)="consultar()"></tabla>
+</section>
+</main>
+</div>

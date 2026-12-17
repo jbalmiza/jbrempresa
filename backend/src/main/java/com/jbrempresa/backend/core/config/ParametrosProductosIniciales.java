@@ -9,10 +9,12 @@ import com.jbrempresa.backend.repository.EmpresaRepository;
 public class ParametrosProductosIniciales implements ApplicationRunner {
     private final EmpresaRepository empresas;
     private final ConfiguracionBeneficioProductosService beneficio;
-    public ParametrosProductosIniciales(EmpresaRepository empresas, ConfiguracionBeneficioProductosService beneficio) {
-        this.empresas = empresas; this.beneficio = beneficio;
+    private final ConfiguracionInventarioProductosService inventario;
+    public ParametrosProductosIniciales(EmpresaRepository empresas, ConfiguracionBeneficioProductosService beneficio,
+            ConfiguracionInventarioProductosService inventario) {
+        this.empresas = empresas; this.beneficio = beneficio; this.inventario = inventario;
     }
     @Override public void run(ApplicationArguments args) {
-        empresas.findAll().forEach(e -> beneficio.garantizar(e.getEmpId()));
+        empresas.findAll().forEach(e -> { beneficio.garantizar(e.getEmpId()); inventario.garantizar(e.getEmpId()); });
     }
 }

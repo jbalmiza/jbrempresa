@@ -38,7 +38,7 @@ import com.jbrempresa.backend.repository.ReservaRecursoRepository;
 import com.jbrempresa.backend.repository.TareaReservaRepository;
 import com.jbrempresa.backend.service.NumeradorDocumentoVentaService;
 import com.jbrempresa.backend.service.MallaService;
-import com.jbrempresa.backend.service.ProductoService;
+import com.jbrempresa.backend.service.InventarioService;
 import com.jbrempresa.backend.service.ConfiguracionDocumentosVentaService;
 import com.jbrempresa.backend.service.FacturacionPedidoService;
 import com.jbrempresa.backend.service.PromocionCalculoService;
@@ -66,7 +66,7 @@ public class DocumentoVentaController {
     private final NumeradorDocumentoVentaService numerador;
     private final ContextoOperacion contexto;
     private final MallaService mallaService;
-    private final ProductoService productoService;
+    private final InventarioService inventario;
     private final ConfiguracionDocumentosVentaService configuracion;
     private final FacturacionPedidoService facturacionPedidos;
     private final ReservaRepository reservas;
@@ -79,7 +79,7 @@ public class DocumentoVentaController {
             DocumentoVentaDetalleRepository lineas, DocumentoVentaMovimientoRepository movimientos, PersonaRepository personas,
             ProductoRepository productos, ServicioRepository servicios,
             NumeradorDocumentoVentaService numerador, ContextoOperacion contexto, MallaService mallaService,
-            ProductoService productoService, ConfiguracionDocumentosVentaService configuracion,
+            InventarioService inventario, ConfiguracionDocumentosVentaService configuracion,
             FacturacionPedidoService facturacionPedidos, ReservaRepository reservas,
             ReservaRecursoRepository reservasRecursos, TareaReservaRepository tareas, PromocionCalculoService calculoPromociones,
             AsignacionPedidoService asignacionPedidos) {
@@ -92,7 +92,7 @@ public class DocumentoVentaController {
         this.numerador = numerador;
         this.contexto = contexto;
         this.mallaService = mallaService;
-        this.productoService = productoService;
+        this.inventario = inventario;
         this.configuracion = configuracion;
         this.facturacionPedidos = facturacionPedidos;
         this.reservas = reservas;
@@ -152,6 +152,7 @@ public class DocumentoVentaController {
         guardado = documentos.save(guardado);
         if ("PED".equals(guardado.getDovTip())) mallaService.sincronizarPedido(guardado);
         guardado.setDetalles(guardarLineas(guardado, documento.getDetalles()));
+        sincronizarStockPedido(guardado, guardado.getDetalles());
         if ("PED".equals(guardado.getDovTip())) asignacionPedidos.asignar(guardado, guardado.getDetalles());
         if ("PED".equals(guardado.getDovTip())) facturacionPedidos.generar(guardado, guardado.getDetalles(), contexto.nombreUsuario());
         registrarMovimiento(guardado, "ALTA", "Alta del documento");
@@ -212,6 +213,7 @@ public class DocumentoVentaController {
         if (Boolean.TRUE.equals(guardado.getDovPag()) && !pagadoAntes)
             liberarPosicionCadena(guardado);
         guardado.setDetalles(guardarLineas(guardado, documento.getDetalles()));
+        sincronizarStockPedido(guardado, guardado.getDetalles());
         registrarMovimiento(guardado, "MODIFICACION", "Modificación del documento");
         asociados.forEach(asociado -> actualizarDocumentoAsociado(asociado, guardado));
         return DocumentoVentaDtos.Salida.desde(guardado);
@@ -255,7 +257,7 @@ public class DocumentoVentaController {
         protegerPagoBizum(documento);
         if (!documento.getDovTip().equals(tipo(tipo))) throw negocio("Documento no válido.");
         if (!Boolean.TRUE.equals(documento.getDovAct())) throw negocio("El documento ya está de baja.");
-        devolverStockCatalogo(documento);
+        revertirStockPedido(documento);
         eliminarPlanificacionPedido(documento);
         documento.setDovAct(false);
         documento.setDovUsuMov(contexto.nombreUsuario());
@@ -272,11 +274,11 @@ public class DocumentoVentaController {
         protegerPagoBizum(documento);
         if (!documento.getDovTip().equals(tipo(tipo))) throw negocio("Documento no válido.");
         if (Boolean.TRUE.equals(documento.getDovAct())) throw negocio("El documento ya está activo.");
-        descontarStockCatalogo(documento);
         documento.setDovAct(true);
         documento.setDovUsuMov(contexto.nombreUsuario());
         documento.setDovFecMov(contexto.fechaActual());
         DocumentoVenta guardado = cargar(documentos.save(documento));
+        sincronizarStockPedido(guardado, guardado.getDetalles());
         if ("PED".equals(guardado.getDovTip())) mallaService.sincronizarPedido(guardado);
         registrarMovimiento(guardado, "REACTIVACION", "Reactivación del documento");
         return DocumentoVentaDtos.Salida.desde(guardado);
@@ -297,7 +299,7 @@ public class DocumentoVentaController {
         if (!documento.getDovTip().equals(tipo(tipo))) throw negocio("Documento no válido.");
         if (documentos.existsByEmpIdAndDovIdOri(contexto.empresaId(), id))
             throw negocio("El documento tiene un sucesor. Use Eliminar completo.");
-        devolverStockCatalogo(documento);
+        revertirStockPedido(documento);
         lineas.deleteByEmpIdAndDovId(contexto.empresaId(), id);
         movimientos.deleteByEmpIdAndDovId(contexto.empresaId(), id);
         if ("PED".equals(documento.getDovTip())) mallaService.eliminarDesdePedido(contexto.empresaId(), id);
@@ -312,7 +314,7 @@ public class DocumentoVentaController {
         if (!documento.getDovTip().equals(tipo(tipo))) throw negocio("Documento no válido.");
         Long raiz = documento.getDovIdRai() == null ? documento.getDovId() : documento.getDovIdRai();
         List<DocumentoVenta> cadena = documentos.findByEmpIdAndDovIdRai(contexto.empresaId(), raiz);
-        cadena.stream().filter(d -> "PED".equals(d.getDovTip())).findFirst().ifPresent(this::devolverStockCatalogo);
+        cadena.stream().filter(d -> "PED".equals(d.getDovTip())).forEach(this::revertirStockPedido);
         cadena.stream().filter(d -> "PED".equals(d.getDovTip())).forEach(this::eliminarPlanificacionPedido);
         cadena.stream().filter(d -> "PED".equals(d.getDovTip())).findFirst()
                 .ifPresent(d -> mallaService.eliminarDesdePedido(contexto.empresaId(), d.getDovId()));
@@ -368,6 +370,7 @@ public class DocumentoVentaController {
         DocumentoVenta guardado = documentos.save(destino);
         guardado.setDetalles(copiarLineas(guardado, origen.getDetalles()));
         if ("PED".equals(siguiente)) {
+            sincronizarStockPedido(guardado, guardado.getDetalles());
             mallaService.sincronizarPedido(guardado);
             asignacionPedidos.asignar(guardado, guardado.getDetalles());
         }
@@ -461,6 +464,9 @@ public class DocumentoVentaController {
                     .orElseThrow(() -> negocio("Producto no válido."));
             linea.setSerId(null);
             linea.setDvdNom(producto.getProNom());
+            if (vacio(linea.getDvdTam())) linea.setDvdTam(null);
+            else if (!com.jbrempresa.backend.service.PreciosTamanoProducto.codigos().contains(linea.getDvdTam()))
+                throw negocio("Tamaño de producto no válido.");
             linea.setDvdDurUni(producto.getProDurMin() == null ? 0 : producto.getProDurMin());
         } else if ("S".equals(linea.getDvdTipLin())) {
             var servicio = servicios.findByEmpIdAndSerIdAndSerActTrue(contexto.empresaId(), linea.getSerId())
@@ -468,6 +474,8 @@ public class DocumentoVentaController {
                     .orElseThrow(() -> negocio("Servicio no válido."));
             linea.setProId(null);
             linea.setDvdNom(servicio.getSerNom());
+            linea.setDvdTam(null);
+            linea.setDvdCmpSel(null);
             linea.setDvdDurUni(servicio.getSerDurMin());
         } else {
             throw negocio("Tipo de línea no válido.");
@@ -501,6 +509,8 @@ public class DocumentoVentaController {
             copia.setDvdImp(linea.getDvdImp());
             copia.setDvdDurUni(linea.getDvdDurUni());
             copia.setDvdDurTot(linea.getDvdDurTot());
+            copia.setDvdTam(linea.getDvdTam());
+            copia.setDvdCmpSel(linea.getDvdCmpSel());
             return lineas.save(copia);
         }).toList();
     }
@@ -554,21 +564,17 @@ public class DocumentoVentaController {
                 .ifPresent(pedido -> mallaService.eliminarDesdePedido(contexto.empresaId(), pedido.getDovId()));
     }
 
-    private void devolverStockCatalogo(DocumentoVenta documento) {
-        if (!"PED".equals(documento.getDovTip()) || !"CATALOGO".equals(documento.getDovOri())) return;
-        lineas.findByEmpIdAndDovIdOrderByDvdId(contexto.empresaId(), documento.getDovId()).stream()
-                .filter(l -> "P".equals(l.getDvdTipLin()) && l.getProId() != null)
-                .forEach(l -> productoService.devolverStock(contexto.empresaId(), l.getProId(),
-                        l.getDvdCan(), contexto.nombreUsuario()));
-        mallaService.eliminarDesdePedido(contexto.empresaId(), documento.getDovId());
+    // Devuelve al inventario todo lo consumido por el pedido.
+    private void revertirStockPedido(DocumentoVenta documento) {
+        if (!"PED".equals(documento.getDovTip())) return;
+        inventario.revertirPedido(documento, contexto.nombreUsuario());
+        if ("CATALOGO".equals(documento.getDovOri())) mallaService.eliminarDesdePedido(contexto.empresaId(), documento.getDovId());
     }
 
-    private void descontarStockCatalogo(DocumentoVenta documento) {
-        if (!"PED".equals(documento.getDovTip()) || !"CATALOGO".equals(documento.getDovOri())) return;
-        lineas.findByEmpIdAndDovIdOrderByDvdId(contexto.empresaId(), documento.getDovId()).stream()
-                .filter(l -> "P".equals(l.getDvdTipLin()) && l.getProId() != null)
-                .forEach(l -> productoService.descontarStock(contexto.empresaId(), l.getProId(),
-                        l.getDvdCan(), contexto.nombreUsuario()));
+    // Ajusta el consumo de productos y componentes a las líneas vigentes del pedido.
+    private void sincronizarStockPedido(DocumentoVenta documento, List<DocumentoVentaDetalle> detalles) {
+        if (!"PED".equals(documento.getDovTip())) return;
+        inventario.sincronizarPedido(documento, detalles, contexto.nombreUsuario());
     }
 
     private String tipo(String valor) {

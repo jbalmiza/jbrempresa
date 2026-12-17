@@ -11,6 +11,8 @@ public class CompraDetalle {
     public Long getOrigenLineaId(){return origenLineaId;} public void setOrigenLineaId(Long v){origenLineaId=v;}
     @Column(name="producto_destino_id") private Long productoDestinoId;
     public Long getProductoDestinoId(){return productoDestinoId;} public void setProductoDestinoId(Long v){productoDestinoId=v;}
+    @Column(name="componente_destino_id") private Long componenteDestinoId;
+    public Long getComponenteDestinoId(){return componenteDestinoId;} public void setComponenteDestinoId(Long v){componenteDestinoId=v;}
     @Id @GeneratedValue(strategy=GenerationType.IDENTITY)
     @Column(name="com_det_id", nullable=false) private Long comDetId;
     @Column(name="emp_id", nullable=false) private Long empId;

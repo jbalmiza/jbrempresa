@@ -30,6 +30,8 @@ public final class PreciosTamanoProducto {
         }
     }
 
+    public static List<String> codigos() { return Arrays.stream(Tamano.values()).map(Enum::name).toList(); }
+
     public static void validar(Producto producto) {
         for (Tamano tamano : Tamano.values()) {
             BigDecimal precio = tamano.precio.apply(producto);

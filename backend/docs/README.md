@@ -17,6 +17,7 @@ Estado: índice vigente. Revisión estructural: 2026-09-24. Entrada general: [Do
 
 - [Catálogo, imágenes y pedidos](CATALOGO.md)
 - [Promociones](PROMOCIONES.md)
+- [Inventario de productos y componentes](INVENTARIO.md)
 - [Avisos y alertas](AVISOS_ALERTAS.md)
 - [Mensajería interna](MENSAJERIA_INTERNA.md)
 - [Relaciones entre empresas](RELACIONES_EMPRESA.md)

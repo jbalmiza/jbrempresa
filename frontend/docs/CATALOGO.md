@@ -29,7 +29,7 @@ Los días de `Datos Disponibilidad` del producto determinan si se publica hoy en
 
 ### Validación de Registro de Productos
 
-Los campos obligatorios llevan asterisco y validadores de formulario, incluidos IVA Compra e IVA Venta (cero es un valor válido). Stock Actual es obligatorio cuando Control Stock está marcado y admite enteros desde cero. Antes de guardar se comprueban estos requisitos, los importes y la duración. El diálogo identifica los campos que faltan o el valor incorrecto; los controles inválidos se resaltan y se desplaza el foco al primero. Los errores del servidor se muestran mediante el mensaje de la API en el diálogo común, tanto al insertar como al actualizar, para conservar el motivo del rechazo.
+Los campos obligatorios llevan asterisco y validadores de formulario, incluidos IVA Compra e IVA Venta (cero es un valor válido). Stock Actual es obligatorio cuando Control Stock está marcado y admite enteros desde cero; solo se informa en Insertar y después se gestiona desde [Gestión de Inventario](INVENTARIO.md). Antes de guardar se comprueban estos requisitos, los importes y la duración. El diálogo identifica los campos que faltan o el valor incorrecto; los controles inválidos se resaltan y se desplaza el foco al primero. Los errores del servidor se muestran mediante el mensaje de la API en el diálogo común, tanto al insertar como al actualizar, para conservar el motivo del rechazo.
 
 El componente es común, con adaptación móvil. Muestra empresa/imagen, tipos de producto/servicio, imágenes, nombre, descripción, precio final, distintivos Novedad/Oferta/Outlet y agotado. Los tipos de servicio tienen diferenciación visual. Avisos y alertas aparecen antes de las categorías y pueden ocultarse durante la visita.
 

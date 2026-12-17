@@ -78,7 +78,9 @@ La cantidad debe ser positiva y la lista no vacía. El proveedor, precios, stock
 
 ### Compras: contrato real
 
-POST/GET /compras/{empId}, PUT/DELETE /compras/{empId}/{id} y GET /compras/siguiente-id. El controller actual no ofrece baja/histórico/deshacer. El servicio Angular requiere alineación antes de considerar validado ese recorrido.
+El contrato vigente es `/documentos-compra`, descrito en [Módulos](MODULOS.md). En la recepción (`POST /documentos-compra/PED/{id}/recibir`), cada línea admite `productoDestinoId` o `componenteDestinoId`, nunca ambos, para dar entrada de stock.
+
+
 
 ### Pedidos del empleado
 
