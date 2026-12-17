@@ -22,7 +22,7 @@ export const jwtInterceptor: HttpInterceptorFn = (
   const empresaSeleccionada = localStorage.getItem('contexto.empresaId') || '0';
 
   // Si existe token añade la cabecera Authorization
-  if (token) {
+  if (token && !/\/(catalogo\/publico|pagos\/bizum\/publico)\//.test(req.url)) {
 
     req = req.clone({
 

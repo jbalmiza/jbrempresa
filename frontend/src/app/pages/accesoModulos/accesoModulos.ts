@@ -9,6 +9,7 @@ export class AccesoModulos implements OnInit,OnDestroy{
  icono(m:ModuloAplicacion){const f:Record<string,string>={ADMINISTRACION:'mAdministracion.png',COMUNICACIONES:'mComunicaciones.png',TERRITORIO:'mTerritorio.png',PERSONAS:'mPersonas.png',CLIENTES:'mClientes.png',EMPLEADOS:'mEmpleados.png',PROVEEDORES:'mProveedores.png',PRODUCTOS:'mProductos.png',SERVICIOS:'mServicios.png',COMPRAS:'mCompras.png',VENTAS:'mVentas.png',RECURSOS:'mRecursos.png',CAJA:'mCaja.png'};return (m as any).icono||`assets/modulos/${f[m.codigo]||'mAdministracion.png'}`}
  get modulosEmpresa(){return this.modulos.filter(m=>!this.codigosPersonas.has(m.codigo.toUpperCase()))}
  get modulosPersonas(){return this.modulos.filter(m=>this.codigosPersonas.has(m.codigo.toUpperCase()))}
+ abrirDocumentacion(){const url=this.router.serializeUrl(this.router.createUrlTree(['/documentacion']));window.open(url,'_blank')}
  abrirModulo(modulo:string){if(navegarModuloEnMismaPestana()){this.router.navigate(['/'+modulo]);return}const url=this.router.serializeUrl(this.router.createUrlTree(['/'+modulo]));window.open(url,'_blank')}
  private cargarImagenes(){this.modulos.filter(m=>m.imagenAdjuntoId).forEach(m=>this.adjuntos.contenido(m.imagenAdjuntoId!,'RUTA_DOCUMENTOS_MODULOS',false).subscribe({next:b=>(m as any).icono=this.blobs.crear(b)}))}
 }

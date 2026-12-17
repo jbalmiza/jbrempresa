@@ -48,6 +48,8 @@ public final class DocumentoVentaDtos {
             @Size(max = 30) String dovNum,
             @NotNull @Positive Long perId,
             @NotNull LocalDate dovFec,
+            LocalDateTime dovPlanIni,
+            LocalDateTime dovPlanFin,
             @NotNull @Pattern(regexp = "BORRADOR|EMITIDO|EN_CURSO|FINALIZADO|EN_REPARTO|ENTREGADO|CONVERTIDO") String dovEst,
             Boolean dovPag,
             @Pattern(regexp = "NORMAL|SIMPLIFICADA") String dovTipFac,
@@ -64,6 +66,8 @@ public final class DocumentoVentaDtos {
             d.setDovNum(dovNum);
             d.setPerId(perId);
             d.setDovFec(dovFec);
+            d.setDovPlanIni(dovPlanIni);
+            d.setDovPlanFin(dovPlanFin);
             d.setDovEst(dovEst);
             d.setDovPag(Boolean.TRUE.equals(dovPag));
             d.setDovTipFac(dovTipFac);
@@ -92,7 +96,8 @@ public final class DocumentoVentaDtos {
 
     public record Salida(
             Long dovId, Long empId, String dovTip, String dovNum, Long perId,
-            LocalDate dovFec, String dovEst, Boolean dovPag, String dovTipFac, Long dovIdOri, Long dovIdRai,
+            LocalDate dovFec, LocalDateTime dovPlanIni, LocalDateTime dovPlanFin,
+            String dovEst, Boolean dovPag, String dovTipFac, Long dovIdOri, Long dovIdRai,
             String dovUbi, String dovOri, String dovMod, String dovDirEnv, Integer dovFilMal, Integer dovColMal,
             BigDecimal dovImpSub, BigDecimal dovImpDes, BigDecimal dovImpIva, BigDecimal dovImpTot,
             String dovObs, String dovUsuMov, LocalDateTime dovFecMov, Boolean dovAct,
@@ -101,7 +106,7 @@ public final class DocumentoVentaDtos {
             List<DetalleSalida> lineas = d.getDetalles() == null ? List.of()
                     : d.getDetalles().stream().map(detalle -> DetalleSalida.desde(detalle)).toList();
             return new Salida(d.getDovId(), d.getEmpId(), d.getDovTip(), d.getDovNum(), d.getPerId(),
-                    d.getDovFec(), d.getDovEst(), Boolean.TRUE.equals(d.getDovPag()), d.getDovTipFac(), d.getDovIdOri(), d.getDovIdRai(), d.getDovUbi(), d.getDovOri(), d.getDovMod(), d.getDovDirEnv(), d.getDovFilMal(), d.getDovColMal(), d.getDovImpSub(),
+                    d.getDovFec(), d.getDovPlanIni(), d.getDovPlanFin(), d.getDovEst(), Boolean.TRUE.equals(d.getDovPag()), d.getDovTipFac(), d.getDovIdOri(), d.getDovIdRai(), d.getDovUbi(), d.getDovOri(), d.getDovMod(), d.getDovDirEnv(), d.getDovFilMal(), d.getDovColMal(), d.getDovImpSub(),
                     d.getDovImpDes(), d.getDovImpIva(), d.getDovImpTot(), d.getDovObs(), d.getDovUsuMov(),
                     d.getDovFecMov(), d.getDovAct(), lineas);
         }

@@ -56,6 +56,20 @@ class ImagenCatalogoServiceTest {
     }
 
     @Test
+    void productoDeTipoNuevoSinImagenMuestraImagenInicial() {
+        Producto producto = new Producto();
+        producto.setProTipPro("NUEVO TIPO");
+        TipoArticulo tipo = new TipoArticulo();
+        when(tipos.findByEmpIdAndClaseAndNombreIgnoreCaseAndActivoTrue(1L, "PRODUCTO", "NUEVO TIPO"))
+                .thenReturn(Optional.of(tipo));
+
+        Resource recurso = servicio.producto(1L, producto);
+
+        assertThat(recurso.exists()).isTrue();
+        assertThat(recurso.getFilename()).isEqualTo("producto-predeterminado.png");
+    }
+
+    @Test
     void soloAceptaLosDosOrigenesDefinidos() {
         assertThat(servicio.esOrigenValido("TIPO")).isTrue();
         assertThat(servicio.esOrigenValido("registro")).isTrue();

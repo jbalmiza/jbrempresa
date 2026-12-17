@@ -1,5 +1,7 @@
 # Recepción y envío de WhatsApp mediante Meta
 
+Para configurar una empresa desde cero, siga la [guía paso a paso para usuarios](GUIA_WHATSAPP_META_PRIMEROS_PASOS.md).
+
 Revisión del código local: 2026-09-15. No se ha validado una cuenta externa en esta revisión.
 
 La integración utiliza un adaptador de Meta separado del núcleo de comunicaciones. Los mensajes recibidos terminan en el mismo flujo interno que los mensajes simulados y que los futuros canales de correo o telefonía.
@@ -23,7 +25,7 @@ Los valores sensibles se devuelven ocultos desde el CRUD de parámetros.
 - `GET`: verificación inicial solicitada por Meta.
 - `POST`: recepción de eventos firmados.
 
-El receptor identifica al cliente mediante `phone_number_id`, valida `X-Hub-Signature-256`, evita duplicados mediante el identificador externo de Meta y registra cada mensaje en la bandeja con canal `WHATSAPP`.
+El teléfono receptor se configura en Teléfono de Empresa con prefijo internacional. El receptor identifica al cliente mediante `phone_number_id`, comprueba que `display_phone_number` coincide con el teléfono de esa empresa sin coincidencias ambiguas, valida `X-Hub-Signature-256`, evita duplicados mediante el identificador externo de Meta y registra cada mensaje en la bandeja con canal `WHATSAPP`.
 
 Los eventos de estado se aceptan sin crear mensajes. Los textos y respuestas interactivas se registran directamente. En esta primera fase, los mensajes multimedia dejan constancia de su tipo y pie; la descarga del archivo se incorporará en la siguiente fase.
 
@@ -34,3 +36,5 @@ Al registrar un mensaje con dirección `SALIDA` dentro de una conversación cuyo
 Las conversaciones `SIMULADO` e `INTERNO` no realizan llamadas a Meta. Esto permite validar el circuito funcional antes de configurar un número real.
 
 El alta y habilitación del remitente pertenecen al proveedor. Para probar el proceso funcional sin cuenta externa se utiliza SIMULADO. No es necesario cambiar un teléfono particular para recorrer ese flujo. Consulte [parámetros](MANUAL_PARAMETROS_CLIENTE.md) e [integraciones](../backend/docs/INTEGRACIONES.md).
+
+El correo del asistente utiliza Correo electrónico de Empresa. La recepción de correo y la conversión automática de mensajes a pedidos requieren su integración; estos campos no activan por sí solos dichas funciones.

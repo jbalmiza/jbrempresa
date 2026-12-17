@@ -6,6 +6,8 @@ Fuente: [app.routes.ts](../src/app/app.routes.ts). Las rutas con `authGuard` req
 
 | Ruta | Destino declarado | Guarda declarada |
 |---|---|---|
+| `/pago/bizum/:token` | PagoBizumPage | Sin authGuard declarado |
+| `/ventas/gestionPagosBizum` | GestionPagosBizum | authGuard |
 | `/catalogo/:token` | CatalogoPublico | Sin authGuard declarado |
 | `/` | Redirección: accesoLogin | Sin authGuard declarado |
 | `/accesoLogin` | AccesoLogin | Sin authGuard declarado |
@@ -19,17 +21,21 @@ Fuente: [app.routes.ts](../src/app/app.routes.ts). Las rutas con `authGuard` req
 | `/administracion/empresas` | Empresas | authGuard |
 | `/administracion/usuarios` | Usuarios | authGuard |
 | `/administracion/perfiles` | Perfiles | authGuard |
+| `/documentacion` | DocumentacionAplicacion | authGuard |
+| `/documentacion/manual` | DocumentacionAplicacion | authGuard |
 | `/administracion/gestionEmpresas` | Empresas | authGuard |
 | `/administracion/gestionUsuarios` | Usuarios | authGuard |
 | `/administracion/relacionesEmpresa` | RelacionesEmpresa | authGuard |
 | `/administracion/gestionRelacionesEmpresa` | RelacionesEmpresa | authGuard |
-| `/empleados` | ModuloVacio | authGuard |
+| `/empleados` | PrincipalEmpleados | authGuard |
 | `/empleados/agenda` | AgendaEmpleadoPage | authGuard |
 | `/empleados/catalogo` | CatalogoPublico | authGuard |
 | `/empleados/pedidos` | DocumentosVenta | authGuard |
+| `/empleados/gestionVentas` | DocumentosVenta | authGuard |
 | `/empleados/avisosAlertas` | AvisosAlertas | authGuard |
 | `/clientes` | CatalogoPublico | authGuard |
-| `/proveedores` | ModuloVacio | authGuard |
+| `/proveedores` | BienvenidaModulo | authGuard |
+| `/proveedores/consulta` | ConsultaProveedores | authGuard |
 | `/proveedores/catalogo` | CatalogosProveedores | authGuard |
 | `/administracion/modulos` | ModulosAplicacion | authGuard |
 | `/administracion/gestionModulos` | ModulosAplicacion | authGuard |
@@ -68,6 +74,8 @@ Fuente: [app.routes.ts](../src/app/app.routes.ts). Las rutas con `authGuard` req
 | `/productos/productos` | Productos | authGuard |
 | `/productos/componentes` | Componentes | authGuard |
 | `/productos/gestionComponentes` | Componentes | authGuard |
+| `/productos/promociones` | Promociones | authGuard |
+| `/productos/gestionPromociones` | Promociones | authGuard |
 | `/servicios/servicios` | Servicios | authGuard |
 | `/servicios/tiposServicio` | TiposArticulo | authGuard |
 | `/servicios/gestionServicios` | Servicios | authGuard |
@@ -83,7 +91,15 @@ Fuente: [app.routes.ts](../src/app/app.routes.ts). Las rutas con `authGuard` req
 | `/ventas/gestionPedidos` | DocumentosVenta | authGuard |
 | `/ventas/gestionAlbaranes` | DocumentosVenta | authGuard |
 | `/ventas/gestionFacturas` | DocumentosVenta | authGuard |
-| `/compras/compras` | Compras | authGuard |
+| `/compras/compras` | Redirección: compras/pedidos | Sin authGuard declarado |
+| `/compras/pedidos` | DocumentosVenta | Sin authGuard declarado |
+| `/compras/gestionPedidos` | DocumentosVenta | Sin authGuard declarado |
+| `/compras/albaranes` | DocumentosVenta | Sin authGuard declarado |
+| `/compras/gestionAlbaranes` | DocumentosVenta | Sin authGuard declarado |
+| `/compras/facturas` | DocumentosVenta | Sin authGuard declarado |
+| `/compras/gestionFacturas` | DocumentosVenta | Sin authGuard declarado |
+| `/compras/presupuestos` | DocumentosVenta | Sin authGuard declarado |
+| `/compras/gestionPresupuestos` | DocumentosVenta | Sin authGuard declarado |
 | `/recursos` | PrincipalRecursos | authGuard |
 | `/recursos/recursos` | Recursos | authGuard |
 | `/recursos/gestionRecursos` | Recursos | authGuard |

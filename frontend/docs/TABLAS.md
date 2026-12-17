@@ -13,6 +13,10 @@ Revisión documental: 2026-09-15. Describe el árbol de trabajo actual.
 
 El componente compartido `tabla` permite que cada usuario elija el orden y la visibilidad de las columnas. La preferencia se guarda por empresa, usuario y clave de tabla mediante `/configuraciones-tabla`.
 
+Las tablas principales identifican el contexto en su título: `TABLA DE REGISTRO DE <objeto>` o `TABLA DE GESTIÓN DE <objeto>`. Las pantallas que comparten componente cambian el título con el modo activo. Los históricos y las tablas auxiliares utilizan títulos descriptivos propios. Esta convención se recoge en FE-DIR-069.
+
+El aviso para consultar movimientos de baja no aparece por la mera presencia de `Tipo Movimiento`: cada pantalla de Gestión que lo necesita lo activa con `mostrarAvisoBajas`. La tabla permite desactivar la consulta de bajas por filtro con `consultarBajas="false"`, como hace Registro de Avisos y Alertas; de este modo un filtro por `B` tampoco muestra bajas en Registro.
+
 ## Visibilidad predeterminada
 
 Las siguientes columnas técnicas comienzan ocultas en todas las tablas:

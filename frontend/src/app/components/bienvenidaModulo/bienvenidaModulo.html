@@ -1,0 +1,6 @@
+<supbar></supbar><div class="menu"><sidebar [modulo]="modulo"></sidebar><main class="pagina bienvenida" [attr.aria-label]="modulo">
+<p *ngIf="necesitaEmpresa" class="vacio">Selecciona una empresa en la cabecera para consultar su resumen.</p><p *ngIf="cargando" role="status">Consultando resumen…</p>
+<resumenModulo [indicadores]="resumen?.indicadores || []" [actualizado]="actualizado">
+<div class="paneles" *ngIf="resumen as r"><section class="panel" *ngFor="let panel of r.paneles"><h2>{{panel.titulo}}</h2><a class="actividad" *ngFor="let fila of panel.filas" [routerLink]="fila.ruta" [queryParams]="fila.parametros" [attr.aria-label]="'Abrir consulta: '+fila.titulo"><span class="fecha" *ngIf="fila.fecha">{{fila.fecha | date:'dd/MM/yyyy'}}</span><span class="texto"><strong>{{fila.titulo}}</strong><small>{{fila.detalle}}</small></span><span aria-hidden="true">↗</span></a><p class="vacio" *ngIf="!panel.filas.length">{{panel.vacio}}</p></section></div>
+<button accionesResumen class="boton boton-accion accion-consultar" [disabled]="cargando || necesitaEmpresa" (click)="consultar()">Actualizar resumen</button>
+</resumenModulo></main></div>

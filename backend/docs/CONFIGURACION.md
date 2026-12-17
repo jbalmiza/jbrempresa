@@ -33,16 +33,16 @@ El inventario local de credenciales puede mantenerse en `SECRETOS.md`, en la ra�
 
 La preparación se configura por empresa mediante parámetros del módulo `VENTAS`:
 
-- `PAGO_BIZUM_ACTIVO`: activa el medio de pago; debe permanecer en `false` hasta completar la integración real.
+- `PAGO_BIZUM_ACTIVO`: activa el medio de pago; permanece en `false` hasta disponer de claves de pruebas y URL HTTPS públicas.
 - `PAGO_BIZUM_PASARELA`: `REDSYS`.
 - `PAGO_BIZUM_ENTORNO`: `PRUEBAS` o `PRODUCCION`.
 - `PAGO_BIZUM_COMERCIO`: código de comercio o FUC entregado por el banco.
 - `PAGO_BIZUM_TERMINAL`: terminal Redsys habilitado para Bizum.
 - `PAGO_BIZUM_CLAVE`: clave secreta; se almacena cifrada y la API nunca la devuelve en claro.
 - `PAGO_BIZUM_BANCO`: banco contratante, con uso informativo.
-- `PAGO_BIZUM_OBLIGATORIO`: determina en el futuro si un pedido debe pagarse antes de confirmarse.
+- `PAGO_BIZUM_OBLIGATORIO`: si es `true`, exige confirmación bancaria antes de preparar el pedido y bloquea el pedido sin Bizum.
 
-La configuración de desarrollo documentada parte de estos parámetros desactivados; comprobar el valor efectivo antes de usar cada empresa. No se deben introducir credenciales de producción hasta implementar y verificar la firma, la notificación asíncrona y las URL HTTPS de retorno de Redsys.
+La configuración de desarrollo documentada parte de estos parámetros desactivados; comprobar el valor efectivo antes de usar cada empresa. Defina `APP_PUBLIC_API_URL` y `APP_PUBLIC_WEB_URL` con HTTPS pública y sin barra final. Redsys notificará a `APP_PUBLIC_API_URL/webhooks/redsys/bizum`; el cliente volverá a `APP_PUBLIC_WEB_URL/pago/bizum/{token}`. No introducir credenciales de producción hasta verificar la integración con el entorno de pruebas. Consulte [Integraciones](INTEGRACIONES.md#redsysbizum-pagos-de-pedidos-públicos).
 
 ## Modificación en cadena de pedidos
 

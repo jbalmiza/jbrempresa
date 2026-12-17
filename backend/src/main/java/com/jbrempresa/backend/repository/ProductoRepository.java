@@ -10,8 +10,8 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.jpa.repository.JpaRepository;
 public interface ProductoRepository extends JpaRepository<Producto, ProductoId> {
 
-    @Query("SELECT COALESCE(MAX(p.proId),0) + 1 FROM Producto p WHERE p.empId=:empId")
-    Long obtenerSiguienteId(@org.springframework.data.repository.query.Param("empId") Long empId);
+    @Query("SELECT COALESCE(MAX(p.proId),0) + 1 FROM Producto p")
+    Long obtenerSiguienteId();
 
     // Obtiene únicamente los productos de un cliente
     List<Producto> findByEmpIdAndProActTrueOrderByProId(Long empId);

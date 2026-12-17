@@ -1,5 +1,5 @@
 <!-- Cuadro donde el usuario escribe el texto a buscar -->
-<input type="text" [ngModel]="textoBusqueda" (ngModelChange)="cambiarTexto($event)">
+<input [attr.aria-required]="obligatorio || null" [attr.aria-invalid]="obligatorio && !seleccionado ? true : null" type="text" [ngModel]="textoBusqueda" (ngModelChange)="cambiarTexto($event)">
 
 <!-- Lista de resultados filtrados -->
 <ul [class.en-flujo]="enFlujo"> 

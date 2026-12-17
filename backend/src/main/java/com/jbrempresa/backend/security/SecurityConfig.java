@@ -98,6 +98,8 @@ public class SecurityConfig {
                                 "/usuarios/login",
                                 "/auth/password/**",
                                 "/catalogo/publico/**",
+                                "/pagos/bizum/publico/**",
+                                "/webhooks/redsys/bizum",
                                 "/webhooks/meta/whatsapp",
                                 "/webhooks/twilio/whatsapp")
                         .permitAll()

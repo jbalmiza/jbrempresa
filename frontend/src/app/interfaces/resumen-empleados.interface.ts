@@ -1,0 +1,2 @@
+export interface ActividadResumen {id:number;agendaId:number;empleado:string;titulo:string;estado:string;inicio:string|null;}
+export interface ResumenEmpleados {equipo:boolean;agendaDisponible:boolean;actualizado:string;tareasHoy:number;pendientes:number;enCurso:number;finalizadasHoy:number;recursos:{tipo:string;activos:number;inactivos:number;operativos:number}[];carga:{agendaId:number;nombre:string;tareasHoy:number;minutosHoy:number}[];pendientesDetalle:ActividadResumen[];proximas:ActividadResumen[];}

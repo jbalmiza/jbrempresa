@@ -25,6 +25,13 @@ export interface Producto {
 	proPreDes: number;
 	proPreIva: number;
 	proPreFin: number;
+	proPrePorcion?: number | null;
+	proPreMedia?: number | null;
+	proPreEntera?: number | null;
+	proPrePequena?: number | null;
+	proPreMediana?: number | null;
+	proPreGrande?: number | null;
+	proPreXl?: number | null;
 	
 	proStoAct: number;
 	proStoMin: number;
@@ -33,6 +40,9 @@ export interface Producto {
 	proObs: string;
 	proDurMin: number;
 	proVisCat?: boolean;
+	proOrdCat?: number | null;
+	proMaxCmpAdi?: number | null;
+	proCmpAdiIncl?: number | null;
 	proNov?: boolean;
 	proMejPre?: boolean;
 	proOut?: boolean;

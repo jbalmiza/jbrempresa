@@ -51,8 +51,6 @@ public class AvisoAlertaDistribucionService {
                 throw new IllegalArgumentException("El emisor no corresponde al usuario autenticado.");
             a.setAviEmisorEmpId(propia);a.setAviEmisorUsuId(contexto.usuarioActual().getUsuarioId());
         }else{
-            if(!contexto.administradorGlobal()&&!contexto.usuarioActual().getUsuarioId().equals(anterior.getAviEmisorUsuId()))
-                throw new IllegalArgumentException("Solo el emisor puede modificar el aviso o alerta.");
             a.setAviEmisor(anterior.getAviEmisor());
             a.setAviEmisorEmpId(anterior.getAviEmisorEmpId());a.setAviEmisorUsuId(anterior.getAviEmisorUsuId());
         }
@@ -60,7 +58,8 @@ public class AvisoAlertaDistribucionService {
             a.getAviUbicacion().equals("MENSAJES")&&a.getAviDestinatario().equals("EMPRESA")?a.getAviDestEmpId():null))
             throw new IllegalArgumentException("La empresa emisora no tiene una relación de proveedor vigente.");
         if(a.getAviDestinatario().equals("EMPRESA")&&a.getAviDestEmpId()==null&&
-            !(a.getAviEmisor().equals("ADMINISTRADOR")&&contexto.administradorGlobal()))
+            !(a.getAviEmisor().equals("ADMINISTRADOR")&&
+                (contexto.administradorGlobal()||anterior!=null&&anterior.getAviDestEmpId()==null)))
             throw new IllegalArgumentException("Solo el Administrador puede enviar a todas las empresas.");
         switch(a.getAviUbicacion()){
             case "CATALOGO_CLIENTE" -> {
@@ -111,6 +110,10 @@ public class AvisoAlertaDistribucionService {
         if(!contexto.usuarioActual().getEmpresaId().equals(a.getEmpId())||
                 !contexto.usuarioActual().getUsuarioId().equals(a.getAviEmisorUsuId()))
             throw new IllegalArgumentException("Solo el emisor puede gestionar este aviso o alerta.");
+    }
+    public void exigirRegistro(AvisoAlerta a){
+        if(!contexto.administradorGlobal()&&!contexto.usuarioActual().getEmpresaId().equals(a.getEmpId()))
+            throw new IllegalArgumentException("Empresa no permitida.");
     }
 
     public List<Entrega> bandeja(){

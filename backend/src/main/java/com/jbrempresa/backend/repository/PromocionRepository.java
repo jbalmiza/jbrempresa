@@ -1,0 +1,3 @@
+package com.jbrempresa.backend.repository;
+import java.util.*;import org.springframework.data.jpa.repository.*;import org.springframework.data.repository.query.Param;import com.jbrempresa.backend.entity.*;
+public interface PromocionRepository extends JpaRepository<Promocion,PromocionId>{@Query("select coalesce(max(p.prmId),0)+1 from Promocion p where p.empId=:e")Long siguiente(@Param("e")Long e);List<Promocion>findByEmpIdAndPrmActTrueOrderByPrmId(Long e);List<Promocion>findByPrmActTrueOrderByEmpIdAscPrmIdAsc();Optional<Promocion>findByEmpIdAndPrmIdAndPrmActTrue(Long e,Long id);List<Promocion>findByEmpIdAndPrmIdOrderByPrmIdHisDesc(Long e,Long id);Optional<Promocion>findByEmpIdAndPrmIdAndPrmIdHis(Long e,Long id,Long h);}

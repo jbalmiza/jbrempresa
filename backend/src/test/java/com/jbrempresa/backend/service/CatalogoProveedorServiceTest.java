@@ -18,7 +18,9 @@ class CatalogoProveedorServiceTest {
     final EmpresaRelacionRepository relaciones=mock(EmpresaRelacionRepository.class);
     final CatalogoService catalogos=mock(CatalogoService.class);
     final CompraProveedorService compras=mock(CompraProveedorService.class);
-    final CatalogoProveedorService servicio=new CatalogoProveedorService(contexto,perfiles,relaciones,mock(EmpresaRepository.class),catalogos,compras);
+    final EmpresaRepository empresas=mock(EmpresaRepository.class);
+    final DomicilioRepository domicilios=mock(DomicilioRepository.class);
+    final CatalogoProveedorService servicio=new CatalogoProveedorService(contexto,perfiles,relaciones,empresas,catalogos,compras,domicilios);
     @BeforeEach void configurar(){
         when(contexto.empresaId()).thenReturn(1L);
         when(perfiles.permite(null,"PROVEEDORES")).thenReturn(true);
@@ -36,6 +38,8 @@ class CatalogoProveedorServiceTest {
         verify(catalogos).pedirDocumento(new CatalogoService.ContextoPublico(4L,null),null);
     }
     @Test void sinRelacionRechazaCatalogoPedidoEImagenes(){
+        assertThatThrownBy(()->servicio.datos(4L)).isInstanceOf(ResponseStatusException.class);
+        verifyNoInteractions(empresas,domicilios);
         assertThatThrownBy(()->servicio.catalogo(4L)).isInstanceOf(ResponseStatusException.class);
         assertThatThrownBy(()->servicio.pedir(4L,null)).isInstanceOf(ResponseStatusException.class);
         assertThatThrownBy(()->servicio.autorizar(4L)).isInstanceOf(ResponseStatusException.class);
@@ -63,5 +67,18 @@ class CatalogoProveedorServiceTest {
         when(perfiles.permite(null,"PROVEEDORES")).thenReturn(false);
         assertThatThrownBy(()->servicio.proveedores()).isInstanceOf(ResponseStatusException.class);
         verifyNoInteractions(relaciones);
+    }
+    @Test void consultaFichaDelMaestroYDireccionDeLaEmpresaProveedora(){
+        relacion(); var e=new com.jbrempresa.backend.entity.Empresa();e.setEmpId(4L);e.setEmpNom("Proveedor");e.setEmpTel("+34600111222");e.setDomId(8L);
+        when(empresas.findById(4L)).thenReturn(Optional.of(e));
+        var d=new com.jbrempresa.backend.entity.Domicilio();d.setDomDir("Calle del proveedor, 8");
+        when(domicilios.findByEmpIdAndDomIdAndDomActTrue(4L,8L)).thenReturn(Optional.of(d));
+        var ficha=servicio.datos(4L);assertThat(ficha.empId()).isEqualTo(4L);assertThat(ficha.empTel()).isEqualTo("+34600111222");assertThat(ficha.domDirFiscal()).isEqualTo("Calle del proveedor, 8");
+        verify(domicilios,never()).findByEmpIdAndDomIdAndDomActTrue(eq(1L),anyLong());
+    }
+    @Test void fichaRevalidaRelacionAlAbrirse(){
+        var r=relacion();r.setActiva(false);
+        assertThatThrownBy(()->servicio.datos(4L)).isInstanceOf(ResponseStatusException.class);
+        verifyNoInteractions(empresas,domicilios);
     }
 }

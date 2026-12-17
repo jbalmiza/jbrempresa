@@ -24,7 +24,7 @@ export class PreciosProductoUtil {
   }
 
   static desdeVenta(producto: Producto, beneficio: number): void {
-    producto.proPreCom = this.redondear(Number(producto.proPreVen || 0) * (1 - beneficio / 100));
+    producto.proPreCom = this.redondear(Number(producto.proPreVen || 0) / (1 + beneficio / 100));
     this.actualizarCompra(producto);
     producto.proPreComEst = true;
   }

@@ -301,7 +301,7 @@
 
   	<tabla 
   	
-		titulo="TABLA DE PERSONAS"
+		[titulo]="modoGestion ? 'TABLA DE GESTIÓN DE PERSONAS' : 'TABLA DE REGISTRO DE PERSONAS'"
 		[permitirImportar]="true"
 		[permitirExportar]="true"
 		(exportarSolicitado)="exportar()"

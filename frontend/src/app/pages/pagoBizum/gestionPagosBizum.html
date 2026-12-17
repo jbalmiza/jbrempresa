@@ -1,0 +1,26 @@
+<supbar></supbar><div class="menu"><sidebar modulo="ventas"></sidebar><main class="pagina">
+  <h1 class="titulo">GESTIÓN DE PAGOS BIZUM</h1>
+  <div barraAcciones class="toolbar"><button class="boton boton-accion accion-consultar" [disabled]="cargando" (click)="consultar()">Consultar</button></div>
+  <div class="tabla-contenedor"><tabla titulo="TABLA DE GESTIÓN DE PAGOS BIZUM" [columnas]="columnas" [titulosColumnas]="titulos" [columnasOcultasPorDefecto]="['id','empresa','pedido','caduca','respuesta','comercio','terminal','estado']" [datos]="datos" (filaSeleccionada)="seleccionar($event)" (filtroSolicitado)="consultar()"></tabla></div>
+  <section *ngIf="seleccionado && resumen" class="form-contenedor" [class.validacion-activa]="validacion">
+    <div class="form-grupo"><label class="titulo">Devoluciones del pedido {{seleccionado.numero}}</label>
+      <div class="form-fila"><div class="form-campo-250"><label class="label">Cobrado</label><strong>{{resumen.cobrado | currency:'EUR'}}</strong></div>
+        <div class="form-campo-250"><label class="label">Devuelto</label><strong>{{resumen.devuelto | currency:'EUR'}}</strong></div>
+        <div class="form-campo-250"><label class="label">Comprometido</label><strong>{{resumen.comprometido | currency:'EUR'}}</strong></div>
+        <div class="form-campo-250"><label class="label">Disponible</label><strong>{{resumen.disponible | currency:'EUR'}}</strong></div></div>
+      <p *ngIf="resumen.conciliacion==='REQUIERE_CONTRASTE'" role="status">Hay una operación que requiere contraste con el portal de Redsys. No se reenviará automáticamente.</p>
+      <p *ngIf="resumen.conciliacion!=='REQUIERE_CONTRASTE'">Conciliación bancaria externa pendiente. Las devoluciones aceptadas proceden de una respuesta firmada de Redsys.</p>
+    </div>
+    <div class="form-grupo" *ngIf="puedeSolicitar">
+      <label class="titulo">Preparar devolución</label>
+      <div class="form-fila"><div class="form-campo-250"><label class="label" for="importeDevolucion">Importe (€) *</label><input #campoImporte id="importeDevolucion" type="number" min="0.01" step="0.01" [max]="resumen.disponible" [(ngModel)]="importe" [attr.aria-invalid]="validacion && (importe===null || importe<=0 || importe>resumen.disponible)"></div>
+      <div class="form-campo-500"><label class="label" for="motivoDevolucion">Motivo *</label><input #campoMotivo id="motivoDevolucion" type="text" maxlength="300" [(ngModel)]="motivo" [attr.aria-invalid]="validacion && !motivo.trim()"></div>
+      <button class="boton boton-accion accion-insertar" [disabled]="operando" (click)="solicitar()">Preparar devolución</button></div>
+    </div>
+    <div class="tabla-contenedor"><tabla titulo="DEVOLUCIONES" [columnas]="columnasDevolucion" [titulosColumnas]="titulosDevolucion" [columnasOcultasPorDefecto]="['id','empresa','pago','referencia','fecha','respuesta','estado']" [datos]="devolucionesDatos" (filaSeleccionada)="devolucionSeleccionada=$event"></tabla></div>
+    <div barraAcciones class="toolbar" *ngIf="devolucionSeleccionada?.estado==='SOLICITADA'">
+      <button class="boton boton-accion accion-volver" [disabled]="operando" (click)="cancelar()">Cancelar solicitud</button>
+      <button class="boton boton-accion accion-actualizar" [disabled]="operando || !resumen.pruebasDisponibles" (click)="enviar()">Enviar a Redsys de pruebas</button>
+    </div>
+  </section>
+</main></div>

@@ -20,6 +20,34 @@ class AsignacionPedidoServiceTest {
     ReservaRecursoRepository asignaciones=mock(ReservaRecursoRepository.class); TareaReservaRepository tareas=mock(TareaReservaRepository.class);
     AsignacionPedidoService servicio=new AsignacionPedidoService(productos,servicios,operativos,capacidades,agendas,horarios,excepciones,reservas,asignaciones,tareas);
 
+    @Test void pedidoFuturoRespetaLaFranjaSolicitadaYElHorarioDelEmpleado() {
+        LocalDate dia=LocalDate.now().plusDays(3);
+        DocumentoVenta pedido=pedido();
+        pedido.setDovPlanIni(dia.atTime(20,0));
+        pedido.setDovPlanFin(dia.atTime(23,0));
+        DocumentoVentaDetalle linea=linea(1,30);
+        Producto producto=new Producto();producto.setProTipPro("PIZZAS");producto.setProDurMin(30);
+        RecursoOperativo empleado=new RecursoOperativo();empleado.setReoId(7L);empleado.setReoTip("EMPLEADO");empleado.setReoTipMov("A");empleado.setReoOpe(true);
+        RecursoCapacidad capacidad=new RecursoCapacidad();capacidad.setRecOri("PRODUCTO");capacidad.setRecTip("PIZZAS");capacidad.setRecAct(true);
+        RecursoAgendable agenda=new RecursoAgendable();agenda.setRagId(9L);agenda.setRagCap(1);agenda.setRagMarPre(30);agenda.setRagMarPos(30);
+        HorarioRecurso horario=new HorarioRecurso();horario.setHorDia(dia.getDayOfWeek().getValue());horario.setHorIni(LocalTime.of(19,30));horario.setHorFin(LocalTime.of(23,30));
+        when(productos.findByEmpIdAndProIdAndProActTrue(1L,3L)).thenReturn(Optional.of(producto));
+        when(operativos.findByEmpIdAndReoActTrueOrderByReoNom(1L)).thenReturn(List.of(empleado));
+        when(capacidades.findByEmpIdAndReoIdOrderByRecOriAscRecTipAsc(1L,7L)).thenReturn(List.of(capacidad));
+        when(agendas.findByEmpIdAndRagTipAndRagRefIdAndRagActTrue(1L,"EMPLEADO",7L)).thenReturn(Optional.of(agenda));
+        when(horarios.findByEmpIdAndRagIdAndHorActTrueOrderByHorDiaAscHorIniAsc(1L,9L)).thenReturn(List.of(horario));
+        when(excepciones.findByEmpIdAndRagIdAndExrFecBetweenAndExrActTrueOrderByExrFecAscExrIniAsc(eq(1L),eq(9L),any(),any())).thenReturn(List.of());
+        when(asignaciones.contarSolapamientos(eq(1L),eq(9L),any(),any(),isNull())).thenReturn(0L);
+        when(reservas.save(any())).thenAnswer(i->{Reserva r=i.getArgument(0);r.setResId(20L);return r;});
+
+        servicio.asignar(pedido,List.of(linea));
+
+        ArgumentCaptor<Reserva> reserva=ArgumentCaptor.forClass(Reserva.class);
+        verify(reservas).save(reserva.capture());
+        assertEquals(dia.atTime(20,0),reserva.getValue().getResIni());
+        assertEquals(dia.atTime(20,30),reserva.getValue().getResFin());
+    }
+
     @Test void mantieneTodaLaCantidadEnUnaTarea() {
         DocumentoVenta pedido=pedido(); DocumentoVentaDetalle linea=linea(4,5); Producto producto=new Producto();producto.setProTipPro("BOCADILLOS");producto.setProDurMin(5);
         RecursoOperativo empleado=new RecursoOperativo();empleado.setReoId(7L);empleado.setReoTip("EMPLEADO");empleado.setReoTipMov("A");empleado.setReoOpe(true);

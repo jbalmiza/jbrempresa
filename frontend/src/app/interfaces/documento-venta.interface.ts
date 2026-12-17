@@ -16,6 +16,12 @@ export interface DocumentoVentaDetalle {
   referencia?: number;
 }
 export interface DocumentoVenta {
+  numeroProveedor?: string;
+  version?: number;
+  proveedorEmpresaId?: number;
+  pedidoVentaId?: number;
+  pedidoVentaNumero?:string;
+  albaranes?: number[];
   dovId: number;
   empId: number;
   dovTip: 'PRE' | 'PED' | 'ALB' | 'FAC';
@@ -23,8 +29,12 @@ export interface DocumentoVenta {
   perId: number;
   personaNomCom?: string;
   dovFec: string;
+  dovPlanIni?: string | null;
+  dovPlanFin?: string | null;
   dovEst: string;
   dovPag: boolean;
+  importePagado?: number;
+  importePendiente?: number;
   dovTipFac?: 'NORMAL' | 'SIMPLIFICADA' | null;
   dovIdOri: number | null;
   dovIdRai: number | null;

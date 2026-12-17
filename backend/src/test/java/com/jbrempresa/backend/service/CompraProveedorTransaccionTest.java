@@ -17,9 +17,11 @@ import com.jbrempresa.backend.repository.*;
 import com.jbrempresa.backend.security.AccesoPerfilService;
 
 @DataJpaTest
-@Import({CatalogoProveedorService.class,CompraProveedorService.class})
+@Import({CatalogoProveedorService.class,CompraProveedorService.class,CompraProveedorTransaccionTest.JsonConfig.class})
 @Transactional(propagation=Propagation.NOT_SUPPORTED)
 class CompraProveedorTransaccionTest {
+    @org.springframework.boot.test.context.TestConfiguration static class JsonConfig { @org.springframework.context.annotation.Bean tools.jackson.databind.ObjectMapper mapper(){return tools.jackson.databind.json.JsonMapper.builder().findAndAddModules().build();}}
+    @Autowired CompraMovimientoRepository movimientos;
     @Autowired CatalogoProveedorService servicio;
     @Autowired CompraRepository compras;
     @Autowired CompraDetalleRepository detalles;
@@ -32,7 +34,7 @@ class CompraProveedorTransaccionTest {
     boolean provocarFallo;
 
     @BeforeEach void preparar() {
-        detalles.deleteAll();compras.deleteAll();ventas.deleteAll();
+        movimientos.deleteAll();detalles.deleteAll();compras.deleteAll();ventas.deleteAll();
         when(contexto.empresaId()).thenReturn(1L);
         when(contexto.nombreUsuario()).thenReturn("jefe");
         when(contexto.fechaActual()).thenReturn(LocalDateTime.now());

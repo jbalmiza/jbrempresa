@@ -16,6 +16,28 @@ import com.fasterxml.jackson.annotation.JsonFormat;
 // Clase Compra
 public class Compra {
 
+
+    @Column(name="com_tipo") private String tipo="PED";
+    public String getTipo(){return tipo;} public void setTipo(String v){tipo=v;}
+    @Column(name="com_numero") private String numero=null;
+    public String getNumero(){return numero;} public void setNumero(String v){numero=v;}
+    @Column(name="com_fecha") private LocalDate fecha=null;
+    public LocalDate getFecha(){return fecha;} public void setFecha(LocalDate v){fecha=v;}
+    @Column(name="com_estado") private String estado="BORRADOR";
+    public String getEstado(){return estado;} public void setEstado(String v){estado=v;}
+    @Column(name="com_numero_proveedor") private String numeroProveedor=null;
+    public String getNumeroProveedor(){return numeroProveedor;} public void setNumeroProveedor(String v){numeroProveedor=v;}
+    @Column(name="com_observaciones",length=500) private String observaciones=null;
+    public String getObservaciones(){return observaciones;} public void setObservaciones(String v){observaciones=v;}
+    @Column(name="com_origen_id") private Long origenId=null;
+    public Long getOrigenId(){return origenId;} public void setOrigenId(Long v){origenId=v;}
+    @Column(name="com_raiz_id") private Long raizId=null;
+    public Long getRaizId(){return raizId;} public void setRaizId(Long v){raizId=v;}
+    @Version @Column(name="com_version") private Long version;
+    public Long getVersion(){return version;} public void setVersion(Long v){version=v;}
+    @ElementCollection @CollectionTable(name="compra_factura_albaranes",joinColumns=@JoinColumn(name="factura_id")) @Column(name="albaran_id") private java.util.Set<Long> albaranes=new java.util.LinkedHashSet<>();
+    public java.util.Set<Long> getAlbaranes(){return albaranes;} public void setAlbaranes(java.util.Set<Long> v){albaranes=v;}
+
     // Constructor vacío
     public Compra() {
 

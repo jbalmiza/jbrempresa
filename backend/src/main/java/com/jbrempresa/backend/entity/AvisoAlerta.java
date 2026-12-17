@@ -15,6 +15,7 @@ public class AvisoAlerta {
  @Column(name="avi_emisor",length=20) private String aviEmisor;
  @Column(name="avi_emisor_emp_id") private Long aviEmisorEmpId;
  @Column(name="avi_emisor_usu_id") private Long aviEmisorUsuId;
+ @Transient private String aviEmisorUsuario;
  @Column(name="avi_destinatario",length=20) private String aviDestinatario;
  @Column(name="avi_dest_emp_id") private Long aviDestEmpId;
  @Column(name="avi_ubicacion",length=30) private String aviUbicacion;
@@ -31,6 +32,7 @@ public class AvisoAlerta {
  public String getAviEmisor(){return aviEmisor;} public void setAviEmisor(String v){aviEmisor=v;}
  public Long getAviEmisorEmpId(){return aviEmisorEmpId;} public void setAviEmisorEmpId(Long v){aviEmisorEmpId=v;}
  public Long getAviEmisorUsuId(){return aviEmisorUsuId;} public void setAviEmisorUsuId(Long v){aviEmisorUsuId=v;}
+ public String getAviEmisorUsuario(){return aviEmisorUsuario;} public void setAviEmisorUsuario(String v){aviEmisorUsuario=v;}
  public String getAviDestinatario(){return aviDestinatario;} public void setAviDestinatario(String v){aviDestinatario=v;}
  public Long getAviDestEmpId(){return aviDestEmpId;} public void setAviDestEmpId(Long v){aviDestEmpId=v;}
  public String getAviUbicacion(){return aviUbicacion;} public void setAviUbicacion(String v){aviUbicacion=v;}

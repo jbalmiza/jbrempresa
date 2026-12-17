@@ -1,4 +1,5 @@
 import { CommonModule } from '@angular/common';
+import { firstValueFrom } from 'rxjs';
 import { Component, ElementRef, EventEmitter, Input, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { DialogosService } from '../../core/interaccion/dialogos.service';
@@ -95,9 +96,14 @@ export class ChatInterno implements OnInit, OnDestroy {
   }
   async editar(m: MensajeInterno) {
     if (!this.puedeEliminar || !m.propio || !this.seleccion?.activa) return;
-    const texto = await this.dialogos.solicitarTexto('Modifique el contenido del mensaje.', 'Modificar mensaje');
-    if (texto === null || !texto.trim()) return;
-    this.api.editar(m.id, texto).subscribe({ next: r => Object.assign(m, r), error: e => this.dialogos.error(e) });
+    await this.dialogos.solicitarTexto('Modifique el contenido del mensaje.', 'Modificar mensaje','text',{
+      valorInicial:m.contenido,
+      guardar:async texto=>{
+        const actualizado=await firstValueFrom(this.api.editar(m.id,texto));
+        Object.assign(m,actualizado);
+        this.cargarSilenciosamente();
+      }
+    });
   }
   async darBaja() { if (!this.puedeGestionar || !this.seleccion || !await this.dialogos.confirmar('La conversación dejará de estar visible para todos sus participantes. ¿Continuar?', true)) return; this.api.darBaja(this.seleccion.id).subscribe({ next: () => { this.volver(); this.dialogos.exito('Conversación dada de baja.'); }, error: e => this.dialogos.error(e) }); }
   async reactivar(c: ConversacionInterna, evento: Event) { evento.stopPropagation(); if (!this.puedeGestionar || !await this.dialogos.confirmar('¿Reactivar esta conversación?')) return; this.api.reactivar(c.id).subscribe({ next: () => { this.verBajas(); this.dialogos.exito('Conversación reactivada.'); }, error: e => this.dialogos.error(e) }); }

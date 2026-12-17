@@ -97,13 +97,16 @@ public class EmpresaController {
     private void soloAdministrador() {
         if (!esAdministradorGlobal()) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN,
-                    "El Registro y la Gestión de Empresas son exclusivos del Administrador.");
+                    "Esta operación sobre Empresas es exclusiva del Administrador.");
         }
     }
 
+    private void soloJefeOAdministrador(){
+        if(!esAdministradorGlobal()&&!"JEFE".equalsIgnoreCase(accesos.perfil(usuarioActual()).getPerNom().trim()))throw new ResponseStatusException(HttpStatus.FORBIDDEN,"Consulta de Empresas no permitida.");
+    }
     private void comprobarEmpresaPermitida(Long id) {
         if (!esAdministradorGlobal() && !obtenerEmpresa().equals(id)) {
-            throw new RuntimeException("Empresa no válida.");
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN,"No puede consultar otra empresa.");
         }
     }
 
@@ -111,8 +114,10 @@ public class EmpresaController {
     @GetMapping
     public List<Empresa> obtenerEmpresas(@RequestParam(defaultValue = "false") boolean incluirBajas) {
 
-        soloAdministrador();
-
+        if(!esAdministradorGlobal()){
+            soloJefeOAdministrador();
+            return empresaRepository.findById(obtenerEmpresa()).stream().filter(empresa->incluirBajas||esActiva(empresa)).toList();
+        }
         return empresaRepository.findAll().stream()
                 .filter(empresa -> incluirBajas || esActiva(empresa))
                 .sorted((a, b) -> a.getEmpId().compareTo(b.getEmpId()))
@@ -155,7 +160,9 @@ public class EmpresaController {
     @PutMapping("/{id}/baja")
     @Transactional
     public Empresa baja(@PathVariable Long id, @RequestBody CausaEmpresa datos) {
-        if (obtenerEmpresa().equals(id)) {
+        soloJefeOAdministrador();
+        comprobarEmpresaPermitida(id);
+        if (esAdministradorGlobal() && obtenerEmpresa().equals(id)) {
             throw new IllegalArgumentException("No puede dar de baja la empresa vinculada al Administrador.");
         }
         return cambiarEstado(id, false, "B", datos);
@@ -169,13 +176,14 @@ public class EmpresaController {
 
     @GetMapping("/{id}/historico")
     public List<EmpresaMovimiento> historico(@PathVariable Long id) {
-        soloAdministrador();
+        soloJefeOAdministrador();
         comprobarEmpresaPermitida(id);
         return movimientos.findByEmpresaIdOrderByFechaDesc(id);
     }
 
     private Empresa cambiarEstado(Long id, boolean activa, String tipo, CausaEmpresa datos) {
-        soloAdministrador();
+        soloJefeOAdministrador();
+        comprobarEmpresaPermitida(id);
         if (datos == null || datos.causa() == null || datos.causa().isBlank()) {
             throw new IllegalArgumentException("Debe informar la causa del movimiento.");
         }
@@ -200,7 +208,7 @@ public class EmpresaController {
 
     @PutMapping("/{id}")
     public Empresa actualizar(@PathVariable Long id, @RequestBody Empresa entrada) {
-        soloAdministrador();
+        soloJefeOAdministrador();
         comprobarEmpresaPermitida(id);
         Empresa empresa = empresaRepository.findByEmpId(id).orElseThrow();
         empresa.setEmpNom(entrada.getEmpNom());

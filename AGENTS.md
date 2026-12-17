@@ -10,6 +10,9 @@ La documentación forma parte obligatoria de cada cambio y tiene prioridad máxi
 - Toda nueva directiva permanente indicada por el usuario debe incorporarse, con identificador consecutivo, al catálogo `frontend/docs/DIRECTIVAS.md`, `backend/docs/DIRECTIVAS.md` o a ambos según su alcance. Los README y documentos temáticos enlazan o explican su aplicación, pero no mantienen catálogos paralelos.
 - No guardar contraseñas, claves JWT, claves de cifrado ni otros secretos reales en archivos versionados.
 - Documentar nombres de variables, requisitos y procedimientos para proporcionar secretos desde el entorno.
+- `docs/README.md` es el índice documental principal. Todo documento nuevo debe incorporarse al índice correspondiente y responder a una materia no cubierta por una fuente vigente.
+- Los documentos temáticos describen el estado actual; `CAMBIOS.md` conserva únicamente el historial. Cuando una decisión sustituya otra, actualizar la fuente vigente y retirar de la documentación activa el contenido obsoleto en el mismo cambio.
+- Antes de finalizar cambios documentales o desarrollos que afecten a documentación, ejecutar `node docs/verificar-documentacion.mjs`; si cambian controladores, entidades o rutas, regenerar primero con `--generar`.
 
 # Directiva sobre datos de desarrollo
 

@@ -1,0 +1,1 @@
+ALTER TABLE promociones ADD COLUMN IF NOT EXISTS prm_ima VARCHAR(500);

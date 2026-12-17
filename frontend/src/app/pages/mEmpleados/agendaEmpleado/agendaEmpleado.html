@@ -3,9 +3,11 @@
   <sidebar modulo="empleados"></sidebar>
   <main class="content agenda-empleado">
     <header class="cabecera">
-      <h1>MI AGENDA</h1>
+      <h1>AGENDA</h1><a class="boton boton-accion accion-volver" routerLink="/empleados">Volver al resumen</a>
     </header>
-    <agendaRegistros *ngIf="agenda as datos" [titulo]="'Agenda · '+datos.empleado" [recursoAgendaId]="datos.ragId" [nombreRecurso]="datos.empleado" [tareas]="datos.tareas" [permitirGestion]="false" [permitirAccionesTarea]="true" (estadoTarea)="cambiarEstado($event)" (pagarPedido)="marcarPagado($event)"></agendaRegistros>
+    <div *ngIf="estadoInicial" class="toolbar"><span>Estado: {{textoEstado(estadoInicial)}}</span> <button type="button" class="boton boton-accion accion-consultar" (click)="estadoInicial=''">Mostrar todos los estados</button></div>
+    <div *ngIf="mostrarListaEstado && estadoInicial" class="lista-resumen"><button type="button" *ngFor="let t of tareasVisibles" (click)="abrirTarea(t)">{{t.inicioPrevisto | date:'dd/MM HH:mm'}} · {{t.titulo}}</button><p *ngIf="!tareasVisibles.length">No hay tareas en este estado.</p></div>
+    <agendaRegistros *ngIf="agenda as datos" [titulo]="'Agenda · '+datos.empleado" [recursoAgendaId]="datos.ragId" [nombreRecurso]="datos.empleado" [tareas]="tareasVisibles" [fechaGestion]="fechaInicial" [permitirGestion]="false" [permitirAccionesTarea]="true" (estadoTarea)="cambiarEstado($event)" (pagarPedido)="marcarPagado($event)"></agendaRegistros>
     <p class="cargando" *ngIf="cargando">Consultando agenda…</p>
     <p class="cargando" *ngIf="esAdministrador&&!cargando&&!recursoAgendaId">Selecciona una empresa y un empleado en la barra superior para consultar su agenda.</p>
   </main>

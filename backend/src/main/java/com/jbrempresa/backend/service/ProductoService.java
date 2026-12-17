@@ -33,12 +33,14 @@ public class ProductoService {
 
     @Transactional
     public Producto guardar(Long empId, String usuario, Producto producto) {
+        PreciosTamanoProducto.validar(producto);
+        validarIngredientesIncluidos(producto);
         actualizarTotalCompra(producto);
         if (producto.getProDurMin() == null) producto.setProDurMin(0);
         if (producto.getProVisCat() == null) producto.setProVisCat(true);
         if (producto.getProIma() == null || producto.getProIma().isBlank()) producto.setProIma("producto-predeterminado.png");
         producto.setEmpId(empId);
-        producto.setProId(repository.obtenerSiguienteId(empId));
+        producto.setProId(repository.obtenerSiguienteId());
         producto.setProIdHis(1L);
         producto.setProTipMov("A");
         if (producto.getProCauMov() == null || producto.getProCauMov().isBlank()) producto.setProCauMov("Alta del registro");
@@ -53,6 +55,8 @@ public class ProductoService {
 
     @Transactional
     public Producto actualizar(Long empId, String usuario, Producto producto) {
+        PreciosTamanoProducto.validar(producto);
+        validarIngredientesIncluidos(producto);
         actualizarTotalCompra(producto);
         if (producto.getProDurMin() == null) producto.setProDurMin(0);
         Producto anterior = vigente(empId, producto.getProId());
@@ -75,8 +79,15 @@ public class ProductoService {
     }
 
     public List<Producto> obtenerProductos(Long empId) { return repository.findByEmpIdAndProActTrueOrderByProId(empId).stream().map(this::cargarComponentes).toList(); }
+
+    private void validarIngredientesIncluidos(Producto producto) {
+        Integer incluidos = producto.getProCmpAdiIncl(), maximo = producto.getProMaxCmpAdi();
+        if (incluidos != null && (incluidos < 0 || (maximo != null && incluidos > maximo)))
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                    "Los componentes adicionales incluidos deben estar entre cero y el máximo permitido.");
+    }
     public List<Producto> obtenerProductosGlobales() { return repository.findByProActTrueOrderByEmpIdAscProIdAsc().stream().map(this::cargarComponentes).toList(); }
-    public Long obtenerSiguienteId(Long empId) { return repository.obtenerSiguienteId(empId); }
+    public Long obtenerSiguienteId(Long empId) { return repository.obtenerSiguienteId(); }
 
     @Transactional
     public Producto asociarImagen(Long empId, Long id, String ruta) {
@@ -87,6 +98,7 @@ public class ProductoService {
 
     @Transactional
     public void descontarStock(Long empId, Long id, int cantidad, String usuario) {
+        entidadStock.find(com.jbrempresa.backend.entity.Empresa.class,empId,jakarta.persistence.LockModeType.PESSIMISTIC_WRITE);
         Producto actual = vigente(empId, id);
         if (!Boolean.TRUE.equals(actual.getProConSto())) return;
         int stock = actual.getProStoAct() == null ? 0 : actual.getProStoAct().intValue();
@@ -100,6 +112,7 @@ public class ProductoService {
 
     @Transactional
     public void devolverStock(Long empId, Long id, int cantidad, String usuario) {
+        entidadStock.find(com.jbrempresa.backend.entity.Empresa.class,empId,jakarta.persistence.LockModeType.PESSIMISTIC_WRITE);
         Producto actual = vigente(empId, id);
         if (!Boolean.TRUE.equals(actual.getProConSto())) return;
         Producto actualizado = new Producto();
@@ -107,6 +120,18 @@ public class ProductoService {
         actualizado.setProStoAct((actual.getProStoAct() == null ? 0 : actual.getProStoAct()) + cantidad);
         actualizado.setProCauMov("Devolución por anulación de pedido de catálogo");
         actualizar(empId, usuario, actualizado);
+    }
+    @jakarta.persistence.PersistenceContext private jakarta.persistence.EntityManager entidadStock;
+    @Transactional
+    public void ajustarStockRecepcion(Long empId,Long id,int cantidad,String usuario) {
+        entidadStock.find(com.jbrempresa.backend.entity.Empresa.class,empId,jakarta.persistence.LockModeType.PESSIMISTIC_WRITE);
+        Producto actual=vigente(empId,id);
+        entidadStock.refresh(actual,jakarta.persistence.LockModeType.PESSIMISTIC_WRITE);
+        if(!Boolean.TRUE.equals(actual.getProConSto()))return;
+        int stock=Math.addExact(actual.getProStoAct()==null?0:actual.getProStoAct(),cantidad);
+        if(stock<0)conflicto("No hay stock suficiente para revertir esta recepción.");
+        Producto actualizado=new Producto();BeanUtils.copyProperties(actual,actualizado);
+        actualizado.setProStoAct(stock);actualizado.setProCauMov(cantidad>0?"Entrada por recepción de compra":"Reversión de recepción de compra");actualizar(empId,usuario,actualizado);
     }
     public List<Producto> historico(Long empId, Long id) { vigente(empId, id); return repository.findByEmpIdAndProIdOrderByProFecMovDesc(empId, id).stream().map(this::cargarComponentes).toList(); }
 

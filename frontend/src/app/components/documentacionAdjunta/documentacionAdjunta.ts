@@ -15,6 +15,7 @@ import { BlobUrlUtil } from '../../shared/utils/blob-url.util';
 })
 export class DocumentacionAdjunta implements OnChanges, OnDestroy {
   private readonly blobs=new BlobUrlUtil();
+  @Input() soloLectura=false;
   @Input() modulo = '';
   @Input() tipoRegistro = '';
   @Input() registroId = 0;
@@ -64,6 +65,7 @@ export class DocumentacionAdjunta implements OnChanges, OnDestroy {
   }
 
   incorporar(inputArchivo: HTMLInputElement) {
+    if(this.soloLectura)return;
     if (!this.nombre.trim() || !this.archivo) {
       this.mensajeError = 'Debe indicar un nombre y seleccionar un archivo.';
       return;
@@ -95,6 +97,7 @@ export class DocumentacionAdjunta implements OnChanges, OnDestroy {
   descargar(adjunto: Adjunto) { this.abrirContenido(adjunto, true); }
 
   async eliminar(adjunto: Adjunto) {
+    if(this.soloLectura)return;
     if (!await confirmarAplicacion(`¿Desea eliminar el adjunto "${adjunto.adjNom}"?`,true)) return;
     this.cargando = true;
     this.adjuntoService.eliminar(adjunto.adjId, this.codigoRuta).subscribe({
@@ -104,6 +107,7 @@ export class DocumentacionAdjunta implements OnChanges, OnDestroy {
   }
 
   marcarPrincipal(adjunto: Adjunto) {
+    if(this.soloLectura)return;
     if (adjunto.adjPri || !this.esImagen(adjunto)) return;
     this.cargando = true;
     this.mensajeError = '';

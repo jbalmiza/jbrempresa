@@ -1,14 +1,17 @@
 # Avisos y alertas
 
-Revisión documental: 2026-09-17. Describe el árbol de trabajo actual.
+Revisión documental: 2026-09-30. Describe el árbol de trabajo actual.
 
 Comunicaciones denomina `Registro` a su primer bloque e incorpora `Avisos y Alertas`. Un único componente configurable atiende Registro y Gestión.
 
+La tabla principal se titula `TABLA DE REGISTRO DE AVISOS Y ALERTAS` o `TABLA DE GESTIÓN DE AVISOS Y ALERTAS` según la pantalla.
+
 - Registro: Consultar, Insertar, Ver, Modificar y Eliminar.
 - Gestión: Consultar, Ver, Baja, Reactivar e Histórico.
+- El Jefe puede consultar avisos emitidos por otras personas de su empresa. La tabla y el formulario muestran el nombre del usuario emisor, distinto del usuario del último movimiento. En Registro, Modificar y Eliminar están disponibles para los avisos de la empresa aunque los haya emitido otra persona; la modificación conserva el emisor original. En Gestión, Baja, Reactivar e Histórico se ofrecen al emisor o al Administrador global.
 - Las tablas nacen vacías y solo cargan datos al pulsar `Consultar` o al introducir un filtro.
 - Registro no presenta Id Histórico ni los campos de movimiento propios de Gestión en el formulario.
-- Las bajas permanecen ocultas en la consulta ordinaria de Gestión. Para seleccionarlas y reactivarlas, se muestra `Tipo Movimiento` desde la configuración de columnas y se filtra por `B`; el histórico sí presenta todos los movimientos.
+- Registro no muestra el aviso de bajas ni permite recuperarlas con un filtro. En Gestión, las bajas permanecen ocultas en la consulta ordinaria; para seleccionarlas y reactivarlas, se muestra `Tipo Movimiento` desde la configuración de columnas y se filtra por `B`. El histórico presenta todos los movimientos.
 
 En el catálogo, los mensajes se muestran antes del menú: avisos en amarillo suave y alertas en rojo suave.
 

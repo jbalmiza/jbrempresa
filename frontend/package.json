@@ -6,7 +6,9 @@
     "start": "ng serve",
     "build": "ng build",
     "watch": "ng build --watch --configuration development",
-    "test": "ng test"
+    "test": "ng test",
+    "manual:generar": "node scripts/generar-manual-uso.mjs",
+    "manual:verificar": "node scripts/generar-manual-uso.mjs --verificar"
   },
   "private": true,
   "packageManager": "npm@11.12.1",

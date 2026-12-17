@@ -1,3 +1,5 @@
+import { DatosEmpresa } from '../../../components/datosEmpresa/datosEmpresa';
+import { puedeModificarEmpresas, puedeAdministrarEmpresas } from '../../../shared/utils/permisos-empresa.util';
 import {BarraAcciones} from '../../../directives/barraAcciones/barraAcciones';
 import {avisarAplicacion,confirmarAplicacion} from '../../../core/interaccion/dialogos.service';
 import { DatosMovimiento } from '../../../components/datosMovimiento/datosMovimiento';
@@ -34,13 +36,15 @@ import { ViewChild } from '@angular/core';
 @Component({
   selector: 'Empresas',
   standalone: true,
-  imports:[CommonModule, FormsModule, Sidebar, Supbar, Tabla, DocumentacionAdjunta, SelectorBusqueda,DatosIdentificacion,DatosMovimiento,BarraAcciones],
+  imports:[DatosEmpresa,CommonModule, FormsModule, Sidebar, Supbar, Tabla, DocumentacionAdjunta, SelectorBusqueda,DatosIdentificacion,DatosMovimiento,BarraAcciones],
   templateUrl: './empresas.html',
   styleUrl: '../../../styles/estiloGeneral.css'
 })
 
 // Definición de la lógica del componente 
 export class Empresas {
+  readonly puedeAdministrar=puedeAdministrarEmpresas(localStorage.getItem('perfil')||'');
+  readonly puedeEditar=puedeModificarEmpresas(localStorage.getItem('perfil')||'');
 	
 	//Busca el componente tabla en el html y guarda en una variable tabla por la cual se podrá acceder a variables y métodos dentro de tabla
 	// por ejemplo a 'this.tabla.datosFiltrados' que devolverá los registros que se están mostrando en pantalla después de aplicar los filtros.
@@ -146,11 +150,13 @@ export class Empresas {
 	}
 
 	prepararMovimiento(tipo: 'B' | 'R') {
+        if(!this.puedeEditar)return;
 		if (!this.empresaSeleccionado) return;
 		this.tipoMovimiento = tipo; this.causaMovimiento = ''; this.vistaActiva = 'movimiento';
 	}
 
 	guardarMovimiento() {
+        if(!this.puedeEditar)return;
 		if (!this.empresaSeleccionado || !this.causaMovimiento.trim()) { avisarAplicacion('Debe informar la causa del movimiento.'); return; }
 		const peticion = this.tipoMovimiento === 'B'
 			? this.empresaService.baja(this.empresaSeleccionado.empId, this.causaMovimiento)
@@ -165,6 +171,7 @@ export class Empresas {
 		
 	// Este método muestra el formulario de registro y limpia los campos del formulario	
 	insertar() {
+        if(!this.puedeAdministrar)return;
 
 	  	this.vistaActiva = 'registro';
 		this.modoFormulario = 'insertar';
@@ -194,6 +201,7 @@ export class Empresas {
 	
 	// Este método modifica	
 	modificar() {
+        if(!this.puedeEditar)return;
 
 	  // Si estamos en la pestaña registro
 	  if (this.vistaActiva === 'registro') {
@@ -227,6 +235,7 @@ export class Empresas {
 	
 	// Este método elimina
 	async eliminar() {
+        if(!this.puedeAdministrar)return;
 
 	  // Si estamos en la pestaña registro
 	  if (this.vistaActiva === 'registro') {
@@ -342,6 +351,7 @@ export class Empresas {
 	
 	// Este método guarda el contenido del formulario en base de datos
 	guardar() {
+        if(!this.puedeAdministrar)return;
 		
 		//Interruptor activo para controlar campos obligatorios
 		this.mostrarObligatorios = true;
@@ -397,6 +407,7 @@ export class Empresas {
 	
 	// Este método actualiza el contenido del formulario en base de datos
 	actualizar() {
+        if(!this.puedeEditar)return;
 		
 		// Interruptor activo para controlar campos obligatorios
 		this.mostrarObligatorios = true;

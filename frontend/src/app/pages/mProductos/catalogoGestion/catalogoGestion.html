@@ -11,7 +11,7 @@
     </nav>
     <p *ngIf="mensaje" class="mensaje">{{mensaje}}</p>
 
-    <section *ngIf="vista==='configuracion'" class="form-contenedor">
+    <section *ngIf="vista==='configuracion'" class="form-contenedor" data-ayuda-vista="configuracion">
       <div class="form-grupo">
         <label class="titulo">Datos Publicación</label>
         <div class="nota-informativa nota-informativa-compacta" role="note"><span class="nota-informativa-icono" aria-hidden="true">i</span><div><strong>Imagen de empresa:</strong><p>{{config.empresaConImagen?'configurada correctamente.':'pendiente de configurar mediante Adjuntos.'}}</p></div></div>
@@ -24,7 +24,7 @@
       <div barraAcciones class="toolbar"><button class="boton boton-accion accion-guardar" (click)="guardarConfig()">Guardar configuración</button></div>
     </section>
 
-    <section *ngIf="vista==='qr'" class="form-contenedor">
+    <section *ngIf="vista==='qr'" class="form-contenedor" data-ayuda-vista="qr">
       <div class="form-grupo">
         <label class="titulo">Datos Posición</label>
         <div class="form-fila alinear-final">
@@ -37,7 +37,7 @@
       <div class="form-grupo lista-posiciones"><label class="titulo">Posiciones registradas</label><article *ngFor="let p of posiciones"><div><strong>{{p.capUbi}}</strong><span>Fila {{p.capFil}} · Columna {{p.capCol}}</span></div><div class="acciones"><button class="boton" (click)="abrirPosicion(p)">Abrir</button><button class="boton" (click)="descargar(p)">Descargar QR</button><button class="boton" (click)="editar(p)">Editar</button><button class="boton" (click)="regenerar(p)">Regenerar</button></div></article></div>
     </section>
 
-    <section *ngIf="vista==='preview'" class="form-contenedor">
+    <section *ngIf="vista==='preview'" class="form-contenedor" data-ayuda-vista="preview">
       <div class="form-grupo"><label class="titulo">Catálogo general</label><div class="nota-informativa nota-informativa-compacta" role="note"><span class="nota-informativa-icono" aria-hidden="true">i</span><div><p>Este enlace genera pedidos a domicilio cuando esa modalidad está habilitada.</p></div></div><code class="enlace-catalogo">{{enlaceGeneral}}</code></div>
       <div barraAcciones class="toolbar"><button class="boton boton-accion accion-ver" (click)="abrirGeneral()">Vista normal</button><button class="boton boton-accion accion-preview" (click)="abrirGeneralMovil()">Vista móvil</button></div>
     </section>

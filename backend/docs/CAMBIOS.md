@@ -1,5 +1,200 @@
 # Cambios del backend
 
+## 2026-09-30 — Gestión de ventas propias del empleado
+
+- La consulta ya limitada por autor del alta se utiliza en Registro y Gestión. Histórico, baja y reactivación comprueban también la titularidad del pedido antes de operar; otros pedidos y tipos documentales continúan rechazados.
+- El catálogo de sesión del empleado registra el movimiento `ALTA` con su usuario mediante endpoints autenticados para pedidos normales y Bizum. El circuito público mantiene el autor `CATALOGO` y no atribuye pedidos a empleados.
+- Los adjuntos de pedidos de venta del empleado comprueban empresa, tipo y autor tanto en listado como en contenido y escritura. Se incorpora BE-DIR-055 y se actualiza Seguridad.
+- Verificaciones: pruebas dirigidas de pedidos y adjuntos de empleados, compilación Maven, empaquetado, reinicio del backend con respuesta HTTP y comprobación documental.
+
+## 2026-09-30 — Estado y pago separados en pedidos de venta
+
+- Las altas directas y las conversiones desde presupuesto dejan los pedidos en `EMITIDO`; la creación directa inicia `dovPag=false`. La modificación del maestro conserva el estado operativo y el pago existentes, que siguen sus circuitos propios.
+- La malla libera la posición al estar pagado el pedido mediante `dovPag`, sin depender de un estado documental `PAGADO`. Las conversiones a pedido crean también la asignación de tareas correspondiente.
+- Compras ya conserva el estado documental separado de `comImpPag` y `comImpPen`; se confirma mantener ese contrato para la presentación equivalente autorizada por el usuario.
+- Verificaciones: empaquetado, pruebas focalizadas de permisos/asignación y liberación de malla al estar pagado, comprobación documental y reinicio del backend en el puerto 8080.
+
+## 2026-09-30 — Pedidos de prueba futuros de Pizzería La Esquina
+
+- Registrados por la API ocho pedidos de prueba de la empresa 1, dos por noche del 1 al 4 de octubre de 2026, dentro de su horario de 19:30 a 23:30. Franjas solicitadas: 01/10 19:45–20:45 y 21:10–22:10; 02/10 19:50–20:50 y 21:20–22:20; 03/10 19:45–20:45 y 21:15–22:15; 04/10 19:50–20:50 y 21:20–22:20.
+- Números `PED-000023` a `PED-000030` (identificadores 51, 53, 55, 57, 59, 61, 63 y 65). Cada pedido tiene una línea de pizza y otra de hamburguesa o bocadillo, con cantidades de una o dos unidades. La creación utiliza el circuito ordinario, que genera también la factura asociada según la configuración vigente.
+- Los ocho pedidos se corrigieron de `BORRADOR` a `EMITIDO`, con movimiento de auditoría, para permitir la transición operativa al comenzar sus tareas sin alterar las líneas ni las asignaciones existentes.
+- Verificación: las ocho respuestas de alta fueron correctas y una consulta posterior devolvió ocho pedidos con franja futura de esa semana; otra consulta confirmó los ocho estados `EMITIDO`. La revisión de las tareas y su asignación queda a cargo del usuario.
+
+## 2026-09-30 — Identificación del emisor de avisos
+
+- Las consultas del maestro y su histórico añaden el nombre del usuario emisor como `aviEmisorUsuario`, sin persistir un campo nuevo. Modificar y Eliminar en Registro permiten avisos ajenos de la propia empresa y conservan el emisor original; Baja, Reactivar e Histórico en Gestión mantienen la autorización por emisor o Administrador global.
+- Verificaciones: prueba de modificación de un aviso ajeno y de aislamiento entre empresas, compilación y comprobación documental.
+
+## 2026-09-28 — Pedidos futuros de Registro con asignación automática
+
+- El alta de un pedido de Ventas reutiliza `AsignacionPedidoService` para asignar cada línea a una agenda de empleado capacitado antes de confirmar la transacción. Los campos opcionales `dov_plan_ini` y `dov_plan_fin` limitan la búsqueda a una franja futura del mismo día; sin ellos se conserva la búsqueda del primer hueco.
+- Migración `20260928_planificacion_pedidos_registro.sql`. Compras mantiene su circuito documental sin asignación de empleados: no es una operación equivalente al trabajo interno de preparación.
+- Verificaciones: pruebas de asignación futura y permisos del controlador, compilación backend, comprobación TypeScript y documental. La primera solicitud de carga fue rechazada antes de entrar al controlador por un cuerpo enviado con codificación no UTF-8; no se creó ningún pedido. Queda pendiente repetir la prueba HTTP con UTF-8 y cargar los pedidos.
+
+## 2026-09-28 — Descripciones visibles de productos
+
+- Completadas mediante `20260928_descripciones_carta_y_bases.sql` las descripciones vacías de 30 artículos de la carta de empresa 1 y 23 productos Base. Bacon y Pepperoni muestran sus ingredientes registrados; los textos sin detalle en el folleto no añaden ingredientes supuestos.
+- Verificación: cero productos activos y visibles sin descripción en las cuatro empresas; Bacon, Pepperoni y Pizza base comprobados expresamente, y comprobación documental.
+
+## 2026-09-28 — Orden inicial de los productos Base
+
+- Al crear un tipo de producto, su Base se registra con `pro_ord_cat=1`; se reutiliza la ordenación de catálogo ya existente.
+- La migración `20260928_orden_uno_productos_base.sql` asignó orden 1 a las 24 Bases activas vinculadas, incluida la Pizza base existente. Verificaciones: 24/24 Bases con orden 1, prueba de alta y comprobación documental.
+
+## 2026-09-28 — Publicación inmediata del producto Base
+
+- Por aclaración del usuario, todo producto Base nuevo se crea visible en el catálogo desde el registro del tipo, con precio inicial de 10 €. Si el tipo no tiene imagen, la tarjeta utiliza la imagen predeterminada del producto.
+- La migración `20260928_publicar_productos_base.sql` publicó las 23 Bases creadas en la carga inicial; conserva la Pizza base existente. Verificaciones: 24 Bases activas y visibles, prueba de imagen predeterminada, pruebas de alta y comprobación documental.
+
+## 2026-09-28 — Producto Base automático por tipo
+
+- El alta de un tipo de producto crea y vincula transaccionalmente un producto Base activo con precio inicial de 10 €; el tipo de servicio no lo hace. El borrado del tipo elimina su Base y componentes, y se bloquea si existen otros productos del tipo. El cambio de nombre actualiza la Base cuando no quedan otros productos asociados.
+- La migración `20260928_productos_base_por_tipo.sql` vinculó la Pizza base existente y creó 23 Bases para los tipos activos de las cuatro empresas. La asignación de ID de producto es global para evitar colisiones entre empresas.
+- Verificaciones: compilación y pruebas del servicio, 24 tipos vinculados a Bases activas, migración aplicada y comprobación documental.
+
+## 2026-09-28 — Imágenes para los nuevos tipos de producto
+
+- Seis fotografías nuevas en el directorio común de imágenes de empresa 1, con el estilo fotográfico de las imágenes existentes. Asociadas a sus tipos y registradas como Adjuntos principales mediante `20260928_imagenes_tipos_carta_empresa1.sql`.
+- Verificaciones: seis tipos con imagen y un adjunto principal cada uno; las seis rutas públicas de imagen responden HTTP 200 con `image/png`. Pollos asados conserva su disponibilidad exclusiva del domingo. Comprobación documental correcta.
+
+## 2026-09-28 — Nombre Salchipapas y alérgenos estimados
+
+- Corregido el nombre del producto a «Salchipapas» por confirmación del usuario. Asignada una estimación de los 14 indicadores de alérgenos a cada uno de los 19 componentes nuevos de la carta; los ingredientes compuestos quedan identificados como estimaciones en su descripción.
+- Migración `20260928_salchipapas_alergenos_carta_empresa1.sql` aplicada a la empresa 1. Verificaciones: actualización de un producto y 19 componentes, consulta de indicadores y comprobación documental.
+
+## 2026-09-28 — Carta de Pizzería La Esquina
+
+- Carga transaccional aplicada exclusivamente a la empresa 1: retirados 92 historiales de 33 productos antiguos, 22 documentos de venta de prueba y 14 reservas relacionadas; cargados 83 productos de la carta, seis tipos nuevos y 19 componentes nuevos. Se conservó una compra ajena a estos productos y los productos de las otras empresas.
+- Pizza XL es producto independiente de sábados; pollo asado tiene tarifas Media/Entera los domingos; Pizza base aparece solo los jueves para la oferta de dos unidades por 16 €. Nuevo cupo de componentes adicionales incluidos en el precio, confirmado para Pizza XL, A su gusto, Chapata Pizza y Pizza base; el servidor valida y recalcula suplementos y promociones.
+- Verificaciones: respaldo local previo en `.tmp/respaldo_antes_carta_empresa1_20260928.dump`, ensayo de ambas migraciones en una copia de la base, comprobación de recuentos/tarifas/disponibilidad/promoción en `saasdb`, compilación backend, pruebas de precio y comprobación documental con inventarios regenerados.
+
+## 2026-09-28 — Tarifas Entera y XL y disponibilidad del catálogo
+
+- Añadidos importes opcionales por producto para Entera y XL, validación, publicación y precio de pedido. Migración `20260928_precios_tamanos_entera_xl.sql`.
+- Los días de disponibilidad del producto gobiernan la publicación y se comprueban otra vez al confirmar el pedido de catálogo, incluido el catálogo de proveedores.
+- Verificaciones: pruebas de tamaños, pedido y disponibilidad; migración aplicada a `saasdb` local y columnas verificadas; backend recompilado y reiniciado en el puerto 8080; comprobación documental.
+
+## 2026-09-28 — Guía inicial de configuración de WhatsApp con Meta
+
+- Incorporada al índice principal una guía para configurar WhatsApp por empresa: teléfono de Empresa, siete parámetros de `COMUNICACIONES`, ubicación de cada valor en Meta, webhook HTTPS y prueba de entrada y respuesta.
+- Separados el número visible, Phone Number ID y WABA ID; aclarados secretos, caducidad del token de prueba y límites funcionales. Verificación: comprobador documental.
+
+## 2026-09-27 — Directiva de orden cronológico
+
+- Registrada BE-DIR-054: pendientes del más antiguo al más reciente; contenido no pendiente del más reciente al más antiguo. Orden previo a límites y paginación.
+- Alcance de este cambio: registro documental de la directiva, sin revisión global de las consultas existentes. Verificación: comprobador documental.
+
+## 2026-09-27 — Acceso del Jefe a la bienvenida de Empleados
+
+- Confirmado el acceso del Jefe a todos los módulos de su empresa. El error de bienvenida provenía del servidor anterior, sin la ruta /empleados/resumen; reiniciado para cargar el desarrollo ya verificado.
+- Verificación: consulta HTTP autenticada como Jefe de Empresa 1 y comprobación documental.
+
+## 2026-09-27 — Bienvenida de Empleados y estructura común de resúmenes
+
+- Retirada la redirección automática de Empleados a Agenda. Bienvenida por perfil: tareas propias para empleado; recursos y carga del equipo para jefe/administrador con empresa seleccionada. Clientes conserva el catálogo y los otros módulos sus entradas de bienvenida, pendientes de propuestas específicas.
+- Componente común de indicadores enlazados, lista de tareas pendientes y próximas citas; navegación a agenda y fecha con filtros de estado. Endpoint agregado de solo lectura con ámbito de empresa y agenda autorizada.
+- Verificaciones: siete pruebas backend (cinco de servicio y dos de consultas con base de datos aislada), seis frontend, compilación Angular y comprobación documental correctas. Sin prueba visual en navegador ni reinicio del backend.
+
+## 2026-09-27 — Consulta de empresas proveedoras
+
+- Nueva opción Proveedores > Consulta > Consultar proveedores, con tabla y ficha de solo lectura. Datos directamente del maestro Empresa y domicilio fiscal de la suministradora; no se duplican ni se permite modificar la empresa ajena.
+- Consulta protegida por permiso de módulo y relación activa y vigente, comprobada también al abrir la ficha. Bloques de Empresa y Contacto extraídos a componente común con el maestro.
+- Alcance confirmado: solo Proveedores; Clientes queda fuera de este cambio.
+- Verificaciones: ocho pruebas backend y una frontend correctas, compilación Angular y comprobación documental. Sin prueba visual en navegador ni reinicio del backend.
+
+## 2026-09-26 — Parámetros de Meta disponibles por empresa
+
+- Creados 23 parámetros técnicos ausentes, vacíos y activos, para completar los siete de WhatsApp en las empresas 1 a 4. Conservados todos los valores existentes; el usuario completará los de Empresa 1.
+- Migración 20260926_parametros_meta_por_empresa.sql aplicada transaccionalmente. Verificaciones: siete códigos por empresa, reejecución sin inserciones y comprobación documental.
+
+## 2026-09-26 — Prueba de WhatsApp en Empresa 1
+
+- Corregido el ámbito de la prueba a Empresa 1. Retirados de código y datos los parámetros duplicados SMTP_REMITENTE y TWILIO_WHATSAPP_FROM. Resto de empresas con teléfono, correo y valores WhatsApp/Twilio vacíos; misma capacidad de configuración.
+- Verificaciones: migración transaccional con comprobaciones de datos, pruebas de contacto y documentación. Conexión real con Meta pendiente.
+
+## 2026-09-26 — Contacto de Empresa para comunicaciones
+
+- Confirmado el uso de Teléfono y Correo electrónico existentes. Servicio común de contacto, remitente SMTP y Twilio desde Empresa y validación del teléfono receptor de Meta. Identificadores y credenciales siguen siendo configuración técnica.
+- Verificaciones: pruebas unitarias de contacto y comprobación documental; sin prueba real con proveedores.
+
+## 2026-09-26 — Consulta recíproca entre Ventas y Compras
+
+- Ampliada la directiva existente para consultar expresamente la aplicación equivalente de cada cambio en ambos sentidos y esperar la decisión del usuario. La autorización general de recomendaciones no sustituye esta consulta.
+- Verificaciones: revisión de coherencia de las fuentes vigentes y comprobación documental. Cambio exclusivamente documental.
+
+## 2026-09-26 — Permisos del Jefe sobre su empresa
+
+- Habilitados Registro y Gestión de Empresas para el Jefe, con modificación de datos, baja/reactivación, histórico y gestión de adjuntos de la empresa propia. Alta y eliminación definitiva siguen reservadas al Administrador.
+- Actualizadas las directivas y sus restricciones anteriores; conservada la separación Registro/Gestión. Permisos de interfaz reutilizables y verificaciones de empresa/perfil en servidor.
+- Verificaciones: 12 pruebas backend y 4 frontend correctas; compilación Angular correcta. Servidor reiniciado. Con Jefe de empresa 3 y cabecera de empresa 1, /empresas devuelve únicamente empresa 3 y su histórico responde 200; histórico de empresa 1 responde 403. Comprobación documental correcta. Sin comprobación visual en navegador.
+
+## 2026-09-26 — Circuito de Compras equivalente a Ventas
+
+- Editor documental compartido, menús y rutas de Registro/Gestión para pedidos, albaranes, facturas y presupuestos. Retirado el CRUD básico obsoleto.
+- Recepciones parciales con producto propio opcional para stock, factura del proveedor agrupando albaranes, revisión/aceptación de cambios, histórico y protección de cadenas.
+- Registrada autorización de recomendaciones afirmativas; las dudas importantes siguen consultándose de una en una.
+- Migración documental y de base de datos incluida. Verificaciones: compilación Angular correcta; 20 pruebas de backend (9 del circuito documental, 2 de creación vinculada y rollback, 6 de acceso a proveedores y 3 de Ventas/Empleados); 14 pruebas de frontend (adaptador, tabla con controles y retorno al origen). Migración aplicada y backend reiniciado: consultas PED/ALB/FAC/PRE de empresa 3 con HTTP 200; sin sesión HTTP 403. Comprobación documental correcta. Sin comprobación visual en navegador. Revisión de directivas: separación Registro/Gestión, reutilización, obligatorios y retorno al origen.
+
+## 2026-09-25 — Recepciones parciales en Compras
+
+- Confirmada la recepción parcial de pedidos: se conserva la cantidad pendiente tras cada entrega y no se completa el pedido hasta recibir lo restante.
+- Actualizada la fuente funcional vigente. Decisión pendiente de implementar; sin cambios de código ni de datos.
+- Verificaciones: revisión de las directivas aplicables y comprobación documental.
+
+## 2026-09-25 — Aceptación de cambios del proveedor
+
+- Confirmado que las modificaciones de cantidades o precios del proveedor requieren aceptación de la compradora antes de aplicarse a su compra vinculada.
+- Actualizada la fuente funcional vigente; implementación pendiente. Sin cambios de código ni de datos.
+- Verificaciones: revisión de las directivas de equivalencia y decisiones de una en una; comprobación documental.
+
+## 2026-09-25 — Decisiones de Compras y revisión de cambios de Ventas
+
+- Confirmados pedidos vinculados, operativa de recepción y registro de la factura al recibirla con número del proveedor.
+- Registradas las directivas de evaluar y consultar la aplicación a Compras de cambios pertinentes de Ventas, y de preguntar las decisiones de una en una.
+- Corregida la descripción de la creación vinculada ya existente, contrastada con CatalogoProveedorService y CompraProveedorService. El circuito completo continúa pendiente de desarrollo.
+- Verificaciones: revisión de directivas aplicables y comprobación documental. Sin cambios ejecutables en esta actualización.
+
+## 2026-09-25 — Equivalencia Compras/Ventas: directiva y decisiones
+
+- Registrada BE-DIR-046 y documentadas las decisiones pendientes para equiparar los circuitos de Compras y Ventas; sin cambios de API ni persistencia.
+- Verificación: revisión de rutas y controladores existentes y comprobación documental. Revisión de directivas: reutilización, separación Registro/Gestión y consulta previa de diferencias complejas. No se acredita un circuito completo de Compras.
+
+## 2026-09-25 - Corrección del stock al recibir modificaciones de productos
+
+- Reproducido mediante prueba de regresión: el filtro de entrada eliminaba `proStoAct=50` por coincidir con el sufijo `Act`, antes de validar el producto. El aviso de stock ausente no correspondía al valor enviado por el formulario.
+- Limitada la protección de `Act` a propiedades booleanas; se mantienen las protecciones de empresa, usuario, fecha y activo y se conserva el stock numérico.
+- El controlador de Productos usa la empresa efectiva del contexto, respetando la selección del administrador al modificar un registro.
+- Verificaciones: regresión fallida antes de la corrección y pruebas del filtro y del PUT de Productos; conservación de stock 50, rechazo de stock ausente, retirada de auditoría y uso de empresa 3. Compilación, inventarios y comprobación documental; revisión de directivas de validación, aislamiento y reutilización.
+
+## 2026-09-25 - Tarifas por tamaño en productos y pedidos
+
+- Añadidos cinco precios finales opcionales por versión de producto y migración de columnas, sin asignar tarifas a los productos existentes.
+- Catálogo publica tamaños disponibles y precio mínimo; pedido valida el código contra el producto de la empresa y aplica su tarifa a IVA, suplementos y promociones. El detalle conserva el tamaño en la descripción y la factura derivada lo copia.
+- Registrada BE-DIR-045 y actualizado el contrato vigente en Catálogo.
+- Verificaciones: compilación Maven y pruebas de precios por tamaño, importes de pedido con IVA, promociones y catálogo de proveedores; inventarios regenerados y comprobación documental. Revisadas las directivas de aislamiento por empresa, histórico, validación en servidor y reutilización.
+- Servidor local reiniciado: consulta autenticada de los 70 productos de empresa 3 con los cinco campos y catálogo de 73 artículos comprobados por HTTP 200, sin asignar precios nuevos a los registros.
+
+## 2026-09-25 - Activación del visor de documentación en desarrollo
+
+- Detectado un backend iniciado antes de la compilación del controlador documental; la consulta autenticada del índice devolvía HTTP 500.
+- Recompilado y reiniciado el backend para cargar el controlador y sus recursos. Documentado en Operación el reinicio necesario tras incorporar controladores o actualizar documentación empaquetada.
+- Verificaciones: compilación Maven, índice autenticado y lectura de todos sus documentos por HTTP; acceso anónimo rechazado y `node docs/verificar-documentacion.mjs`.
+
+## 2026-09-24 - Publicación autenticada de documentación
+
+- Empaquetadas las fuentes Markdown activas de documentación general, frontend y backend como recursos de la aplicación.
+- Añadida una API autenticada para consultar el índice jerárquico y leer documentos, con validación cerrada de identificadores para impedir rutas arbitrarias.
+- Los documentos históricos y los archivos externos a los directorios documentales no se exponen.
+- Alineada la prueba de permisos de pedidos de empleados con la dependencia actual del cálculo de promociones.
+- Verificación: compilación y pruebas Maven, comprobación de recursos empaquetados, revisión de Directiva 1 y directivas aplicables.
+
+## 2026-09-22 - Maestro versionado de promociones
+
+- Incorporados entidad, repositorio, servicio, API y migración del maestro de promociones, aislado por empresa.
+- Registro permite CRUD del maestro; Gestión dispone de baja, reactivación e histórico.
+- Verificación: compilación backend y revisión de aislamiento, separación Registro/Gestión, Directiva 1 y directivas aplicables.
+
 ## 2026-09-20 - Retirada del contrato de venta rápida
 
 - Comprobado que `POST /documentos-venta/venta-rapida`, su entrada y la creación de cliente genérico eran consumidos exclusivamente por la pantalla Venta Táctil eliminada. Se retiran sin afectar al alta de pedidos por catálogo, Registro/Gestión documental, facturación ni agenda.
@@ -838,3 +1033,65 @@ Historial de cambios: las entradas conservan el estado de su fecha; la especific
 - El backend valida pertenencia a la empresa, componente activo, cantidad positiva y ausencia de duplicados.
 - Añadida la migración `20260920_productos_componentes.sql`.
 - Revisión de directivas: cumple aislamiento por empresa, versionado de Gestión, separación Registro/Gestión, integridad del contrato y funcionalidad general.
+
+## 2026-09-22 - Adjuntos y publicación de promociones
+- Se añadió prm_ima, soporte principal en el controlador genérico de adjuntos y endpoints de imagen de promoción.
+- El contrato del catálogo incorpora promociones activas y vigentes.
+- Se registró como adjunto principal la imagen de la promoción actual de la empresa 1.
+- Verificación: compilación Maven correcta y arranque de Spring Boot correcto.
+
+## 2026-09-22 - Aplicacion de promociones a pedidos
+- Se incorporo el motor comun de promociones para catalogo y pedidos internos.
+- El backend recalcula y valida el descuento al guardar la venta.
+- Se anadio una prueba para dos pizzas por 14 euros: subtotal 22, descuento 8 y total 14.
+- Verificacion: compilacion Maven y prueba PromocionCalculoServiceTest correctas.
+
+## 2026-09-22 - Orden de catalogo y limite de componentes
+- Productos incorpora pro_ord_cat y pro_max_cmp_adi con validaciones no negativas.
+- El catalogo prioriza el orden informado y conserva el orden anterior cuando queda vacio.
+- El backend impide superar el maximo de componentes adicionales.
+- Se registraron productos base para BOCADILLOS, HAMBURGUESAS y PIZZAS en la empresa 1, todos con orden 1 y maximo 2.
+- Verificacion: compilacion Maven correcta y consulta de productos base/componentes.
+
+## 2026-09-22 - Normalización económica de productos base
+
+- La migración de productos base normaliza a `0` el IVA y el descuento de compra ausentes y recalcula el total de compra.
+- Se actualizaron los tres productos base existentes de la empresa 1 para que puedan modificarse sin quedar bloqueados por valores heredados nulos.
+- Verificación: actualización de 3 productos base en la base de datos de desarrollo.
+
+
+## 2026-09-22 - Promociones y suplementos de componentes
+
+- Corregido el cálculo de líneas del catálogo con promoción y componentes añadidos.
+- La línea conserva como precio original el producto más sus componentes; la promoción se representa únicamente mediante el descuento, evitando una segunda rebaja en recálculos posteriores.
+- El suplemento de los componentes queda fuera del importe promocionado y permanece añadido al total del pedido.
+- Revisión de directivas: contrato de importes coherente, lógica general para todas las empresas, integridad de ventas y revisión final de directivas.
+- Verificación: compilación backend y PromocionCalculoServiceTest correctos. La suite completa mantiene 3 errores preexistentes por la firma desactualizada del constructor en DocumentoVentaEmpleadoTest.
+
+
+## 2026-09-24 - Componentes absorbidos por promociones
+
+- El motor de pedidos del catálogo calcula las promociones sobre el precio completo de cada producto personalizado, incluidos los componentes añadidos.
+- La personalización validada se reutiliza al crear la línea para evitar cálculos divergentes.
+- En promociones de precio fijo, los suplementos aumentan el descuento y no alteran el total promocional.
+- Revisión de directivas: capacidad general para todas las empresas, reutilización, coherencia del contrato frontend/backend y revisión final.
+- Verificación: compilación backend y dos pruebas de PromocionCalculoService correctas, incluida la cobertura de componentes añadidos.
+
+## 2026-09-24 - Reorganización de la documentación vigente
+
+- Rehecho el índice backend para separar sistema, contratos, dominios, operación e historial.
+- Promociones describe el motor actualmente conectado y la absorción de componentes en precios fijos.
+- La auditoría y planificación anteriores salen de la documentación activa y se conservan en el archivo histórico común.
+- Incorporada BE-DIR-044 para exigir una única fuente temática vigente, inventarios regenerados y comprobación documental correcta.
+- Regenerados los inventarios de 285 endpoints y 60 entidades y corregidos caracteres dañados.
+- Verificación: `node docs/verificar-documentacion.mjs --generar` y comprobación posterior correctas.
+
+## 2026-09-28 - Cobro Bizum de pedidos públicos
+
+- Pedido con stock reservado y estado pendiente de pago; firma HMAC_SHA512_V2, redirección Redsys, notificación verificada, procesamiento idempotente, rechazo/cancelación/caducidad y revisión de cobros tardíos. Registro de operaciones por empresa y consulta protegida en Ventas. Se bloquean modificaciones manuales de documentos vinculados y se serializa el stock por empresa.
+- Migración `20260928_pagos_bizum.sql`; nuevas URL `APP_PUBLIC_API_URL` y `APP_PUBLIC_WEB_URL`. Pruebas de firma con vector oficial y casos de duplicado, rechazo y cobro tardío; compilación Maven y prueba dirigida. Migración aplicada a la base de desarrollo (cuatro empresas, ocho parámetros Bizum por empresa), backend empaquetado y reiniciado; endpoint público de disponibilidad de Empresa 1: HTTP 200, disponible=false. La prueba con el banco queda pendiente de credenciales y HTTPS públicas.
+
+## 2026-09-28 - Solicitudes y devoluciones Bizum de pruebas
+
+- Libro de devoluciones por empresa, importe disponible protegido frente a exceso y solicitudes duplicadas, cancelación antes del envío y envío REST firmado a Redsys de pruebas. Respuestas firmadas aceptadas/rechazadas; error o falta de verificación quedan inciertos sin reintento automático. Producción no habilitada.
+- Nueva migración de devoluciones y pantalla de consulta. Verificación local: 8 pruebas dirigidas de devoluciones y firma (más 9 del cobro), empaquetado y arranque del backend; consulta de Pagos Bizum HTTP 403 sin sesión y 200 para Jefe de Empresa 1. Migración aplicada a la base de desarrollo. Prueba bancaria pendiente de credenciales.

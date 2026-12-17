@@ -14,9 +14,11 @@ public class CompraProveedorService {
     private final CompraDetalleRepository detalles;
     private final EmpresaRepository empresas;
     private final ContextoOperacion contexto;
+    private final CompraMovimientoRepository movimientos;
+    private final tools.jackson.databind.ObjectMapper json;
     public CompraProveedorService(CompraRepository compras, CompraDetalleRepository detalles,
-            EmpresaRepository empresas, ContextoOperacion contexto) {
-        this.compras=compras;this.detalles=detalles;this.empresas=empresas;this.contexto=contexto;
+            EmpresaRepository empresas, ContextoOperacion contexto, CompraMovimientoRepository movimientos, tools.jackson.databind.ObjectMapper json) {
+        this.compras=compras;this.detalles=detalles;this.empresas=empresas;this.contexto=contexto;this.movimientos=movimientos;this.json=json;
     }
 
     @Transactional(propagation=Propagation.MANDATORY)
@@ -33,7 +35,9 @@ public class CompraProveedorService {
         compra.setComImpIva(pedido.getDovImpIva());compra.setComImpTot(pedido.getDovImpTot());
         compra.setComImpPag(BigDecimal.ZERO);compra.setComImpPen(pedido.getDovImpTot());
         compra.setComAct(true);compra.setComUsuMov(contexto.nombreUsuario());compra.setComFecMov(contexto.fechaActual());
+        compra.setTipo("PED");compra.setFecha(pedido.getDovFec());compra.setEstado("PENDIENTE");
         compra=compras.save(compra);
+        compra.setNumero("PED-"+compra.getComId());compra.setRaizId(compra.getComId());compras.save(compra);
         for(DocumentoVentaDetalle origen:pedido.getDetalles()) {
             CompraDetalle linea=new CompraDetalle();
             linea.setEmpId(compradora);linea.setComId(compra.getComId());
@@ -45,6 +49,8 @@ public class CompraProveedorService {
             linea.setComDetUsuMov(compra.getComUsuMov());linea.setComDetFecMov(compra.getComFecMov());linea.setComDetAct(true);
             detalles.save(linea);
         }
+        compra.setDetalles(detalles.findByEmpIdAndComIdOrderByComDetId(compradora,compra.getComId()));
+        CompraMovimiento movimiento=new CompraMovimiento();movimiento.empId=compradora;movimiento.compraId=compra.getComId();movimiento.tipo="ALTA";movimiento.causa="Pedido vinculado al proveedor";movimiento.usuario=compra.getComUsuMov();movimiento.fecha=compra.getComFecMov();movimiento.documento=json.writeValueAsString(compra);movimientos.save(movimiento);
         return compra;
     }
 }

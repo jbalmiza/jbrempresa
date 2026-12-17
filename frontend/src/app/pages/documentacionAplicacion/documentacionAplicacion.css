@@ -1,0 +1,32 @@
+:host{display:block;min-height:100vh;background:#f4f7fa;color:#172033;font-family:Calibri,Arial,sans-serif}
+.visor-documentacion{display:flex;flex-direction:column;height:100vh;overflow:hidden}
+.visor-cabecera{display:flex;align-items:center;justify-content:space-between;gap:24px;padding:14px 24px;border-bottom:1px solid #d8e1eb;background:#fff}
+.visor-cabecera span{color:#14724d;font-size:11px;font-weight:700;letter-spacing:.1em}
+.visor-cabecera h1{margin:1px 0 0;font-size:23px}
+.boton-volver{padding:9px 15px;border:1px solid #afbdcc;border-radius:7px;background:#fff;color:#20324b;font-size:14px;font-weight:600;cursor:pointer}
+.boton-volver:hover{border-color:#7187a1;background:#f5f8fb}
+.visor-cuerpo{display:grid;grid-template-columns:minmax(245px,310px) minmax(0,1fr);min-height:0;flex:1}
+.visor-contextual .visor-cuerpo{display:block;overflow:auto}
+.visor-contextual .documento-contenido{min-height:100%;box-sizing:border-box}
+.arbol-documentacion{overflow:auto;padding:18px 14px 28px;border-right:1px solid #d8e1eb;background:#fff}
+.arbol-documentacion h2{margin:0 8px 14px;font-size:17px}
+.arbol-documentacion section{margin-bottom:17px}
+.arbol-documentacion h3{margin:0 8px 5px;color:#5b6879;font-size:12px;text-transform:uppercase;letter-spacing:.055em}
+.arbol-documentacion summary{padding:8px 9px;color:#31445b;font-size:14px;font-weight:700;cursor:pointer}
+.arbol-documentacion details button{padding-left:20px}
+.arbol-documentacion button{display:block;width:100%;padding:7px 9px;border:0;border-left:3px solid transparent;border-radius:5px;background:transparent;color:#263750;text-align:left;font-size:13px;line-height:1.25;cursor:pointer}
+.arbol-documentacion button:hover{background:#eef4f8}
+.arbol-documentacion button.activo{border-left-color:#24714f;background:#e5f1eb;color:#145f42;font-weight:700}
+.documento-contenido{overflow:auto;padding:30px clamp(22px,5vw,80px);background:#fff}
+.estado{padding:30px;color:#64748b;text-align:center}
+.markdown{max-width:1050px;margin:0 auto;color:#263447;font-size:15px;line-height:1.62}
+.markdown :is(h1,h2,h3,h4){color:#122039;line-height:1.25}
+.markdown h1{margin:0 0 22px;padding-bottom:12px;border-bottom:1px solid #dfe6ed;font-size:30px}
+.markdown h2{margin:31px 0 10px;font-size:22px}.markdown h3{margin:23px 0 8px;font-size:18px}
+.markdown p{margin:0 0 13px}.markdown ul,.markdown ol{margin:0 0 15px;padding-left:25px}.markdown li{margin:4px 0}
+.markdown a{color:#176aa6;text-decoration:underline;cursor:pointer}.markdown code{padding:2px 5px;border-radius:4px;background:#eef2f6;font-family:Consolas,monospace;font-size:.9em}
+.markdown pre{overflow:auto;padding:15px;border:1px solid #d7e0e9;border-radius:7px;background:#f5f7fa}.markdown pre code{padding:0;background:transparent}
+.markdown blockquote{margin:15px 0;padding:8px 14px;border-left:4px solid #76a88f;background:#eef7f2;color:#3c5549}
+.markdown hr{margin:25px 0;border:0;border-top:1px solid #dce3ea}
+.tabla-markdown{overflow:auto;margin:14px 0 20px}.markdown table{width:100%;border-collapse:collapse}.markdown th,.markdown td{padding:8px 10px;border:1px solid #d6dfe8;text-align:left;vertical-align:top}.markdown th{background:#edf2f7}
+@media(max-width:760px){.visor-cabecera{padding:11px 14px}.visor-cabecera h1{font-size:19px}.visor-cuerpo{grid-template-columns:1fr;grid-template-rows:minmax(150px,34vh) minmax(0,1fr)}.arbol-documentacion{border-right:0;border-bottom:1px solid #d8e1eb;padding:12px}.documento-contenido{padding:22px 16px}.markdown h1{font-size:25px}}

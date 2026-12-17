@@ -13,6 +13,7 @@ import { SelectorBusqueda } from '../selectorBusqueda/selectorBusqueda';
   styleUrl: './datosPersonaRelacion.css',
 })
 export class DatosPersonaRelacion implements OnInit {
+  @Input() obligatorio=false;
   @Input() personas: Persona[] = [];
   @Input() personaId: number | null = null;
   @Input() etiqueta = 'Persona *';

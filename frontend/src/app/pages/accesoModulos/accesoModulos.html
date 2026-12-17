@@ -1,7 +1,7 @@
 <supbar></supbar>
 <main class="inicio">
   <section class="modulos-seccion">
-    <div class="seccion-cabecera"><div><h2>Módulos de Gestión</h2><p>Accede a los módulos disponibles para tu empresa.</p></div></div>
+    <div class="seccion-cabecera"><div><h2>Módulos de Gestión</h2><p>Accede a los módulos disponibles para tu empresa.</p></div><button type="button" class="boton-documentacion" (click)="abrirDocumentacion()">Documentación ↗</button></div>
     <div class="modules-container">
       <button *ngFor="let modulo of modulosEmpresa" type="button" class="module-card" (click)="abrirModulo(modulo.ruta)">
         <span class="icono-contenedor"><img [src]="icono(modulo)" class="module-image" [alt]="modulo.titulo"></span>

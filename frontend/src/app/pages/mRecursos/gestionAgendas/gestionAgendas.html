@@ -1,7 +1,7 @@
 <supbar></supbar>
 <div class="menu">
   <sidebar modulo="recursos"></sidebar>
-  <main class="pagina">
+  <main class="pagina" [attr.data-ayuda-vista]="panel==='calendario'?'agenda':'formulario'">
     <h1 class="titulo">GESTIÓN DE AGENDAS</h1>
     <div class="toolbar acciones-principales">
       <button type="button" class="boton boton-accion accion-consultar" [disabled]="panel==='calendario'" (click)="panel='calendario'">Consultar</button>

@@ -74,6 +74,22 @@ class AvisoAlertaDistribucionServiceTest {
         assertThatThrownBy(()->servicio.preparar(jefe,4L,null))
             .isInstanceOf(IllegalArgumentException.class);
     }
+    @Test void jefePuedeModificarEnRegistroAvisoAjenoSinCambiarSuEmisor(){
+        usuario("Jefe",4L);
+        var anterior=aviso("ADMINISTRADOR","EMPRESA","VENTANA",null);
+        anterior.setAviEmisorEmpId(1L);anterior.setAviEmisorUsuId(7L);
+        anterior.setAviVentana("/empleados/avisosAlertas");
+        var cambio=aviso("JEFE","EMPRESA","VENTANA",null);
+        cambio.setAviVentana("/empleados/avisosAlertas");
+        servicio.preparar(cambio,4L,anterior);
+        assertThat(cambio.getAviEmisor()).isEqualTo("ADMINISTRADOR");
+        assertThat(cambio.getAviEmisorEmpId()).isEqualTo(1L);
+        assertThat(cambio.getAviEmisorUsuId()).isEqualTo(7L);
+        servicio.exigirRegistro(anterior);
+        assertThatThrownBy(()->servicio.exigirGestion(anterior)).isInstanceOf(IllegalArgumentException.class);
+        usuario("Jefe",2L);
+        assertThatThrownBy(()->servicio.exigirRegistro(anterior)).isInstanceOf(IllegalArgumentException.class);
+    }
     @Test void ventanaDeEmpleadosSoloEntregaEnLaEmpresaDestinataria(){
         usuario("Empleado",2L);
         when(perfiles.permite(any(),eq("EMPLEADOS"))).thenReturn(true);

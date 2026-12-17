@@ -1,0 +1,15 @@
+<supbar></supbar><div class="menu"><sidebar modulo="empleados"></sidebar><main class="pagina bienvenida" aria-label="Empleados">
+
+<p *ngIf="necesitaEmpresa" class="vacio">Selecciona una empresa en la cabecera para consultar su resumen.</p><p *ngIf="cargando" role="status">Consultando resumen…</p>
+<resumenModulo [indicadores]="indicadores" [actualizado]="resumen?.actualizado || ''">
+<ng-container *ngIf="resumen as r">
+<div class="paneles" *ngIf="r.equipo">
+<section class="panel"><h2>Recursos por tipo y estado</h2><div class="tipo" *ngFor="let t of r.recursos"><h3>{{tipo(t.tipo)}}</h3><div class="estados"><span><b>{{t.activos}}</b> activos</span><span><b>{{t.operativos}}</b> operativos</span><span><b>{{t.inactivos}}</b> de baja</span></div></div><p class="vacio" *ngIf="!r.recursos.length">No hay recursos registrados.</p></section>
+<section class="panel"><h2>Carga de agenda de hoy</h2><a class="carga" *ngFor="let c of r.carga" routerLink="/empleados/agenda" [queryParams]="{recursoAgendaId:c.agendaId,fecha:r.actualizado.slice(0,10)}"><span>{{c.nombre}}</span><span>{{c.tareasHoy}} tareas · {{c.minutosHoy}} min</span><span class="pista"><span [style.width.%]="anchoCarga(c.minutosHoy)"></span></span></a><p class="vacio" *ngIf="!r.carga.length">No hay agendas de empleados operativos configuradas.</p></section>
+</div>
+<p class="vacio" *ngIf="!r.equipo && !r.agendaDisponible">Todavía no tienes una agenda operativa asignada.</p>
+<div class="paneles"><section class="panel"><h2>Pendiente de atender</h2><a *ngFor="let a of r.pendientesDetalle" class="actividad" routerLink="/empleados/agenda" [queryParams]="parametros(a)"><span class="fecha">{{a.inicio ? (a.inicio | date:'dd/MM HH:mm') : 'Sin fecha'}}</span><span class="texto"><strong>{{a.titulo}}</strong><small *ngIf="r.equipo">{{a.empleado}}</small></span><span class="estado" [class.en-curso]="a.estado==='EN_CURSO'">{{estado(a.estado)}}</span></a><p class="vacio" *ngIf="!r.pendientesDetalle.length">No hay tareas pendientes ni en curso.</p></section>
+<section class="panel"><h2>Próximas citas</h2><a *ngFor="let a of r.proximas" class="actividad" routerLink="/empleados/agenda" [queryParams]="parametros(a)"><span class="fecha">{{a.inicio | date:'dd/MM HH:mm'}}</span><span class="texto"><strong>{{a.titulo}}</strong><small *ngIf="r.equipo">{{a.empleado}}</small></span><span class="estado">{{estado(a.estado)}}</span></a><p class="vacio" *ngIf="!r.proximas.length">No hay próximas citas programadas.</p></section></div>
+</ng-container>
+<button accionesResumen class="boton boton-accion accion-consultar" [disabled]="cargando || necesitaEmpresa" (click)="consultar()">Actualizar resumen</button>
+</resumenModulo></main></div>

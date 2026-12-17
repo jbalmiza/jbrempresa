@@ -31,6 +31,12 @@ Set-Location backend
 
 Esperar “Started BackendApplication” y Tomcat en 8080. Un fallo de esquema, conexión o clave impide dar el arranque por terminado.
 
+### Actualización del visor de documentación
+
+El backend incorpora los documentos durante la fase Maven `process-resources`. Tras modificar las fuentes documentales, recompilar y reiniciar el backend; la recarga del navegador no actualiza el proceso Java. Los controladores nuevos también requieren reinicio, aunque sus clases ya existan en `target/classes`.
+
+Si el visor muestra «No se pudo cargar el índice de documentación», comprobar con una sesión autenticada `GET /documentacion/indice` y después `GET /documentacion/contenido?id=general/README.md`. El índice debe contener los ámbitos general, frontend y backend. Comparar el arranque del proceso con la compilación del controlador: un servidor anterior a su incorporación no publica la ruta. Las peticiones sin JWT no verifican este funcionamiento.
+
 ## Frontend: segunda terminal
 
 Desde la raíz:
@@ -77,3 +83,7 @@ Los inicializadores de perfiles, módulos, imágenes, parámetros y estados tien
 | Fallo webhook | Firma, URL pública, proveedor y parámetros de empresa. |
 
 Las copias incluyen PostgreSQL y directorios de adjuntos/imágenes. Restaurar ambos de forma consistente en un entorno aislado, conservando las claves de cifrado. El repositorio no contiene un procedimiento automatizado de backup/restauración certificado. No hay Actuator configurado; logs y pruebas locales no sustituyen monitorización de producción.
+
+## Despliegue del circuito de Compras
+
+Antes de iniciar esta versión, aplicar `database/migrations/20260925_documentos_compra.sql` con las credenciales del entorno DB_URL, DB_USERNAME y DB_PASSWORD. Crea los campos documentales, versión, referencias de recepción, agrupación de albaranes e histórico. La aplicación de desarrollo se migró y reinició el 2026-09-26, verificando las cuatro consultas de empresa 3 y rechazo sin sesión. Si existe RUTA_DOCUMENTOS_VENTAS, la migración deriva la ruta de Adjuntos de Compras; en empresas nuevas configurar COMPRAS / RUTA_DOCUMENTOS_COMPRAS dentro de su raíz documental antes de adjuntar archivos.

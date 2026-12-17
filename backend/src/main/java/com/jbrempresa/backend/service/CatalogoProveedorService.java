@@ -22,9 +22,11 @@ public class CatalogoProveedorService {
     private final EmpresaRepository empresas;
     private final CatalogoService catalogos;
     private final CompraProveedorService compras;
+    private final com.jbrempresa.backend.repository.DomicilioRepository domicilios;
 
     public CatalogoProveedorService(ContextoOperacion contexto, AccesoPerfilService perfiles,
-            EmpresaRelacionRepository relaciones, EmpresaRepository empresas, CatalogoService catalogos, CompraProveedorService compras) {
+            EmpresaRelacionRepository relaciones, EmpresaRepository empresas, CatalogoService catalogos, CompraProveedorService compras, com.jbrempresa.backend.repository.DomicilioRepository domicilios) {
+        this.domicilios=domicilios;
         this.contexto=contexto; this.perfiles=perfiles; this.relaciones=relaciones;
         this.empresas=empresas; this.catalogos=catalogos;this.compras=compras;
     }
@@ -55,6 +57,22 @@ public class CatalogoProveedorService {
         if (compradora.equals(proveedor) || relaciones.findByEmpIdAndEmpresaRelacionadaIdAndTipo(
                 compradora,proveedor,"PROVEEDOR").filter(this::vigente).isEmpty()) denegar();
         return proveedor;
+    }
+
+    @Transactional(readOnly = true)
+    public List<com.jbrempresa.backend.dto.administracion.EmpresaConsulta> consultarDatos() {
+        return proveedores().stream().map(p -> datos(p.id())).toList();
+    }
+
+    @Transactional(readOnly = true)
+    public com.jbrempresa.backend.dto.administracion.EmpresaConsulta datos(Long proveedor) {
+        var e = empresas.findById(autorizar(proveedor)).orElseThrow(() ->
+            new ResponseStatusException(HttpStatus.NOT_FOUND, "Empresa proveedora no encontrada."));
+        String domicilio = e.getDomId() == null ? "" : domicilios
+            .findByEmpIdAndDomIdAndDomActTrue(e.getEmpId(),e.getDomId())
+            .map(d -> d.getDomDir()).orElse("");
+        return new com.jbrempresa.backend.dto.administracion.EmpresaConsulta(e.getEmpId(),e.getEmpNom(),
+            e.getEmpRazSoc(),e.getEmpNif(),e.getEmpActEco(),e.getEmpTel(),e.getEmpEma(),e.getEmpWeb(),domicilio);
     }
 
     public CatalogoDtos.CatalogoPublico catalogo(Long proveedor) {

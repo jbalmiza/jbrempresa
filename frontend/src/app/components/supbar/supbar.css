@@ -145,3 +145,13 @@
 .icono-usuario{background-color:currentColor;mask-size:17px 17px;-webkit-mask-size:17px 17px}
 .icono-salir{background-color:currentColor;mask-size:20px 20px;-webkit-mask-size:20px 20px}
 .boton-mensajes b{box-sizing:border-box;display:grid;place-items:center;min-width:22px;width:22px;height:22px;padding:0;border:0;border-radius:50%;color:#fff;font-size:11px;line-height:1}.boton-mensajes.con-mensajes b{background:#b8323f}.boton-mensajes.sin-mensajes b{background:#2f855a}
+
+/* Llama la atención sin ocultar el contador ni desplazar la cabecera. */
+.boton-mensajes.con-mensajes:not([aria-expanded="true"]){animation:mensajes-pendientes 2.4s ease-in-out infinite}
+@keyframes mensajes-pendientes{
+  0%,100%{box-shadow:0 0 0 0 rgba(184,50,63,0)}
+  50%{box-shadow:0 0 0 5px rgba(184,50,63,.2)}
+}
+@media(prefers-reduced-motion:reduce){
+  .boton-mensajes.con-mensajes:not([aria-expanded="true"]){animation:none;box-shadow:0 0 0 2px rgba(184,50,63,.2)}
+}

@@ -77,8 +77,14 @@ for(const [p,text] of generated){
   if(generate)fs.writeFileSync(path.join(root,p),text);
   else if(!fs.existsSync(path.join(root,p))||read(p)!==text)failures.push(`Inventario desactualizado: ${p}`);
 }
-const dirs=['frontend/docs','backend/docs','docs'];
-const docs=dirs.flatMap(walk).filter(p=>p.endsWith('.md'));
+// Solo la documentación activa interviene en la validación. El archivo
+// histórico conserva trazabilidad, pero no constituye una fuente vigente.
+const docs=[
+  ...walk('frontend/docs'),
+  ...walk('backend/docs'),
+  ...fs.readdirSync(path.join(root,'docs'),{withFileTypes:true})
+    .filter(e=>e.isFile()).map(e=>`docs/${e.name}`)
+].filter(p=>p.endsWith('.md'));
 for(const file of docs){
   const s=read(file);
   for(const m of s.matchAll(/\[[^\]]*\]\(([^)]+)\)/g)){
@@ -89,11 +95,18 @@ for(const file of docs){
   }
   if(s.includes('\uFFFD'))failures.push(`Carácter de reemplazo en ${file}`);
 }
-for(const dir of ['frontend/docs','backend/docs','docs/IA']){
+for(const dir of ['frontend/docs','backend/docs','docs']){
   const index=read(`${dir}/README.md`);
   for(const file of fs.readdirSync(path.join(root,dir)).filter(f=>f.endsWith('.md')&&f!=='README.md'))
     if(!index.includes(`](${file})`))failures.push(`Fuera de índice: ${dir}/${file}`);
 }
+const obligatorios=[
+  'docs/GOBIERNO_DOCUMENTAL.md','docs/GLOSARIO.md','docs/ROADMAP.md',
+  'frontend/docs/DIRECTIVAS.md','frontend/docs/GUIA_USO.md',
+  'backend/docs/ARQUITECTURA.md','backend/docs/API.md','backend/docs/MODELO_DATOS.md',
+  'backend/docs/OPERACION.md','backend/docs/SEGURIDAD.md','backend/docs/LIMITACIONES.md'
+];
+for(const file of obligatorios)if(!fs.existsSync(path.join(root,file)))failures.push(`Documento obligatorio ausente: ${file}`);
 for(const [dir,prefix] of [['frontend/docs','FE'],['backend/docs','BE']]){
   const ids=[...read(`${dir}/DIRECTIVAS.md`).matchAll(new RegExp(`\\*\\*${prefix}-DIR-(\\d+)`,'g'))].map(m=>+m[1]);
   if(!ids.length||ids.some((x,i)=>x!==i+1))failures.push(`Secuencia incorrecta: ${dir}/DIRECTIVAS.md`);

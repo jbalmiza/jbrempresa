@@ -20,10 +20,14 @@ Estos son accesos distintos: [seguridad y matriz de ámbito](SEGURIDAD.md). No a
 
 Empresa posee configuración y datos. Persona identifica terceros de negocio. EmpresaRelacion vincula dos empresas en sentidos PROVEEDOR/CLIENTE. DocumentoVenta y detalle representan PRE/PED/ALB/FAC. Reserva y tareas organizan trabajo; no sustituyen al documento. Mensajería interna y comunicaciones externas tienen modelos diferentes.
 
-El catálogo es común para Clientes y Proveedores. El proveedor recibe un pedido en sus tablas de ventas; no se genera una compra espejo en la compradora. Las imágenes protegidas pasan por HttpClient.
+El catálogo es común para Clientes y Proveedores. El proveedor recibe un pedido en sus tablas de ventas y la compradora obtiene una compra vinculada en la misma transacción. Los cambios posteriores se revisan y aceptan en Compras. Las imágenes protegidas pasan por HttpClient.
 
 ## Persistencia y operación
 
 Muchos maestros versionan movimientos A/M/B, pero no todos. No interpretar Activo como “no dado de baja” universalmente: en entidades históricas también identifica la versión vigente. El comportamiento concreto está en el controlador/servicio.
 
 Los flujos compuestos usan transacciones; no hay bloqueo optimista uniforme. Hibernate update, inicializadores y SQL manual conviven. [Modelo](MODELO_DATOS.md), [API](API.md), [operación](OPERACION.md) y [limitaciones](LIMITACIONES.md) describen sus límites actuales.
+
+## Distribución de la documentación
+
+Maven incorpora los Markdown activos de `docs/`, `frontend/docs/` y `backend/docs/` como recursos de clase separados por ámbito. `DocumentacionAplicacionService` construye el índice y limita la lectura a esos recursos. El archivo histórico y los ficheros externos a dichos directorios no se publican en el visor.

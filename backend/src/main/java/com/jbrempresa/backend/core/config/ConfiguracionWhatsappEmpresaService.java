@@ -22,15 +22,16 @@ public class ConfiguracionWhatsappEmpresaService {
     public static final String TWILIO_AUTH_TOKEN = "TWILIO_AUTH_TOKEN";
     public static final String TWILIO_API_KEY_SID = "TWILIO_API_KEY_SID";
     public static final String TWILIO_API_KEY_SECRET = "TWILIO_API_KEY_SECRET";
-    public static final String TWILIO_WHATSAPP_FROM = "TWILIO_WHATSAPP_FROM";
     public static final String TWILIO_WEBHOOK_URL = "TWILIO_WEBHOOK_URL";
     public static final String PREFIJO_CIFRADO = "ENC:";
     public static final String VALOR_OCULTO = "********";
 
+    private final ContactoComunicacionEmpresaService contacto;
     private final ParametroRepository parametros;
     private final CifradoDatosSensibles cifrado;
 
-    public ConfiguracionWhatsappEmpresaService(ParametroRepository parametros, CifradoDatosSensibles cifrado) {
+    public ConfiguracionWhatsappEmpresaService(ParametroRepository parametros, CifradoDatosSensibles cifrado, ContactoComunicacionEmpresaService contacto) {
+        this.contacto = contacto;
         this.parametros = parametros;
         this.cifrado = cifrado;
     }
@@ -65,13 +66,10 @@ public class ConfiguracionWhatsappEmpresaService {
         return proveedor;
     }
 
+    public String telefono(Long empresaId) { return contacto.telefono(empresaId); }
+
     public Long clientePorTwilioFrom(String numero) {
-        String buscado = normalizarWhatsapp(numero);
-        return parametros.findByParModIgnoreCaseAndParCodIgnoreCaseAndParActTrue(MODULO, TWILIO_WHATSAPP_FROM).stream()
-                .filter(p -> p != null)
-                .filter(p -> normalizarWhatsapp(p.getParVal()).equals(buscado))
-                .map(p -> p.getEmpId()).findFirst()
-                .orElseThrow(() -> new IllegalArgumentException("Número de Twilio no configurado."));
+        return contacto.empresaPorTelefono(numero);
     }
 
     public Long clientePorPhoneNumberId(String phoneNumberId) {
@@ -105,7 +103,5 @@ public class ConfiguracionWhatsappEmpresaService {
         return MessageDigest.isEqual(izquierda.getBytes(StandardCharsets.UTF_8), derecha.getBytes(StandardCharsets.UTF_8));
     }
 
-    private String normalizarWhatsapp(String valor) {
-        return valor == null ? "" : valor.toLowerCase().replace("whatsapp:", "").replaceAll("[^0-9+]", "");
-    }
+
 }

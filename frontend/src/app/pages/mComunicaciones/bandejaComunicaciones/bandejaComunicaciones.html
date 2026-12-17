@@ -21,6 +21,7 @@
     </div>
     <div *ngIf="vista === 'tabla'" class="tabla-contenedor">
       <tabla
+        [titulo]="'TABLA DE REGISTRO DE ' + titulo"
         [columnas]="columnas"
         [titulosColumnas]="titulosColumnas"
         [datos]="datos"
@@ -28,7 +29,7 @@
       ></tabla>
     </div>
 
-    <div *ngIf="vista === 'nueva'" class="form-contenedor">
+    <div *ngIf="vista === 'nueva'" class="form-contenedor" data-ayuda-vista="nueva">
       <div class="form-grupo">
         <label class="titulo">Simular mensaje recibido</label>
         <div class="form-fila">
@@ -83,7 +84,7 @@
       </div>
     </div>
 
-    <div *ngIf="vista === 'mensajeEntrada' && mensajeEntrada" class="detalle">
+    <div *ngIf="vista === 'mensajeEntrada' && mensajeEntrada" class="detalle" data-ayuda-vista="mensajeEntrada">
       <div class="cabecera-comunicacion">
         <h2>{{ mensajeEntrada.menAsu || 'Mensaje sin asunto' }}</h2>
         <span>Recibido: {{ mensajeEntrada.menFecRec }}</span>
@@ -265,7 +266,7 @@
       </div>
     </div>
 
-    <div *ngIf="vista === 'detalle' && seleccionada" class="detalle">
+    <div *ngIf="vista === 'detalle' && seleccionada" class="detalle" data-ayuda-vista="detalle">
       <div class="cabecera-comunicacion">
         <h2>{{ seleccionada.comAsu }}</h2>
         <span

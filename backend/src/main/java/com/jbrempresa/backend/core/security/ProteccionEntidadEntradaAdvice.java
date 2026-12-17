@@ -27,7 +27,7 @@ public class ProteccionEntidadEntradaAdvice extends RequestBodyAdviceAdapter {
         this.validator = validator;
     }
     private static final String[] CAMPOS_PROTEGIDOS = {
-            "EmpId", "UsuMov", "FecMov", "Act"
+            "EmpId", "UsuMov", "FecMov"
     };
 
     @Override
@@ -42,7 +42,7 @@ public class ProteccionEntidadEntradaAdvice extends RequestBodyAdviceAdapter {
         for (Method metodo : body.getClass().getMethods()) {
             if (metodo.getParameterCount() != 1 || !metodo.getName().startsWith("set")) continue;
             String propiedad = metodo.getName().substring(3);
-            if (!protegido(propiedad) || metodo.getParameterTypes()[0].isPrimitive()) continue;
+            if (!protegido(propiedad, metodo.getParameterTypes()[0]) || metodo.getParameterTypes()[0].isPrimitive()) continue;
             try { metodo.invoke(body, new Object[]{null}); }
             catch (ReflectiveOperationException ex) { throw new IllegalStateException("No se pudo proteger el contrato de entrada.", ex); }
         }
@@ -55,8 +55,10 @@ public class ProteccionEntidadEntradaAdvice extends RequestBodyAdviceAdapter {
         return body;
     }
 
-    private boolean protegido(String propiedad) {
+    private boolean protegido(String propiedad, Class<?> tipo) {
         if ("EmpId".equals(propiedad)) return true;
+        // Activo es booleano; Stock Actual (ProStoAct) es un dato funcional numérico.
+        if (propiedad.endsWith("Act") && tipo == Boolean.class) return true;
         for (String sufijo : CAMPOS_PROTEGIDOS) if (!"EmpId".equals(sufijo) && propiedad.endsWith(sufijo)) return true;
         return false;
     }

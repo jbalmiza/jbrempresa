@@ -14,12 +14,14 @@ import org.springframework.web.server.ResponseStatusException;
 import com.jbrempresa.backend.core.context.ContextoOperacion;
 import com.jbrempresa.backend.entity.DocumentoVenta;
 import com.jbrempresa.backend.repository.DocumentoVentaRepository;
+import com.jbrempresa.backend.repository.DocumentoVentaMovimientoRepository;
 
 class DocumentoVentaEmpleadoTest {
     private final DocumentoVentaRepository documentos = mock(DocumentoVentaRepository.class);
+    private final DocumentoVentaMovimientoRepository movimientos = mock(DocumentoVentaMovimientoRepository.class);
     private final ContextoOperacion contexto = mock(ContextoOperacion.class);
     private final DocumentoVentaController controlador = new DocumentoVentaController(documentos,
-            null, null, null, null, null, null, contexto, null, null, null, null, null, null, null);
+            null, movimientos, null, null, null, null, contexto, null, null, null, null, null, null, null, null, null);
 
     @Test
     void consultaSoloPedidosDelUsuarioAutenticado() {
@@ -61,5 +63,34 @@ class DocumentoVentaEmpleadoTest {
         controlador.eliminarCompleto("PED", 3L);
 
         verify(documentos).deleteAll(List.of());
+    }
+
+    @Test
+    void historicoSoloPerteneceAlPedidoCreadoPorElEmpleado() {
+        when(contexto.empleado()).thenReturn(true);
+        when(contexto.empresaId()).thenReturn(2L);
+        when(contexto.nombreUsuario()).thenReturn("empleado1");
+        DocumentoVenta propio = new DocumentoVenta();propio.setDovTip("PED");
+        when(documentos.pedidoCreadoPor(2L,3L,"empleado1")).thenReturn(Optional.of(propio));
+        when(movimientos.findByEmpIdAndDovIdOrderByDvmFecMovDescDvmIdDesc(2L,3L)).thenReturn(List.of());
+
+        assertThat(controlador.historico("PED",3L)).isEmpty();
+        verify(movimientos).findByEmpIdAndDovIdOrderByDvmFecMovDescDvmIdDesc(2L,3L);
+        assertThatThrownBy(()->controlador.historico("PED",4L))
+                .isInstanceOfSatisfying(ResponseStatusException.class,
+                        error->assertThat(error.getStatusCode()).isEqualTo(HttpStatus.FORBIDDEN));
+    }
+
+    @Test
+    void noPermiteBajaNiReactivacionDePedidosAjenos() {
+        when(contexto.empleado()).thenReturn(true);
+        when(contexto.empresaId()).thenReturn(2L);
+        when(contexto.nombreUsuario()).thenReturn("empleado1");
+        assertThatThrownBy(()->controlador.baja("PED",4L))
+                .isInstanceOfSatisfying(ResponseStatusException.class,
+                        error->assertThat(error.getStatusCode()).isEqualTo(HttpStatus.FORBIDDEN));
+        assertThatThrownBy(()->controlador.reactivar("PED",4L))
+                .isInstanceOfSatisfying(ResponseStatusException.class,
+                        error->assertThat(error.getStatusCode()).isEqualTo(HttpStatus.FORBIDDEN));
     }
 }

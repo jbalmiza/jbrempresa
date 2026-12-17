@@ -1,1 +1,10 @@
-<supbar></supbar><div class="layout"><sidebar modulo="recursos"></sidebar><div class="content"><h1>Módulo de Recursos</h1><h2>Empleados, maquinaria y capacidades operativas</h2></div></div>
+<supbar></supbar><div class="menu"><sidebar modulo="recursos"></sidebar><main class="pagina bienvenida" aria-label="Recursos">
+
+<p *ngIf="necesitaEmpresa" class="vacio">Selecciona una empresa en la cabecera para consultar su resumen.</p><p *ngIf="cargando" role="status">Consultando resumen…</p>
+<resumenModulo [indicadores]="actualizado ? indicadores : []" [actualizado]="actualizado">
+<ng-container *ngIf="actualizado">
+<div class="paneles"><section class="panel"><h2>Recursos por tipo y estado</h2><div class="tipo" *ngFor="let t of tipos"><h3>{{t.nombre}}</h3><div class="estados"><span><b>{{t.activos}}</b> activos</span><span><b>{{t.operativos}}</b> operativos</span><span><b>{{t.bajas}}</b> de baja</span></div></div><p *ngIf="!recursos.length" class="vacio">No hay recursos registrados.</p></section>
+<section class="panel"><h2>Agendas de empleados</h2><a class="actividad" routerLink="/recursos/gestionAgendas"><span class="texto"><strong>Con agenda configurada</strong></span><b>{{conAgenda}}</b></a><a class="actividad" routerLink="/recursos/gestionAgendas"><span class="texto"><strong>Sin agenda configurada</strong></span><b>{{sinAgenda}}</b></a><p class="vacio" *ngIf="!conAgenda && !sinAgenda">No hay empleados activos.</p></section></div>
+</ng-container>
+<button accionesResumen class="boton boton-accion accion-consultar" [disabled]="cargando || necesitaEmpresa" (click)="consultar()">Actualizar resumen</button>
+</resumenModulo></main></div>

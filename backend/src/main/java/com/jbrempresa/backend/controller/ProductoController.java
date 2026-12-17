@@ -54,20 +54,7 @@ public class ProductoController {
 
     // Obtiene el cliente autenticado.
     private Long obtenerEmpresa() {
-
-        // Obtiene la autenticación.
-        Authentication authentication =
-                SecurityContextHolder
-                        .getContext()
-                        .getAuthentication();
-
-        // Obtiene el usuario.
-        JwtUser usuario =
-                (JwtUser) authentication.getPrincipal();
-
-        // Devuelve el cliente.
-        return usuario.getEmpresaId();
-
+        return contexto.empresaId();
     }
 
     // Comprueba los datos obligatorios del producto.

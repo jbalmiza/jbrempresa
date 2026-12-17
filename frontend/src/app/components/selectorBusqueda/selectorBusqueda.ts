@@ -12,6 +12,7 @@ import { Output, EventEmitter } from '@angular/core';
 })
 
 export class SelectorBusqueda implements OnChanges {
+  @Input() obligatorio=false;
 
   // Lista de registros recibidos desde el componente padre
   private _datos: any[] = [];

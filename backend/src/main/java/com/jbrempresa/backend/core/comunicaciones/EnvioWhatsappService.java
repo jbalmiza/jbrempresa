@@ -76,8 +76,7 @@ public class EnvioWhatsappService {
                 ConfiguracionWhatsappEmpresaService.TWILIO_API_KEY_SID, "").trim();
         String apiKeySecret = configuracion.valorOpcional(empresaId,
                 ConfiguracionWhatsappEmpresaService.TWILIO_API_KEY_SECRET, "").trim();
-        String origen = normalizarDireccion(configuracion.valor(empresaId,
-                ConfiguracionWhatsappEmpresaService.TWILIO_WHATSAPP_FROM));
+        String origen = normalizarDireccion(configuracion.telefono(empresaId));
         try {
             if (apiKeySid.isBlank() || apiKeySecret.isBlank())
                 throw new ReglaNegocioException("WHATSAPP_CONFIGURACION",

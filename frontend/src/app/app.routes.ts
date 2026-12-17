@@ -1,3 +1,6 @@
+import { PagoBizumPage } from './pages/pagoBizum/pagoBizum';
+import { GestionPagosBizum } from './pages/pagoBizum/gestionPagosBizum';
+import { ConsultaProveedores } from './pages/mProveedores/consultaProveedores/consultaProveedores';
 import { CatalogosProveedores } from './pages/mProveedores/catalogosProveedores/catalogosProveedores';
 // La lógica de la pantalla (Framework Angular / Lenguaje TypeScript)
 
@@ -8,6 +11,7 @@ import { authGuard } from './guards/auth.guard';
 // Importa la página LoginPage
 import { AccesoLogin } from './pages/accesoLogin/accesoLogin';
 import { AccesoModulos } from './pages/accesoModulos/accesoModulos';
+import { DocumentacionAplicacion } from './pages/documentacionAplicacion/documentacionAplicacion';
 
 import { PrincipalAdministracion } from './pages/mAdministracion/principalAdministracion/principalAdministracion';
 import { PrincipalTerritorio } from './pages/mTerritorio/principalTerritorio/principalTerritorio';
@@ -39,8 +43,8 @@ import { Personas } from './pages/mPersonas/personas/personas';
 import { ComplementosPersona } from './pages/mPersonas/complementosPersona/complementosPersona';
 import { Productos } from './pages/mProductos/productos/productos';
 import { Componentes } from './pages/mProductos/componentes/componentes';
+import { Promociones } from './pages/mProductos/promociones/promociones';
 import { Servicios } from './pages/mServicios/servicios/servicios';
-import { Compras } from './pages/mCompras/compras/compras';
 import { DocumentosVenta } from './pages/mVentas/documentosVenta/documentosVenta';
 
 import { GestionDomicilios } from './pages/mTerritorio/gestionDomicilios/gestionDomicilios';
@@ -49,12 +53,20 @@ import { CatalogoTerritorialPage } from './pages/mTerritorio/catalogoTerritorial
 import { CatalogoGestion } from './pages/mProductos/catalogoGestion/catalogoGestion';
 import { TiposArticulo } from './pages/tiposArticulo/tiposArticulo';
 import { CatalogoPublico } from './pages/catalogoPublico/catalogoPublico';
-import { ModuloVacio } from './pages/moduloVacio/moduloVacio';
+import { PrincipalEmpleados } from './pages/mEmpleados/principalEmpleados/principalEmpleados';
+import { BienvenidaModulo } from './components/bienvenidaModulo/bienvenidaModulo';
 import { ModulosAplicacion } from './pages/mAdministracion/modulosAplicacion/modulosAplicacion';
 import { RelacionesEmpresa } from './pages/mAdministracion/relacionesEmpresa/relacionesEmpresa';
 
 // Definición de la lógica del componente / Define las rutas de la aplicación
 export const routes: Routes = [
+  {path:'pago/bizum/:token',component:PagoBizumPage,title:'Pago del pedido'},
+  {
+    path:'ventas/gestionPagosBizum',
+    component:GestionPagosBizum,
+    canActivate: [authGuard],
+    title:'Pagos Bizum'
+  },
 
   { path: 'catalogo/:token', component: CatalogoPublico, title: 'Catálogo' },
 
@@ -168,18 +180,22 @@ export const routes: Routes = [
 	canActivate: [authGuard],
 	title: 'Perfiles'
   },
+  { path: 'documentacion', component: DocumentacionAplicacion, canActivate: [authGuard], title: 'Documentación' },
+  { path: 'documentacion/manual', component: DocumentacionAplicacion, canActivate: [authGuard], data: {manual: true}, title: 'Manual de uso' },
   { path: 'administracion/gestionEmpresas', component: Empresas, canActivate: [authGuard], data: { gestion: true }, title: 'Gestión de Empresas' },
   { path: 'administracion/gestionUsuarios', component: Usuarios, canActivate: [authGuard], data: { gestion: true }, title: 'Gestión de Usuarios' },
   { path: 'administracion/relacionesEmpresa', component: RelacionesEmpresa, canActivate: [authGuard], title: 'Registro de Relaciones de Empresa' },
   { path: 'administracion/gestionRelacionesEmpresa', component: RelacionesEmpresa, canActivate: [authGuard], data: { gestion: true }, title: 'Gestión de Relaciones de Empresa' },
 
-  { path: 'empleados', component: ModuloVacio, canActivate: [authGuard], data: { modulo: 'empleados', titulo: 'Empleados' }, title: 'Empleados' },
+  { path: 'empleados', component: PrincipalEmpleados, canActivate: [authGuard], data: { modulo: 'empleados', titulo: 'Empleados' }, title: 'Empleados' },
   { path: 'empleados/agenda', component: AgendaEmpleadoPage, canActivate: [authGuard], title: 'Gestión de agenda' },
-  { path: 'empleados/catalogo', component: CatalogoPublico, canActivate: [authGuard], data: { catalogoSesion: true, volverA: '/empleados' }, title: 'Pedidos' },
-  { path: 'empleados/pedidos', component: DocumentosVenta, canActivate: [authGuard], data: { tipo: 'PED', registroEmpleado: true }, title: 'Gestión de ventas' },
+  { path: 'empleados/catalogo', component: CatalogoPublico, canActivate: [authGuard], data: { catalogoSesion: true, registroEmpleado: true, volverA: '/empleados/pedidos' }, title: 'Registrar pedido · Registro de ventas' },
+  { path: 'empleados/pedidos', component: DocumentosVenta, canActivate: [authGuard], data: { tipo: 'PED', registroEmpleado: true }, title: 'Registro de ventas' },
+  { path: 'empleados/gestionVentas', component: DocumentosVenta, canActivate: [authGuard], data: { tipo: 'PED', registroEmpleado: true, modoGestion: true }, title: 'Gestión de ventas' },
   { path: 'empleados/avisosAlertas', component: AvisosAlertas, canActivate: [authGuard], data: { gestion: false }, title: 'Avisos y Alertas' },
   { path: 'clientes', component: CatalogoPublico, canActivate: [authGuard], data: { catalogoSesion: true }, title: 'Catálogo' },
-  { path: 'proveedores', component: ModuloVacio, canActivate: [authGuard], data: { modulo: 'proveedores', titulo: 'Proveedores' }, title: 'Proveedores' },
+  { path: 'proveedores', component: BienvenidaModulo, canActivate: [authGuard], data: { modulo: 'proveedores', titulo: 'Proveedores' }, title: 'Proveedores' },
+  { path: 'proveedores/consulta', component: ConsultaProveedores, canActivate: [authGuard], title: 'Consulta de proveedores' },
   { path: 'proveedores/catalogo', component: CatalogosProveedores, canActivate: [authGuard], title: 'Mi catálogo' },
   { path: 'administracion/modulos', component: ModulosAplicacion, canActivate: [authGuard], data: { gestion: false }, title: 'Registro de Módulos' },
   { path: 'administracion/gestionModulos', component: ModulosAplicacion, canActivate: [authGuard], data: { gestion: true }, title: 'Gestión de Módulos' },
@@ -315,6 +331,8 @@ export const routes: Routes = [
 
   { path: 'productos/componentes', component: Componentes, canActivate: [authGuard], title: 'Componentes' },
   { path: 'productos/gestionComponentes', component: Componentes, canActivate: [authGuard], data: { modoGestion: true }, title: 'Gestión de Componentes' },
+  { path: 'productos/promociones', component: Promociones, canActivate: [authGuard], title: 'Registro de Promociones' },
+  { path: 'productos/gestionPromociones', component: Promociones, canActivate: [authGuard], data: { modoGestion: true }, title: 'Gestión de Promociones' },
 
   { path: 'servicios/servicios', component: Servicios, canActivate: [authGuard], title: 'Servicios' },
   { path: 'servicios/tiposServicio', component: TiposArticulo, canActivate: [authGuard], data: { clase: 'SERVICIO' }, title: 'Tipos de Servicio' },
@@ -348,10 +366,17 @@ export const routes: Routes = [
   
   {
     path: 'compras/compras',
-    component: Compras,
-	canActivate: [authGuard],
+    redirectTo: 'compras/pedidos', pathMatch: 'full',
   	title: 'Compras'
   },
+  {path:'compras/pedidos',component:DocumentosVenta,canActivate:[authGuard],data:{tipo:'PED',modulo:'compras'},title:'Pedidos de Compras'},
+  {path:'compras/gestionPedidos',component:DocumentosVenta,canActivate:[authGuard],data:{tipo:'PED',modulo:'compras',modoGestion:true},title:'Gestión de Pedidos de Compras'},
+  {path:'compras/albaranes',component:DocumentosVenta,canActivate:[authGuard],data:{tipo:'ALB',modulo:'compras'},title:'Albaranes de Compras'},
+  {path:'compras/gestionAlbaranes',component:DocumentosVenta,canActivate:[authGuard],data:{tipo:'ALB',modulo:'compras',modoGestion:true},title:'Gestión de Albaranes de Compras'},
+  {path:'compras/facturas',component:DocumentosVenta,canActivate:[authGuard],data:{tipo:'FAC',modulo:'compras'},title:'Facturas de Compras'},
+  {path:'compras/gestionFacturas',component:DocumentosVenta,canActivate:[authGuard],data:{tipo:'FAC',modulo:'compras',modoGestion:true},title:'Gestión de Facturas de Compras'},
+  {path:'compras/presupuestos',component:DocumentosVenta,canActivate:[authGuard],data:{tipo:'PRE',modulo:'compras'},title:'Presupuestos de Compras'},
+  {path:'compras/gestionPresupuestos',component:DocumentosVenta,canActivate:[authGuard],data:{tipo:'PRE',modulo:'compras',modoGestion:true},title:'Gestión de Presupuestos de Compras'},
   { path: 'recursos', component: PrincipalRecursos, canActivate: [authGuard], title: 'Recursos' },
   { path: 'recursos/recursos', component: Recursos, canActivate: [authGuard], title: 'Registro de Recursos' },
   { path: 'recursos/gestionRecursos', component: Recursos, canActivate: [authGuard], data: { gestion: true }, title: 'Gestión de Recursos' },

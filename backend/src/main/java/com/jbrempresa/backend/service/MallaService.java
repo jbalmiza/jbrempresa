@@ -35,7 +35,7 @@ public class MallaService {
 
     public void sincronizarPedido(DocumentoVenta pedido) {
         eliminarDesdePedido(pedido.getEmpId(), pedido.getDovId());
-        if (pedido.getDovFilMal() == null || pedido.getDovColMal() == null || "PAGADO".equals(pedido.getDovEst())) return;
+        if (pedido.getDovFilMal() == null || pedido.getDovColMal() == null || Boolean.TRUE.equals(pedido.getDovPag())) return;
         Malla malla = new Malla();
         malla.setEmpId(pedido.getEmpId());
         malla.setMalEnt("PEDIDOS");

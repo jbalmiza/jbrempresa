@@ -1,9 +1,17 @@
+import {filtrarDocumentosResumen} from '../../../shared/utils/documentos-resumen.util';
+import {AccionesDocumento} from '../../../components/accionesDocumento/accionesDocumento';
+import {DocumentoRegistroPdfService} from '../../../services/documento-registro-pdf.service';
+import { Observable, finalize } from 'rxjs';
 import {BarraAcciones} from '../../../directives/barraAcciones/barraAcciones';
 import {avisarAplicacion,confirmarAplicacion,DialogosService} from '../../../core/interaccion/dialogos.service';
 import { DatosIdentificacion } from '../../../components/datosIdentificacion/datosIdentificacion';
 import { DatosPersonaRelacion } from '../../../components/datosPersonaRelacion/datosPersonaRelacion';
 import { CommonModule } from '@angular/common';
-import { Component } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { DocumentoCompraService } from '../../../services/documento-compra.service';
+import { DatosMovimiento } from '../../../components/datosMovimiento/datosMovimiento';
+import { enfocarPrimerCampoInvalido } from '../../../shared/utils/validacion-formulario.util';
+import { Component, inject, ViewChild, ElementRef } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { Sidebar } from '../../../components/sidebar/sidebar';
@@ -29,6 +37,7 @@ import { ServicioService } from '../../../services/servicio.service';
 import { MallaService } from '../../../services/malla.service';
 @Component({
   selector: 'DocumentosVenta',
+  providers: [{provide:DocumentoVentaService,useFactory:()=>inject(ActivatedRoute).snapshot.data['modulo']==='compras'?inject(DocumentoCompraService):new DocumentoVentaService(inject(HttpClient))}],
   standalone: true,
   imports:[
     CommonModule,
@@ -41,16 +50,46 @@ import { MallaService } from '../../../services/malla.service';
     TablaColumna,
     DocumentacionAdjunta,
     MallaRegistros,
-    DatosIdentificacion,
+    DatosIdentificacion, DatosMovimiento,
     DatosPersonaRelacion,
-  BarraAcciones],
+  BarraAcciones,AccionesDocumento],
   templateUrl: './documentosVenta.html',
   styleUrl: '../../../styles/estiloGeneral.css',
 })
 export class DocumentosVenta {
+ filtroResumen='';private aperturaResumen:{id:number;empresa:number}|null=null;
+ quitarFiltroResumen(){this.filtroResumen='';this.router.navigate([],{relativeTo:this.route,queryParams:{filtro:null,documento:null,empresa:null},queryParamsHandling:'merge',replaceUrl:true});this.consultar();}
+
+ private pdfRegistro=inject(DocumentoRegistroPdfService);
+ get documentoImprimible():DocumentoVenta|null {
+  if(this.registroEmpleado||this.operacionCompra)return null;
+  if(this.vista==='tabla')return this.seleccionado?.dovId?this.seleccionado:null;
+  return this.vista==='registro'&&this.modo==='ver'&&this.documento?.dovId?this.documento:null;
+ }
+ generarPdf=()=>{const d=this.documentoImprimible;if(!d)return Promise.reject(new Error('Seleccione un documento guardado.'));return this.pdfRegistro.generar(structuredClone(d),this.esCompra);};
+
   tipo: 'PRE' | 'PED' | 'ALB' | 'FAC';
   nombre = '';
   modoGestion = false;
+  esCompra = false;
+  @ViewChild('formularioDocumento') formularioDocumento?:ElementRef<HTMLElement>;
+  @ViewChild('formularioOperacion') formularioOperacion?:ElementRef<HTMLElement>;
+  validacionActiva=false;
+  guardando=false;
+  get camposIdentificacion(){return [{etiqueta:'Id Empresa',valor:this.documento.empId},{etiqueta:this.esCompra?'Id Compra':'Id Venta',valor:this.documento.dovId},...(this.esCompra&&this.modoGestion?[{etiqueta:'Id Histórico',valor:this.movimientoActual?.dvmId||''}]:[])];}
+  private ejecutarOperacionCompra(op:Observable<unknown>){if(this.guardando)return;this.guardando=true;op.pipe(finalize(()=>this.guardando=false)).subscribe({next:()=>this.consultar(),error:e=>this.error(e)});}
+
+  movimientoActual:any=null;
+  private validarFormulario(operacion=false){this.validacionActiva=true;const el=(operacion?this.formularioOperacion:this.formularioDocumento)?.nativeElement;if(el?.querySelector('input.ng-invalid, select.ng-invalid, input:invalid, select:invalid, [aria-invalid="true"]')){enfocarPrimerCampoInvalido(el);avisarAplicacion('Revise los campos obligatorios y sus valores.');return false;}return true;}
+
+  operacionCompra: ''|'recepcion'|'factura'|'cambios' = '';
+  recepcionLineas: any[] = [];
+  albaranesFactura: any[] = [];
+  propuestaCompra: any = null;
+  fechaOperacion = new Date().toISOString().slice(0,10);
+  numeroProveedorOperacion = '';
+  get apiCompras(){return this.service as DocumentoCompraService;}
+
   readonly registroEmpleado: boolean;
   vista: 'tabla' | 'registro' | 'adjuntos' | 'historico' | 'malla' = 'tabla';
   modo: 'insertar' | 'modificar' | 'ver' = 'insertar';
@@ -93,6 +132,7 @@ export class DocumentosVenta {
     personaNomCom: 'Persona',
     dovFec: 'Fecha',
     dovEst: 'Estado',
+    dovPag: 'Pagado',
     dovOri: 'Origen',
     dovMod: 'Modalidad',
     dovUbi: 'Ubicación',
@@ -143,18 +183,28 @@ export class DocumentosVenta {
     private mallaService: MallaService,
     private dialogos: DialogosService,
   ) {
+    this.esCompra = this.route.snapshot.data['modulo']==='compras';
     this.tipo = this.route.snapshot.data['tipo'];
+    if(!this.esCompra)this.columnas.splice(this.columnas.indexOf('dovEst') + 1, 0, 'dovPag');
+    if(this.esCompra){this.columnas.push('importePagado','importePendiente');Object.assign(this.titulos,{importePagado:'Importe pagado',importePendiente:'Importe pendiente'});}
+    if(this.esCompra){this.columnas=this.columnas.filter(c=>!['dovOri','dovMod','dovUbi'].includes(c));this.columnas.push('numeroProveedor','proveedorEmpresaId','pedidoVentaId','pedidoVentaNumero','albaranes','dovObs','dovAct','version');Object.assign(this.titulos,{personaNomCom:'Proveedor',numeroProveedor:'Número proveedor',proveedorEmpresaId:'Empresa proveedora',pedidoVentaId:'Id Pedido del proveedor',pedidoVentaNumero:'Pedido del proveedor',version:'Versión',albaranes:'Albaranes incluidos',dovObs:'Observaciones',dovAct:'Activo'});this.columnasDetalle=this.columnasDetalle.filter(c=>c!=='dvdDurTot');}
+
     this.registroEmpleado = this.route.snapshot.data['registroEmpleado'] === true;
     this.modoGestion = this.route.snapshot.data['modoGestion'] === true;
     this.nombre = { PRE: 'PRESUPUESTOS', PED: 'PEDIDOS', ALB: 'ALBARANES', FAC: 'FACTURAS' }[
       this.tipo
     ];
     this.documento = this.vacio();
-    if (this.tipo === 'FAC') {
+    if (!this.esCompra && this.tipo === 'FAC') {
       this.columnas.splice(6, 0, 'dovTipFac');
       this.titulos.dovTipFac = 'Tipo factura';
       this.columnasHistorico.splice(4, 0, 'dovTipFac');
       this.titulosHistorico.dovTipFac = 'Tipo factura';
+    }
+    if (!this.esCompra && this.tipo === 'PED') {
+      this.columnas.splice(5, 0, 'dovPlanIni', 'dovPlanFin');
+      this.titulos.dovPlanIni = 'Preparación desde';
+      this.titulos.dovPlanFin = 'Preparación hasta';
     }
     this.service.configuracion().subscribe({next: c => {
       this.tipoFacturaPorDefecto = c.tipoFacturaAutomatica;
@@ -163,13 +213,22 @@ export class DocumentosVenta {
       if (this.tipo === 'FAC' && !this.documento.dovId) this.documento.dovTipFac = c.tipoFacturaAutomatica;
     }, error: e => this.error(e)});
     this.cargarAuxiliares();
-    if (this.registroEmpleado) this.consultar();
-    if (this.modoGestion && this.tipo === 'PED') {
+    const parametros=this.route.snapshot.queryParamMap;
+    const desdeResumen=parametros?.get('resumen')==='1';
+    if(desdeResumen){
+      const filtro=parametros.get('filtro');this.filtroResumen=filtro==='activos'||filtro==='pendientes'&&this.tipo==='PED'?filtro:'';
+      const id=Number(parametros.get('documento')),empresa=Number(parametros.get('empresa'));
+      if(Number.isSafeInteger(id)&&id>0&&Number.isSafeInteger(empresa)&&empresa>0)this.aperturaResumen={id,empresa};
+      this.consultar();
+    }
+    if (this.registroEmpleado&&!desdeResumen) this.consultar();
+    if (!desdeResumen && !this.esCompra && !this.registroEmpleado && this.modoGestion && this.tipo === 'PED') {
       this.consultar();
       this.malla();
     }
   }
   consultar() {
+    this.operacionCompra='';this.validacionActiva=false;
     if (this.vista === 'malla') {
       this.vista = 'tabla';
       this.seleccionado = null;
@@ -180,9 +239,13 @@ export class DocumentosVenta {
     this.seleccionado = null;
     this.service
       .consultar(this.tipo, this.modoGestion)
-      .subscribe({ next: (r) => (this.datos = this.enriquecerPersonas(r)), error: (e) => this.error(e) });
+      .subscribe({next:r=>{
+        this.datos=filtrarDocumentosResumen(this.enriquecerPersonas(r),this.filtroResumen);
+        const abrir=this.aperturaResumen;this.aperturaResumen=null;
+        if(abrir){this.seleccionado=this.datos.find(d=>d.dovId===abrir.id&&d.empId===abrir.empresa)||null;if(this.seleccionado)this.ver();else this.dialogos.avisar('El documento ya no está disponible en esta consulta.');}
+      },error:e=>{this.aperturaResumen=null;this.error(e);}});
   }
-  malla() { this.vista = 'malla'; this.seleccionado = null; }
+  malla() { if(this.registroEmpleado)return;this.vista = 'malla'; this.seleccionado = null; }
   obtenerMallas = () => this.mallaService.obtenerMallas();
   obtenerPedidos = () => this.service.consultar('PED', true);
   formatearPedidoMalla = (pedido: DocumentoVenta) => `${pedido.dovNum} · ${pedido.personaNomCom || this.nombrePersona(pedido.perId)} · ${pedido.dovEst}`;
@@ -191,6 +254,7 @@ export class DocumentosVenta {
     if (this.seleccionado) this.ver();
   }
   insertar() {
+    if(this.registroEmpleado){this.router.navigate(['/empleados/catalogo']);return;}
     this.modo = 'insertar';
     this.documento = this.vacio();
     this.vista = 'registro';
@@ -204,7 +268,7 @@ export class DocumentosVenta {
     if (!this.seleccionado || this.seleccionado.dovEst === 'CONVERTIDO') return;
     this.propagarCadena = false;
     this.claveModificacionCadena = '';
-    if (this.tipo === 'PED') {
+    if (!this.esCompra && this.tipo === 'PED') {
       const documentos = this.albaranesHabilitados ? 'el albarán, si existe, y la factura' : 'la factura';
       const confirmado = await confirmarAplicacion(`El pedido y ${documentos} se modificarán conjuntamente. ¿Desea continuar?`);
       if (!confirmado) {
@@ -238,16 +302,20 @@ export class DocumentosVenta {
       })),
     };
     this.vista = 'registro';
+    this.movimientoActual=null;
+    if(this.esCompra&&this.modoGestion)this.service.historico(this.tipo,this.documento.dovId).subscribe({next:r=>this.movimientoActual=r[0],error:e=>this.error(e)});
   }
   guardar() {
+    if(!this.validarFormulario())return;
     if (!this.documento.perId || !this.documento.detalles.length) {
-      avisarAplicacion('Cliente y al menos una línea son obligatorios.');
+      avisarAplicacion((this.esCompra?'Proveedor':'Cliente')+' y al menos una línea son obligatorios.');
       return;
     }
     if (this.documento.detalles.some((linea) => !linea.dvdTipLin || (!linea.proId && !linea.serId))) {
       avisarAplicacion('Seleccione un producto o servicio en todas las líneas.');
       return;
     }
+    if(this.esCompra && this.tipo==='FAC' && !this.documento.numeroProveedor?.trim()){avisarAplicacion('El número de factura del proveedor es obligatorio.');return;}
     const op =
       this.modo === 'insertar'
         ? this.service.guardar(this.tipo, this.documento)
@@ -255,16 +323,21 @@ export class DocumentosVenta {
     op.subscribe({ next: () => this.consultar(), error: (e) => this.error(e) });
   }
   async eliminar() {
-    if (!this.seleccionado || !await confirmarAplicacion('¿Eliminar únicamente este documento?',true)) return;
-    this.service
-      .eliminar(this.tipo, this.seleccionado.dovId)
-      .subscribe({ next: () => this.consultar(), error: (e) => this.error(e) });
-  }
-  async eliminarCompleto() {
-    if (!this.seleccionado || !await confirmarAplicacion('¿Eliminar toda la cadena documental relacionada?',true)) return;
-    this.service
-      .eliminarCompleto(this.tipo, this.seleccionado.dovId)
-      .subscribe({ next: () => this.consultar(), error: (e) => this.error(e) });
+    if (!this.seleccionado || this.modoGestion || this.vista !== 'tabla') return;
+    const id = this.seleccionado.dovId;
+    const opcion = this.registroEmpleado ? 'cadena' : await this.dialogos.solicitarOpcion('¿Qué desea eliminar?', [
+      {valor: 'documento', etiqueta: 'Solo este documento'},
+      {valor: 'cadena', etiqueta: 'Toda la cadena documental'},
+    ]);
+    if (!opcion) return;
+    const mensaje = opcion === 'documento'
+      ? '¿Eliminar únicamente este documento?'
+      : '¿Eliminar toda la cadena documental relacionada?';
+    if (!await this.dialogos.confirmar(mensaje, true)) return;
+    const operacion = opcion === 'documento'
+      ? this.service.eliminar(this.tipo, id)
+      : this.service.eliminarCompleto(this.tipo, id);
+    operacion.subscribe({ next: () => this.consultar(), error: (e) => this.error(e) });
   }
   async baja() {
     if (!this.seleccionado || !this.seleccionado.dovAct || !await confirmarAplicacion('¿Dar de baja el documento seleccionado?',true)) return;
@@ -338,7 +411,7 @@ export class DocumentosVenta {
     this.totales();
   }
   volver() {
-    this.router.navigate([this.registroEmpleado ? '/empleados/agenda' : '/ventas']);
+    this.router.navigate([this.registroEmpleado ? '/empleados' : this.esCompra ? '/compras' : '/ventas']);
   }
   private totales() {
     let sub = 0,
@@ -383,9 +456,9 @@ export class DocumentosVenta {
           id: p.proId,
           etiqueta: `Producto · ${p.proNom}`,
           nombre: p.proNom,
-          precio: p.proPreVen || 0,
-          descuento: p.proPreDes || 0,
-          iva: p.proPreIva || 0,
+          precio: (this.esCompra ? p.proPreCom : p.proPreVen) || 0,
+          descuento: this.esCompra ? 0 : p.proPreDes || 0,
+          iva: (this.esCompra ? p.proIvaCom : p.proPreIva) || 0,
           duracion: p.proDurMin || 0,
         })),
       ...this.servicios
@@ -396,7 +469,7 @@ export class DocumentosVenta {
           id: s.serId,
           etiqueta: `Servicio · ${s.serNom}`,
           nombre: s.serNom,
-          precio: s.serPreVen || 0,
+          precio: this.esCompra ? 0 : s.serPreVen || 0,
           descuento: s.serPreDes || 0,
           iva: s.serPreIva || 0,
           duracion: s.serDurMin,
@@ -411,7 +484,9 @@ export class DocumentosVenta {
       dovNum: '',
       perId: 0,
       dovFec: new Date().toISOString().slice(0, 10),
-      dovEst: 'BORRADOR',
+      dovPlanIni: null,
+      dovPlanFin: null,
+      dovEst: !this.esCompra && this.tipo === 'PED' ? 'EMITIDO' : 'BORRADOR',
       dovPag: false,
       dovTipFac: this.tipo === 'FAC' ? this.tipoFacturaPorDefecto : null,
       dovIdOri: null,
@@ -437,7 +512,28 @@ export class DocumentosVenta {
     this.documento.perId = id;
   }
   private nombrePersona(id: number): string { return this.personas.find(p => Number(p.perId) === Number(id))?.perNomCom || ''; }
-  private enriquecerPersonas(documentos: DocumentoVenta[]): DocumentoVenta[] { return documentos.map(documento => ({...documento, personaNomCom: this.nombrePersona(documento.perId)})); }
+  private enriquecerPersonas(documentos: DocumentoVenta[]): DocumentoVenta[] { return documentos.map(documento => ({...documento, personaNomCom: documento.personaNomCom || this.nombrePersona(documento.perId)})); }
+  prepararRecepcion(){
+    if(!this.seleccionado)return;const d=this.seleccionado;
+    this.apiCompras.recibidas(d.dovId).subscribe({next:r=>{this.recepcionLineas=d.detalles.map(l=>({...l,pendiente:l.dvdCan-(r[l.dvdId]||0),cantidad:0,productoDestinoId:d.proveedorEmpresaId?null:l.proId}));this.numeroProveedorOperacion='';this.operacionCompra='recepcion';},error:e=>this.error(e)});
+  }
+  guardarRecepcion(){
+    if(!this.validarFormulario(true))return;
+    if(!this.seleccionado)return;const lineas=this.recepcionLineas.filter(l=>l.cantidad>0).map(l=>({lineaId:l.dvdId,cantidad:l.cantidad,productoDestinoId:l.productoDestinoId||null}));
+    if(!lineas.length){avisarAplicacion('Indique al menos una cantidad recibida.');return;}
+    this.ejecutarOperacionCompra(this.apiCompras.recibir(this.seleccionado.dovId,{fecha:this.fechaOperacion,numeroProveedor:this.numeroProveedorOperacion,lineas}));
+  }
+  prepararFacturaCompra(){
+    this.apiCompras.consultar('ALB').subscribe({next:r=>{this.albaranesFactura=r.filter(a=>a.dovEst!=='FACTURADO').map(a=>({...a,incluir:false}));this.numeroProveedorOperacion='';this.operacionCompra='factura';},error:e=>this.error(e)});
+  }
+  guardarFacturaCompra(){
+    if(!this.validarFormulario(true))return;
+    const albaranes=this.albaranesFactura.filter(a=>a.incluir).map(a=>a.dovId);
+    if(!this.numeroProveedorOperacion.trim()||!albaranes.length){avisarAplicacion('Número de factura y al menos un albarán son obligatorios.');return;}
+    this.ejecutarOperacionCompra(this.apiCompras.facturar({fecha:this.fechaOperacion,numeroProveedor:this.numeroProveedorOperacion,albaranes}));
+  }
+  revisarCambiosCompra(){if(this.seleccionado)this.apiCompras.cambios(this.seleccionado.dovId).subscribe({next:r=>{if(!r.pendientes){avisarAplicacion('No hay cambios pendientes del proveedor.');return;}this.propuestaCompra=r;this.operacionCompra='cambios';},error:e=>this.error(e)});}
+  async aceptarCambiosCompra(){if(!this.seleccionado||!await confirmarAplicacion('¿Aceptar las cantidades y los precios propuestos por el proveedor?'))return;this.ejecutarOperacionCompra(this.apiCompras.aceptar(this.seleccionado.dovId,this.propuestaCompra.revision));}
   importe(valor: number): string {
     return this.redondear(valor || 0).toFixed(2);
   }

@@ -41,6 +41,8 @@ import com.jbrempresa.backend.service.MallaService;
 import com.jbrempresa.backend.service.ProductoService;
 import com.jbrempresa.backend.service.ConfiguracionDocumentosVentaService;
 import com.jbrempresa.backend.service.FacturacionPedidoService;
+import com.jbrempresa.backend.service.PromocionCalculoService;
+import com.jbrempresa.backend.service.AsignacionPedidoService;
 
 import jakarta.validation.Valid;
 
@@ -48,6 +50,11 @@ import jakarta.validation.Valid;
 @RequestMapping("/documentos-venta")
 @CrossOrigin(origins = "http://localhost:4200")
 public class DocumentoVentaController {
+    @org.springframework.beans.factory.annotation.Autowired private com.jbrempresa.backend.repository.PagoBizumRepository pagosBizum;
+    private void protegerPagoBizum(DocumentoVenta d) {
+        Long raiz=d.getDovIdRai()==null?d.getDovId():d.getDovIdRai();
+        if(pagosBizum!=null && (pagosBizum.existsByEmpIdAndPedidoId(d.getEmpId(),d.getDovId())||pagosBizum.existsByEmpIdAndPedidoId(d.getEmpId(),raiz)))throw negocio("El documento está vinculado a un pago Bizum y no admite cambios manuales.");
+    }
 
 
     private final DocumentoVentaRepository documentos;
@@ -65,6 +72,8 @@ public class DocumentoVentaController {
     private final ReservaRepository reservas;
     private final ReservaRecursoRepository reservasRecursos;
     private final TareaReservaRepository tareas;
+    private final PromocionCalculoService calculoPromociones;
+    private final AsignacionPedidoService asignacionPedidos;
 
     public DocumentoVentaController(DocumentoVentaRepository documentos,
             DocumentoVentaDetalleRepository lineas, DocumentoVentaMovimientoRepository movimientos, PersonaRepository personas,
@@ -72,7 +81,8 @@ public class DocumentoVentaController {
             NumeradorDocumentoVentaService numerador, ContextoOperacion contexto, MallaService mallaService,
             ProductoService productoService, ConfiguracionDocumentosVentaService configuracion,
             FacturacionPedidoService facturacionPedidos, ReservaRepository reservas,
-            ReservaRecursoRepository reservasRecursos, TareaReservaRepository tareas) {
+            ReservaRecursoRepository reservasRecursos, TareaReservaRepository tareas, PromocionCalculoService calculoPromociones,
+            AsignacionPedidoService asignacionPedidos) {
         this.documentos = documentos;
         this.lineas = lineas;
         this.movimientos = movimientos;
@@ -88,6 +98,8 @@ public class DocumentoVentaController {
         this.reservas = reservas;
         this.reservasRecursos = reservasRecursos;
         this.tareas = tareas;
+        this.calculoPromociones = calculoPromociones;
+        this.asignacionPedidos = asignacionPedidos;
     }
 
     @GetMapping("/configuracion")
@@ -126,13 +138,21 @@ public class DocumentoVentaController {
         documento.setDovTip(tipo(tipo));
         validarVisibilidad(contexto.empresaId(), documento.getDovTip());
         prepararNuevo(documento);
+        if ("PED".equals(documento.getDovTip())) {
+            documento.setDovEst("EMITIDO");
+            documento.setDovPag(false);
+        }
         validar(documento);
+        if ("PED".equals(documento.getDovTip()) && documento.getDovPlanIni() != null
+                && documento.getDovPlanIni().isBefore(contexto.fechaActual()))
+            throw negocio("La franja de preparación debe comenzar en el futuro.");
         normalizarLineasYTotales(documento);
         DocumentoVenta guardado = documentos.save(documento);
         guardado.setDovIdRai(guardado.getDovId());
         guardado = documentos.save(guardado);
         if ("PED".equals(guardado.getDovTip())) mallaService.sincronizarPedido(guardado);
         guardado.setDetalles(guardarLineas(guardado, documento.getDetalles()));
+        if ("PED".equals(guardado.getDovTip())) asignacionPedidos.asignar(guardado, guardado.getDetalles());
         if ("PED".equals(guardado.getDovTip())) facturacionPedidos.generar(guardado, guardado.getDetalles(), contexto.nombreUsuario());
         registrarMovimiento(guardado, "ALTA", "Alta del documento");
         return DocumentoVentaDtos.Salida.desde(guardado);
@@ -145,6 +165,8 @@ public class DocumentoVentaController {
             @RequestParam(required = false) String clave,
             @Valid @RequestBody DocumentoVentaDtos.Entrada entrada) {
         DocumentoVenta actual = obtenerParaRegistro(id);
+        boolean pagadoAntes = Boolean.TRUE.equals(actual.getDovPag());
+        protegerPagoBizum(actual);
         if (!actual.getDovTip().equals(tipo(tipo))) throw negocio("Documento no válido.");
         validarVisibilidad(contexto.empresaId(), actual.getDovTip());
         if ("CONVERTIDO".equals(actual.getDovEst()))
@@ -164,6 +186,10 @@ public class DocumentoVentaController {
         documento.setEmpId(contexto.empresaId());
         documento.setDovTip(actual.getDovTip());
         documento.setDovNum(actual.getDovNum());
+        if ("PED".equals(actual.getDovTip())) {
+            documento.setDovEst(actual.getDovEst());
+            documento.setDovPag(actual.getDovPag());
+        }
         documento.setDovTipFac("FAC".equals(actual.getDovTip())
                 ? (vacio(documento.getDovTipFac()) ? actual.getDovTipFac() : documento.getDovTipFac()) : null);
         documento.setDovIdOri(actual.getDovIdOri());
@@ -183,7 +209,8 @@ public class DocumentoVentaController {
         lineas.deleteByEmpIdAndDovId(contexto.empresaId(), id);
         DocumentoVenta guardado = documentos.save(documento);
         if ("PED".equals(guardado.getDovTip())) mallaService.sincronizarPedido(guardado);
-        if ("PAGADO".equals(guardado.getDovEst())) liberarPosicionCadena(guardado);
+        if (Boolean.TRUE.equals(guardado.getDovPag()) && !pagadoAntes)
+            liberarPosicionCadena(guardado);
         guardado.setDetalles(guardarLineas(guardado, documento.getDetalles()));
         registrarMovimiento(guardado, "MODIFICACION", "Modificación del documento");
         asociados.forEach(asociado -> actualizarDocumentoAsociado(asociado, guardado));
@@ -224,7 +251,8 @@ public class DocumentoVentaController {
     @PostMapping("/{tipo}/{id}/baja")
     @Transactional
     public DocumentoVentaDtos.Salida baja(@PathVariable String tipo, @PathVariable Long id) {
-        DocumentoVenta documento = obtener(id);
+        DocumentoVenta documento = obtenerParaRegistro(id);
+        protegerPagoBizum(documento);
         if (!documento.getDovTip().equals(tipo(tipo))) throw negocio("Documento no válido.");
         if (!Boolean.TRUE.equals(documento.getDovAct())) throw negocio("El documento ya está de baja.");
         devolverStockCatalogo(documento);
@@ -240,7 +268,8 @@ public class DocumentoVentaController {
     @PostMapping("/{tipo}/{id}/reactivar")
     @Transactional
     public DocumentoVentaDtos.Salida reactivar(@PathVariable String tipo, @PathVariable Long id) {
-        DocumentoVenta documento = obtener(id);
+        DocumentoVenta documento = obtenerParaRegistro(id);
+        protegerPagoBizum(documento);
         if (!documento.getDovTip().equals(tipo(tipo))) throw negocio("Documento no válido.");
         if (Boolean.TRUE.equals(documento.getDovAct())) throw negocio("El documento ya está activo.");
         descontarStockCatalogo(documento);
@@ -255,7 +284,7 @@ public class DocumentoVentaController {
 
     @GetMapping("/{tipo}/{id}/historico")
     public List<DocumentoVentaMovimiento> historico(@PathVariable String tipo, @PathVariable Long id) {
-        DocumentoVenta documento = obtener(id);
+        DocumentoVenta documento = obtenerParaRegistro(id);
         if (!documento.getDovTip().equals(tipo(tipo))) throw negocio("Documento no válido.");
         return movimientos.findByEmpIdAndDovIdOrderByDvmFecMovDescDvmIdDesc(contexto.empresaId(), id);
     }
@@ -264,6 +293,7 @@ public class DocumentoVentaController {
     @Transactional
     public void eliminarActual(@PathVariable String tipo, @PathVariable Long id) {
         DocumentoVenta documento = obtenerParaRegistro(id);
+        protegerPagoBizum(documento);
         if (!documento.getDovTip().equals(tipo(tipo))) throw negocio("Documento no válido.");
         if (documentos.existsByEmpIdAndDovIdOri(contexto.empresaId(), id))
             throw negocio("El documento tiene un sucesor. Use Eliminar completo.");
@@ -278,6 +308,7 @@ public class DocumentoVentaController {
     @Transactional
     public void eliminarCompleto(@PathVariable String tipo, @PathVariable Long id) {
         DocumentoVenta documento = obtenerParaRegistro(id);
+        protegerPagoBizum(documento);
         if (!documento.getDovTip().equals(tipo(tipo))) throw negocio("Documento no válido.");
         Long raiz = documento.getDovIdRai() == null ? documento.getDovId() : documento.getDovIdRai();
         List<DocumentoVenta> cadena = documentos.findByEmpIdAndDovIdRai(contexto.empresaId(), raiz);
@@ -303,6 +334,7 @@ public class DocumentoVentaController {
     @Transactional
     public DocumentoVentaDtos.Salida convertir(@PathVariable String tipo, @PathVariable Long id) {
         DocumentoVenta origen = cargar(obtener(id));
+        protegerPagoBizum(origen);
         String actual = tipo(tipo);
         if (!origen.getDovTip().equals(actual)) throw negocio("Documento no válido.");
         String siguiente = "PRE".equals(actual) ? "PED" : "PED".equals(actual) ? "ALB"
@@ -317,7 +349,7 @@ public class DocumentoVentaController {
         destino.setDovTip(siguiente);
         destino.setPerId(origen.getPerId());
         destino.setDovFec(LocalDate.now());
-        destino.setDovEst("BORRADOR");
+        destino.setDovEst("PED".equals(siguiente) ? "EMITIDO" : "BORRADOR");
         destino.setDovIdOri(origen.getDovId());
         destino.setDovIdRai(origen.getDovIdRai());
         destino.setDovUbi(origen.getDovUbi());
@@ -335,6 +367,10 @@ public class DocumentoVentaController {
         prepararNuevo(destino);
         DocumentoVenta guardado = documentos.save(destino);
         guardado.setDetalles(copiarLineas(guardado, origen.getDetalles()));
+        if ("PED".equals(siguiente)) {
+            mallaService.sincronizarPedido(guardado);
+            asignacionPedidos.asignar(guardado, guardado.getDetalles());
+        }
         origen.setDovEst("CONVERTIDO");
         origen.setDovUsuMov(contexto.nombreUsuario());
         origen.setDovFecMov(contexto.fechaActual());
@@ -360,6 +396,14 @@ public class DocumentoVentaController {
     }
 
     private void validar(DocumentoVenta documento) {
+        if ("PED".equals(documento.getDovTip())) {
+            if ((documento.getDovPlanIni() == null) != (documento.getDovPlanFin() == null))
+                throw negocio("Indique el inicio y el fin de la franja de preparación.");
+            if (documento.getDovPlanIni() != null
+                    && (!documento.getDovPlanIni().isBefore(documento.getDovPlanFin())
+                    || !documento.getDovPlanIni().toLocalDate().equals(documento.getDovPlanFin().toLocalDate())))
+                throw negocio("La franja de preparación debe comenzar y terminar el mismo día.");
+        }
         if ("PED".equals(documento.getDovTip()) && "DOMICILIO".equals(documento.getDovMod())
                 && vacio(documento.getDovDirEnv())) throw negocio("La dirección de envío es obligatoria.");
         if ((documento.getDovFilMal() == null) != (documento.getDovColMal() == null))
@@ -382,8 +426,9 @@ public class DocumentoVentaController {
         BigDecimal descuento = BigDecimal.ZERO;
         BigDecimal iva = BigDecimal.ZERO;
         BigDecimal total = BigDecimal.ZERO;
+        documento.getDetalles().forEach(this::normalizarLinea);
+        if ("PED".equals(documento.getDovTip())) aplicarPromociones(documento);
         for (DocumentoVentaDetalle linea : documento.getDetalles()) {
-            normalizarLinea(linea);
             var calculo = com.jbrempresa.backend.shared.ImportesLinea.calcular(linea.getDvdCan(), linea.getDvdPre(), linea.getDvdDes(), linea.getDvdIva());
             BigDecimal base = calculo.base();
             BigDecimal importeDescuento = calculo.descuento();
@@ -399,6 +444,14 @@ public class DocumentoVentaController {
         documento.setDovImpDes(descuento.setScale(2, RoundingMode.HALF_UP));
         documento.setDovImpIva(iva.setScale(2, RoundingMode.HALF_UP));
         documento.setDovImpTot(total.setScale(2, RoundingMode.HALF_UP));
+    }
+
+    private void aplicarPromociones(DocumentoVenta documento) {
+        List<PromocionCalculoService.Linea> candidatas = new java.util.ArrayList<>();
+        for (int i=0;i<documento.getDetalles().size();i++) {var l=documento.getDetalles().get(i);if(!"P".equals(l.getDvdTipLin()))continue;var p=productos.findByEmpIdAndProIdAndProActTrue(contexto.empresaId(),l.getProId()).orElseThrow();BigDecimal neto=l.getDvdPre().multiply(BigDecimal.ONE.subtract(l.getDvdDes().divide(BigDecimal.valueOf(100),10,RoundingMode.HALF_UP)));BigDecimal finalUnitario=neto.multiply(BigDecimal.ONE.add(l.getDvdIva().divide(BigDecimal.valueOf(100),10,RoundingMode.HALF_UP)));candidatas.add(new PromocionCalculoService.Linea(i,p.getProId(),p.getProTipPro(),l.getDvdCan(),finalUnitario));}
+        var resultado=calculoPromociones.calcular(contexto.empresaId(),candidatas,"INTERNO");
+        resultado.descuentos().forEach((indice,importe)->{var l=documento.getDetalles().get(indice);BigDecimal netoOriginal=l.getDvdPre().multiply(BigDecimal.valueOf(l.getDvdCan()));BigDecimal brutoActual=netoOriginal.multiply(BigDecimal.ONE.subtract(l.getDvdDes().divide(BigDecimal.valueOf(100),10,RoundingMode.HALF_UP))).multiply(BigDecimal.ONE.add(l.getDvdIva().divide(BigDecimal.valueOf(100),10,RoundingMode.HALF_UP)));BigDecimal brutoNuevo=brutoActual.subtract(importe).max(BigDecimal.ZERO);BigDecimal netoNuevo=brutoNuevo.divide(BigDecimal.ONE.add(l.getDvdIva().divide(BigDecimal.valueOf(100),10,RoundingMode.HALF_UP)),10,RoundingMode.HALF_UP);l.setDvdDes(netoOriginal.signum()==0?BigDecimal.ZERO:netoOriginal.subtract(netoNuevo).multiply(BigDecimal.valueOf(100)).divide(netoOriginal,4,RoundingMode.HALF_UP));});
+        if(!resultado.promociones().isEmpty()){String texto="Promociones: "+resultado.promociones().stream().map(x->x.nombre()+" (-"+x.descuento()+" €)").collect(java.util.stream.Collectors.joining(", "));String actual=documento.getDovObs()==null?"":documento.getDovObs().trim();documento.setDovObs((actual.isBlank()?texto:actual+" | "+texto).substring(0,Math.min(500,(actual.isBlank()?texto:actual+" | "+texto).length())));}
     }
 
     private void normalizarLinea(DocumentoVentaDetalle linea) {

@@ -1,0 +1,3 @@
+<section *ngIf="indicadores.length" class="indicadores" aria-label="Resumen del módulo">
+<a *ngFor="let i of indicadores" class="indicador" [routerLink]="i.ruta" [queryParams]="i.parametros"><span class="etiqueta">{{i.titulo}}</span><strong>{{i.valor}}</strong><span class="detalle">{{i.detalle}} <span aria-hidden="true">↗</span></span></a>
+</section><div class="contenido"><ng-content></ng-content></div><footer class="pie-resumen"><p class="actualizado" *ngIf="actualizado">Actualizado a las {{actualizado | date:'HH:mm'}}</p><ng-content select="[accionesResumen]"></ng-content></footer>

@@ -1,6 +1,7 @@
+import { TablaColumna } from '../../directives/tablaColumna/tablaColumna';
 import {avisarAplicacion,confirmarAplicacion} from '../../core/interaccion/dialogos.service';
 import {
-  Component,
+  Component, ContentChildren, QueryList,
   Input,
   Output,
   EventEmitter,
@@ -25,6 +26,8 @@ interface ColumnaConfig { campo:string;visible:boolean; }
   styleUrls: ['./tabla.css']
 })
 export class Tabla implements OnChanges {
+  @ContentChildren(TablaColumna) plantillas?:QueryList<TablaColumna>;
+  plantillaCelda(columna:string){return this.plantillas?.find(p=>p.tablaColumna===columna)?.template;}
   private readonly blobs=new BlobUrlUtil();
 
   // Columnas dinámicas
@@ -37,6 +40,10 @@ export class Tabla implements OnChanges {
   @Input() permitirExportar = false;
   /** Muestra también movimientos B. Se usa en las vistas de histórico. */
   @Input() incluirBajas = false;
+  /** Permite consultar movimientos de baja mediante el filtro B en pantallas de Gestión. */
+  @Input() consultarBajas = true;
+  /** Muestra la indicación de consulta de bajas solo donde la Gestión la necesita. */
+  @Input() mostrarAvisoBajas = false;
   /** Mantiene visible la empresa en pantallas multempresa, incluso con configuraciones anteriores. */
   @Input() mostrarEmpresa = false;
   @Output() importarSolicitado = new EventEmitter<void>();
@@ -164,7 +171,7 @@ export class Tabla implements OnChanges {
     }
 
     const columnaMovimiento = this.columnaTipoMovimiento();
-    const buscandoBajas = columnaMovimiento
+    const buscandoBajas = this.consultarBajas && columnaMovimiento
       ? String(this.filtros[columnaMovimiento] ?? '').trim().toUpperCase() === 'B'
       : false;
 

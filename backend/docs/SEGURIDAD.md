@@ -8,7 +8,7 @@ Login usa BCrypt. JWT dura 30 minutos y se renueva mediante X-Refresh-Token excl
 
 El panel filtra los módulos por disponibilidad empresarial y perfil. Administrador/Jefe acceden a los módulos reconocidos; Cliente al catálogo y Empleado a su agenda. Existen restricciones adicionales, por ejemplo administración de empresas, módulos y mensajes.
 
-El Empleado registra pedidos mediante el catálogo y puede consultar, modificar o eliminar sus propios pedidos en Gestión de ventas. El filtro se aplica en la API por empresa y autor del movimiento de alta; la modificación y eliminación verifican la titularidad antes de alterar el pedido o su cadena. El controlador rechaza con 403 los tipos ajenos, pedidos de otros usuarios y operaciones no autorizadas.
+El Empleado registra pedidos mediante el catálogo de **Registro de ventas** y puede consultar, modificar o eliminar sus propios pedidos desde la tabla de Registro. El envío del catálogo del empleado usa rutas autenticadas, separadas del catálogo público, y deja un movimiento `ALTA` con el usuario de sesión tanto en pedidos normales como en reservas Bizum. **Gestión de ventas** permite consultar esos pedidos, también los dados de baja, y operar baja, reactivación, histórico y adjuntos. El filtro se aplica en la API por empresa y autor del movimiento de alta; cada operación sobre un pedido y sus adjuntos vuelve a comprobar esa titularidad. El controlador rechaza con 403 los tipos ajenos, pedidos de otros usuarios y operaciones no autorizadas. La malla global no forma parte de la gestión del empleado. Pedidos antiguos del catálogo público sin autor empleado no se atribuyen retroactivamente.
 
 ## Matriz de empresa efectiva
 
@@ -21,6 +21,8 @@ El Empleado registra pedidos mediante el catálogo y puede consultar, modificar 
 | Catálogo de proveedor | Empresa compradora autenticada y proveedor de la URL | Permiso PROVEEDORES y relación PROVEEDOR activa/vigente; Administrador debe elegir una empresa. |
 
 No confiar en empId del cuerpo ni en ocultar acciones. Las escrituras deben comprobar referencias en su contexto. Los accesos cruzados de proveedor son una excepción autorizada, no una consulta global.
+
+En los controladores heredados que reciben entidades, `ProteccionEntidadEntradaAdvice` retira empresa y auditoría antes de la validación. El sufijo `Act` solo identifica un estado protegido cuando la propiedad es booleana; no se elimina `proStoAct`, que contiene el stock numérico introducido. El controlador de Productos obtiene la empresa efectiva mediante `ContextoOperacion`, incluida la selección del administrador, en lugar de usar directamente la empresa original de su sesión.
 
 ## Rutas públicas y secretos
 
@@ -35,3 +37,7 @@ CORS permite orígenes de desarrollo configurables, métodos REST y X-Refresh-To
 ## Límites reales
 
 No existe una autorización declarativa uniforme por operación para toda la API. Las verificaciones están repartidas entre controladores/servicios: deben revisarse por recurso. No se acredita ausencia global de vulnerabilidades. Tampoco hay rate limiting general ni monitorización Actuator. Véanse [limitaciones](LIMITACIONES.md), [pruebas](PRUEBAS.md) e [integraciones](INTEGRACIONES.md).
+
+## Permisos del Jefe sobre Empresas
+
+GET /empresas limita al Jefe a la empresa de su sesión, incluso cuando se solicitan bajas. Histórico y actualización comprueban que el identificador pertenece a esa empresa; las bajas y reactivaciones también verifican el ámbito antes de escribir. El Jefe puede gestionar los adjuntos de su propia empresa; tanto el perfil como el identificador del registro se verifican en servidor. Alta y eliminación definitiva de Empresas permanecen exclusivas del Administrador. Perfiles y Módulos conservan sus restricciones. La cabecera X-Empresa-Seleccionada no altera la empresa de un Jefe. Véase BE-DIR-050.

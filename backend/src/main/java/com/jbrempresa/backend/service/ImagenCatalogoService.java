@@ -1,6 +1,7 @@
 package com.jbrempresa.backend.service;
 
 import org.springframework.core.io.Resource;
+import org.springframework.core.io.ClassPathResource;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
@@ -31,13 +32,21 @@ public class ImagenCatalogoService {
 
     public Resource producto(Long empresaId, Producto producto) {
         if (usaImagenRegistro(empresaId, MODULO_PRODUCTOS)) {
-            return imagenes.cargar(empresaId, MODULO_PRODUCTOS, "productos", producto.getProIma());
+            return cargarProductoOImagenInicial(empresaId, "productos", producto.getProIma());
         }
         var tipo = tipos.findByEmpIdAndClaseAndNombreIgnoreCaseAndActivoTrue(
-                empresaId, "PRODUCTO", producto.getProTipPro())
-                .filter(valor -> valor.getImagen() != null && !valor.getImagen().isBlank())
-                .orElseThrow(() -> noDisponible("tipo de producto"));
-        return imagenes.cargar(empresaId, MODULO_PRODUCTOS, "tipos", tipo.getImagen());
+                empresaId, "PRODUCTO", producto.getProTipPro()).orElse(null);
+        return cargarProductoOImagenInicial(empresaId, "tipos", tipo == null ? null : tipo.getImagen());
+    }
+
+    private Resource cargarProductoOImagenInicial(Long empresaId, String carpeta, String nombre) {
+        if (nombre == null || nombre.isBlank()) return new ClassPathResource("default-images/producto-predeterminado.png");
+        try {
+            return imagenes.cargar(empresaId, MODULO_PRODUCTOS, carpeta, nombre);
+        } catch (ResponseStatusException error) {
+            if (error.getStatusCode().value() != HttpStatus.NOT_FOUND.value()) throw error;
+            return new ClassPathResource("default-images/producto-predeterminado.png");
+        }
     }
 
     public Resource servicio(Long empresaId, Servicio servicio) {

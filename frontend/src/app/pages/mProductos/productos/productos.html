@@ -33,7 +33,7 @@
 </div>
 
 <!-- FORMULARIO DE REGISTRO -->
-<div *ngIf="vistaActiva === 'registro'" class="form-contenedor" [class.solo-lectura]="modoFormulario === 'ver'">
+<div *ngIf="vistaActiva === 'registro'" class="form-contenedor" #formularioProducto [class.validacion-activa]="mostrarObligatorios" [class.solo-lectura]="modoFormulario === 'ver'">
 
 	<p *ngIf="modoFormulario === 'ver'" class="modo-ver-aviso">Vista de consulta. Los campos no se pueden modificar.</p>
 
@@ -47,14 +47,12 @@
 		
   			<div class="form-campo-200"> 
   				<label class="label"> Tipo Producto <span class="obligatorio">*</span> </label> 
-				<select [(ngModel)]="producto.proTipPro" name="proTipPro"><option value="">Seleccione</option><option *ngFor="let tipo of tiposProducto" [value]="tipo.nombre">{{tipo.nombre}}</option></select>
-  				<div class="mensaje-obligatorio" *ngIf="mostrarObligatorios && !producto.proTipPro"> Valor Obligatorio </div>
+				<select [(ngModel)]="producto.proTipPro" name="proTipPro" required><option value="">Seleccione</option><option *ngFor="let tipo of tiposProducto" [value]="tipo.nombre">{{tipo.nombre}}</option></select>
   			</div>
 
   			<div class="form-campo-200"> 
   				<label class="label"> Nombre <span class="obligatorio">*</span> </label> 
-  				<input type="text" maxlength="50" [(ngModel)]="producto.proNom" name="proNom">
-  				<div class="mensaje-obligatorio" *ngIf="mostrarObligatorios && !producto.proNom"> Valor Obligatorio </div>
+  				<input type="text" maxlength="50" [(ngModel)]="producto.proNom" name="proNom" required>
   			</div>
   			
   			<div class="form-campo-500"> 
@@ -74,8 +72,7 @@
 		
   			<div class="form-campo-200"> 
   				<label class="label"> Categoría <span class="obligatorio">*</span> </label> 
-  				<input type="text" maxlength="50" [(ngModel)]="producto.proCat" name="proCat">
-  				<div class="mensaje-obligatorio" *ngIf="mostrarObligatorios && !producto.proCat"> Valor Obligatorio </div>
+  				<input type="text" maxlength="50" [(ngModel)]="producto.proCat" name="proCat" required>
   			</div>
 
   			<div class="form-campo-200"> 
@@ -85,8 +82,7 @@
   			
   			<div class="form-campo-200"> 
   				<label class="label"> Marca <span class="obligatorio">*</span> </label> 
-  				<input type="text" maxlength="50" [(ngModel)]="producto.proMar" name="proMar">
-  				<div class="mensaje-obligatorio" *ngIf="mostrarObligatorios && !producto.proMar"> Valor Obligatorio </div>
+  				<input type="text" maxlength="50" [(ngModel)]="producto.proMar" name="proMar" required>
   			</div>
   			
   			<div class="form-campo-200"> 
@@ -109,8 +105,7 @@
 		
   			<div class="form-campo-200"> 
 	  				<label class="label"> Precio Compra sin IVA <span class="obligatorio">*</span> </label> 
-	  				<input type="number" min="0" step="0.01" [(ngModel)]="producto.proPreCom" name="proPreCom" (ngModelChange)="precioCompraCambiado()">
-	  				<div class="mensaje-obligatorio" *ngIf="mostrarObligatorios && !producto.proPreCom"> Valor Obligatorio </div>
+	  				<input type="number" min="0.01" step="0.01" [(ngModel)]="producto.proPreCom" name="proPreCom" required (ngModelChange)="precioCompraCambiado()">
   			</div>
 			<div class="form-campo-200">
 				<label class="label">Descuento Compra (%)</label>
@@ -118,35 +113,35 @@
 			</div>
 			<div class="form-campo-200">
 				<label class="label">IVA Compra (%) <span class="obligatorio">*</span></label>
-				<input type="number" min="0" max="100" step="0.01" [(ngModel)]="producto.proIvaCom" name="proIvaCom" (ngModelChange)="precioCompraCambiado()">
+				<input type="number" min="0" max="100" step="0.01" [(ngModel)]="producto.proIvaCom" name="proIvaCom" required (ngModelChange)="precioCompraCambiado()">
 			</div>
 			<div class="form-campo-200">
 				<label class="label">Total Compra</label>
 				<input type="number" [ngModel]="producto.proTotCom" name="proTotCom" disabled>
 			</div>
 		</div>
-		<button type="button" class="boton" (click)="aplicarBeneficioAVenta()">Aplicar beneficio a venta</button>
+		<button type="button" class="boton" (click)="actualizarPrecioCompraDesdeComponentes()">Actualizar precio de compra con componentes</button>
+		<button type="button" class="boton" (click)="aplicarBeneficioAVenta()">Calcular precio de venta desde compra</button>
 	</div>
 
 	<div class="form-grupo">
 		<label class="titulo">Datos Importes Venta</label>
-		<div class="nota-informativa nota-informativa-compacta" role="note"><span class="nota-informativa-icono" aria-hidden="true">i</span><div><strong>Beneficio:</strong><p>{{ margenObjetivo }} %. Los botones usan únicamente el precio de compra o de venta sin IVA. Descuentos, IVA y totales no intervienen en este cálculo.</p></div></div>
+		<div class="nota-informativa nota-informativa-compacta" role="note"><span class="nota-informativa-icono" aria-hidden="true">i</span><div><strong>Beneficio:</strong><p>{{ margenObjetivo }} %. El precio de venta se obtiene sumando el porcentaje al precio de compra; el precio de compra se recupera mediante la operación inversa. Descuentos, IVA y totales no intervienen.</p></div></div>
 		<div class="form-fila">
 	  			<div class="form-campo-200"> 
-	  				<label class="label"> Precio Venta sin IVA <span class="obligatorio">*</span> </label> 
-	  				<input type="number" min="0" step="0.01" [(ngModel)]="producto.proPreVen" name="proPreVen" (ngModelChange)="precioVentaCambiado()">
-	  				<div class="mensaje-obligatorio" *ngIf="mostrarObligatorios && !producto.proPreVen"> Valor Obligatorio </div>
+	  				<label class="label"> Precio Venta sin IVA <span *ngIf="!tienePreciosTamanos(producto)" class="obligatorio">*</span> </label> 
+	  				<input type="number" [min]="tienePreciosTamanos(producto) ? 0 : 0.01" step="0.01" [(ngModel)]="producto.proPreVen" name="proPreVen" [required]="!tienePreciosTamanos(producto)" (ngModelChange)="precioVentaCambiado()">
   			</div>
   			
 	  			<div class="form-campo-200"> 
 	  				<label class="label"> Descuento Venta (%) </label> 
-	  				<input type="number" maxlength="200" [(ngModel)]="producto.proPreDes" name="proPreDes" 
+	  				<input type="number" min="0" max="100" step="0.01" [(ngModel)]="producto.proPreDes" name="proPreDes" 
 	  				(ngModelChange)="descuentoCambiado()">
   			</div>
   			
 	  			<div class="form-campo-200"> 
 	  				<label class="label"> IVA Venta (%) <span class="obligatorio">*</span> </label> 
-	  				<input type="number" maxlength="200" [(ngModel)]="producto.proPreIva" name="proPreIva" 
+	  				<input type="number" min="0" max="100" step="0.01" [(ngModel)]="producto.proPreIva" name="proPreIva" required 
 	  				(ngModelChange)="ivaVentaCambiado()">
   			</div>
   			
@@ -156,9 +151,11 @@
   			</div>
   			
   		</div>
-		<button type="button" class="boton" (click)="aplicarBeneficioACompra()">Aplicar beneficio a compra</button>
+		<button type="button" class="boton" (click)="aplicarBeneficioACompra()">Calcular precio de compra desde venta</button>
 
 	</div>
+    <preciosTamanosProducto [producto]="producto" [deshabilitado]="modoFormulario === 'ver'"></preciosTamanosProducto>
+
 
 	<div class="form-grupo"> 
   	
@@ -168,8 +165,8 @@
 		<div class="form-fila">
 		
   			<div class="form-campo-200"> 
-  				<label class="label"> Stock Actual </label> 
-<input type="number" min="0" step="1" [ngModel]="producto.proStoAct" (ngModelChange)="producto.proStoAct = normalizarStock($event)" name="proStoAct">
+  				<label class="label"> Stock Actual <span *ngIf="producto.proConSto" class="obligatorio">*</span> </label> 
+<input type="number" min="0" step="1" [ngModel]="producto.proStoAct" (ngModelChange)="producto.proStoAct = normalizarStock($event)" name="proStoAct" [required]="producto.proConSto">
   			</div>
 
   			<div class="form-campo-200"> 
@@ -208,7 +205,9 @@
 		<label class="titulo">Datos Componentes</label>
 		<tablaEdicion titulo="Componentes del producto" [columnas]="columnasComponentes" [titulosColumnas]="titulosComponentes" [datos]="producto.componentes || []" (insertarLinea)="insertarComponente()">
 			<ng-template tablaColumna="cmpId" let-linea><selectorBusqueda [datos]="opcionesComponentes" [idSeleccionado]="linea.cmpId || 0" [enFlujo]="true" campoDescripcion="etiqueta" campoId="cmpId" (valorSeleccionado)="linea.cmpId=$event"></selectorBusqueda></ng-template>
+			<ng-template tablaColumna="cmpPreAdi" let-linea>{{ precioComponente(linea.cmpId) | number:'1.2-2' }} €</ng-template>
 			<ng-template tablaColumna="prcCan" let-linea><input class="input-tabla" type="number" min="0.0001" step="0.0001" [(ngModel)]="linea.prcCan"></ng-template>
+			<ng-template tablaColumna="importeComponente" let-linea><strong>{{ importeComponente(linea.cmpId, linea.prcCan) | number:'1.2-2' }} €</strong></ng-template>
 			<ng-template tablaColumna="accion" let-i="indice"><button *ngIf="modoFormulario !== 'ver'" type="button" class="boton boton-accion accion-eliminar" (click)="eliminarComponente(i)">Eliminar</button></ng-template>
 		</tablaEdicion>
 	</div>
@@ -224,8 +223,11 @@
 			</div>
 			<div class="form-campo-200"><label class="label">Duración (minutos)</label><input type="number" min="0" step="5" [(ngModel)]="producto.proDurMin" name="proDurMin"></div>
 			<div class="form-campo-200"><label class="label">Visible en catálogo</label><input type="checkbox" [(ngModel)]="producto.proVisCat" name="proVisCat"></div>
+			<div class="form-campo-200"><label class="label">Orden en catálogo</label><input type="number" min="1" step="1" [(ngModel)]="producto.proOrdCat" name="proOrdCat" placeholder="Orden actual"></div>
+			<div class="form-campo-200"><label class="label">Máximo componentes añadidos</label><input type="number" min="0" step="1" [(ngModel)]="producto.proMaxCmpAdi" name="proMaxCmpAdi" placeholder="Sin límite"></div>
+			<div class="form-campo-200"><label class="label">Adicionales incluidos</label><input type="number" min="0" step="1" [(ngModel)]="producto.proCmpAdiIncl" name="proCmpAdiIncl" placeholder="Ninguno"></div>
 			<div class="form-campo-200"><label class="label">Novedad</label><input type="checkbox" [(ngModel)]="producto.proNov" name="proNov"></div>
-			<div class="form-campo-200"><label class="label">Mejor precio</label><input type="checkbox" [(ngModel)]="producto.proMejPre" name="proMejPre"></div>
+			<div class="form-campo-200"><label class="label">Oferta</label><input type="checkbox" [(ngModel)]="producto.proMejPre" name="proMejPre"></div>
 			<div class="form-campo-200"><label class="label">Outlet</label><input type="checkbox" [(ngModel)]="producto.proOut" name="proOut"></div>
   			
   		</div>
@@ -305,7 +307,7 @@
 
   	<tabla 
   	
-		titulo="TABLA DE PRODUCTOS"
+		titulo="TABLA DE REGISTRO DE PRODUCTOS"
 		[permitirImportar]="true"
 		[permitirExportar]="true"
 		(exportarSolicitado)="exportar()"

@@ -23,9 +23,11 @@ import com.jbrempresa.backend.entity.Parametro;
 import com.jbrempresa.backend.repository.AdjuntoRepository;
 import com.jbrempresa.backend.repository.ParametroRepository;
 import com.jbrempresa.backend.repository.ProductoRepository;
+import com.jbrempresa.backend.repository.PromocionRepository;
 import com.jbrempresa.backend.repository.ServicioRepository;
 import com.jbrempresa.backend.repository.TipoArticuloRepository;
 import com.jbrempresa.backend.repository.EmpresaRepository;
+import com.jbrempresa.backend.repository.DocumentoVentaRepository;
 import com.jbrempresa.backend.service.ImagenService;
 import com.jbrempresa.backend.core.context.ContextoOperacion;
 
@@ -40,24 +42,28 @@ public class AdjuntoController {
     private final AdjuntoRepository adjuntoRepository;
     private final ParametroRepository parametroRepository;
     private final ProductoRepository productoRepository;
+    private final PromocionRepository promocionRepository;
     private final ServicioRepository servicioRepository;
     private final EmpresaRepository empresaRepository;
     private final TipoArticuloRepository tipoArticuloRepository;
+    private final DocumentoVentaRepository documentoVentaRepository;
     private final ImagenService imagenService;
     private final ContextoOperacion contexto;
 
     public AdjuntoController(AdjuntoRepository adjuntoRepository, ParametroRepository parametroRepository,
-            ProductoRepository productoRepository, ServicioRepository servicioRepository,
+            ProductoRepository productoRepository, PromocionRepository promocionRepository, ServicioRepository servicioRepository,
             EmpresaRepository empresaRepository, TipoArticuloRepository tipoArticuloRepository,
-            ImagenService imagenService, ContextoOperacion contexto) {
+            ImagenService imagenService, ContextoOperacion contexto, DocumentoVentaRepository documentoVentaRepository) {
         this.adjuntoRepository = adjuntoRepository;
         this.parametroRepository = parametroRepository;
         this.productoRepository = productoRepository;
+        this.promocionRepository = promocionRepository;
         this.servicioRepository = servicioRepository;
         this.empresaRepository = empresaRepository;
         this.tipoArticuloRepository = tipoArticuloRepository;
         this.imagenService = imagenService;
         this.contexto = contexto;
+        this.documentoVentaRepository = documentoVentaRepository;
     }
 
     @GetMapping
@@ -65,6 +71,7 @@ public class AdjuntoController {
             @RequestParam("modulo") String modulo,
             @RequestParam("tipoRegistro") String tipoRegistro,
             @RequestParam("registroId") Long registroId) {
+        validarAccesoEmpleado(modulo,tipoRegistro,registroId);
         return adjuntoRepository
                 .findByEmpIdAndAdjModIgnoreCaseAndAdjTipRegIgnoreCaseAndAdjRegIdOrderByAdjId(
                         obtenerEmpresa(), modulo, tipoRegistro, registroId);
@@ -80,6 +87,7 @@ public class AdjuntoController {
             @RequestParam("nombre") String nombre,
             @RequestParam("tipo") String tipo,
             @RequestPart("archivo") MultipartFile archivo) {
+        validarEscrituraModulo(modulo,tipoRegistro,registroId);
         validar(nombre, tipo, registroId, archivo);
         Long empId = obtenerEmpresa();
         String moduloNormalizado = modulo.trim().toUpperCase(Locale.ROOT);
@@ -136,6 +144,7 @@ public class AdjuntoController {
             @PathVariable("id") Long id,
             @RequestParam("codigoRuta") String codigoRuta) {
         Adjunto seleccionado = buscarDeEmpresa(id);
+        validarEscrituraModulo(seleccionado.getAdjMod(),seleccionado.getAdjTipReg(),seleccionado.getAdjRegId());
         if (seleccionado.getAdjMime() == null || !seleccionado.getAdjMime().toLowerCase(Locale.ROOT).startsWith("image/")) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Solo una imagen puede marcarse como principal.");
         }
@@ -146,6 +155,14 @@ public class AdjuntoController {
         try {
             switch (modulo) {
                 case "PRODUCTOS" -> {
+                    if ("PROMOCION".equalsIgnoreCase(seleccionado.getAdjTipReg())) {
+                        var promocion = promocionRepository.findByEmpIdAndPrmIdAndPrmActTrue(obtenerEmpresa(), seleccionado.getAdjRegId())
+                                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Promoción no encontrada."));
+                        promocion.setPrmIma(imagenService.guardar(obtenerEmpresa(), modulo, "promociones", "promocion-" + seleccionado.getAdjRegId(),
+                                seleccionado.getAdjMime(), seleccionado.getAdjTam(), Files.newInputStream(origen)));
+                        promocionRepository.save(promocion);
+                        break;
+                    }
                     if ("TIPO_PRODUCTO".equalsIgnoreCase(seleccionado.getAdjTipReg())) {
                         var tipo = tipoArticuloRepository.findByEmpIdAndIdAndClase(obtenerEmpresa(), seleccionado.getAdjRegId(), "PRODUCTO")
                                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Tipo de producto no encontrado."));
@@ -242,6 +259,7 @@ public class AdjuntoController {
             @PathVariable("id") Long id,
             @RequestParam("codigoRuta") String codigoRuta) {
         Adjunto adjunto = buscarDeEmpresa(id);
+        validarEscrituraModulo(adjunto.getAdjMod(),adjunto.getAdjTipReg(),adjunto.getAdjRegId());
         if (Boolean.TRUE.equals(adjunto.getAdjPri())) {
             throw new ResponseStatusException(HttpStatus.CONFLICT,
                     "Seleccione otra imagen principal antes de eliminar este adjunto.");
@@ -284,9 +302,21 @@ public class AdjuntoController {
         return extension;
     }
 
+    private void validarEscrituraModulo(String modulo,String tipoRegistro,Long registroId){
+        validarAccesoEmpleado(modulo,tipoRegistro,registroId);
+        if("EMPRESAS".equalsIgnoreCase(modulo.trim())&&!contexto.administradorGlobal()&&(!contexto.jefe()||!contexto.empresaId().equals(registroId)))throw new ResponseStatusException(HttpStatus.FORBIDDEN,"No puede gestionar los adjuntos de esta empresa.");
+    }
+    private void validarAccesoEmpleado(String modulo,String tipoRegistro,Long registroId){
+        if(!contexto.empleado())return;
+        if(!"VENTAS".equalsIgnoreCase(modulo)||!"PED".equalsIgnoreCase(tipoRegistro)||registroId==null
+                ||documentoVentaRepository.pedidoCreadoPor(contexto.empresaId(),registroId,contexto.nombreUsuario()).isEmpty())
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN,"Solo puede acceder a los adjuntos de sus propios pedidos.");
+    }
     private Adjunto buscarDeEmpresa(Long id) {
-        return adjuntoRepository.findByEmpIdAndAdjId(obtenerEmpresa(), id)
+        Adjunto adjunto=adjuntoRepository.findByEmpIdAndAdjId(obtenerEmpresa(), id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Adjunto no encontrado."));
+        validarAccesoEmpleado(adjunto.getAdjMod(),adjunto.getAdjTipReg(),adjunto.getAdjRegId());
+        return adjunto;
     }
 
     private Long obtenerEmpresa() { return contexto.empresaId(); }

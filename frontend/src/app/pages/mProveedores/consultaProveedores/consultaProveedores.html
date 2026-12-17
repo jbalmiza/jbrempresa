@@ -1,0 +1,15 @@
+<supbar></supbar>
+<div class="menu"><sidebar modulo="proveedores"></sidebar><main class="pagina">
+  <h1 class="titulo">CONSULTA DE PROVEEDORES</h1>
+  <div barraAcciones class="toolbar">
+    <button class="boton boton-accion accion-consultar" [disabled]="cargando" (click)="consultar()">Consultar</button>
+    <button *ngIf="!ficha && seleccionado" class="boton boton-accion accion-ver" [disabled]="cargando" (click)="ver()">Ver</button>
+    <button class="boton boton-accion accion-volver" [disabled]="cargando" (click)="volver()">Volver</button>
+  </div>
+  <div class="tabla-contenedor" [hidden]="!!ficha"><tabla titulo="TABLA DE PROVEEDORES" [columnas]="columnas" [titulosColumnas]="titulos" [columnasOcultasPorDefecto]="['empActEco','empWeb','domDirFiscal']" [datos]="datos" (filaSeleccionada)="seleccionado=$event" (filtroSolicitado)="consultar()"></tabla></div>
+  <div *ngIf="ficha" class="form-contenedor">
+    <datosIdentificacion [campos]="[{etiqueta:'Id Empresa',valor:ficha.empId}]"></datosIdentificacion>
+    <datosEmpresa [empresa]="ficha" [soloLectura]="true"></datosEmpresa>
+    <div class="form-grupo"><label class="titulo">Datos Domicilio</label><div class="form-fila"><div class="form-campo-500"><label class="label">Domicilio fiscal</label><input type="text" [value]="ficha.domDirFiscal || ''" disabled></div></div></div>
+  </div>
+</main></div>

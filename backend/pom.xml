@@ -153,6 +153,33 @@
 
     <build>
 
+        <resources>
+            <resource>
+                <directory>src/main/resources</directory>
+            </resource>
+            <resource>
+                <directory>../docs</directory>
+                <targetPath>documentacion/general</targetPath>
+                <includes>
+                    <include>*.md</include>
+                </includes>
+            </resource>
+            <resource>
+                <directory>../frontend/docs</directory>
+                <targetPath>documentacion/frontend</targetPath>
+                <includes>
+                    <include>*.md</include>
+                </includes>
+            </resource>
+            <resource>
+                <directory>docs</directory>
+                <targetPath>documentacion/backend</targetPath>
+                <includes>
+                    <include>*.md</include>
+                </includes>
+            </resource>
+        </resources>
+
         <plugins>
 
             <plugin>

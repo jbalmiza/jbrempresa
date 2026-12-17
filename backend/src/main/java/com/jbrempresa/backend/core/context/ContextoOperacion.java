@@ -33,6 +33,10 @@ public class ContextoOperacion {
                 .map(p -> "Administrador".equalsIgnoreCase(p.getPerNom()))
                 .orElse(false);
     }
+    public boolean jefe() {
+        JwtUser usuario=usuarioActual();
+        return perfiles.findByEmpIdAndPerId(usuario.getEmpresaId(),usuario.getPerfilId()).map(p->"Jefe".equalsIgnoreCase(p.getPerNom().trim())).orElse(false);
+    }
     public boolean empleado() {
         JwtUser usuario = usuarioActual();
         return perfiles.findByEmpIdAndPerId(usuario.getEmpresaId(), usuario.getPerfilId())

@@ -22,3 +22,6 @@ export interface Empresa {
 	empCauMov?: string;
 
 }
+
+export type DatosFichaEmpresa = Pick<Empresa,'empId'|'empNom'|'empRazSoc'|'empNif'|'empActEco'|'empTel'|'empEma'|'empWeb'>;
+export interface EmpresaConsulta extends DatosFichaEmpresa { domDirFiscal:string; }

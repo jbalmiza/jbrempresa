@@ -15,7 +15,7 @@ Este documento es el catálogo maestro de directivas permanentes del backend. Lo
 
 5. **BE-DIR-005 — Aislamiento empresarial.** El Jefe solo puede consultar y operar datos de su empresa, con independencia de los filtros recibidos.
 6. **BE-DIR-006 — Administrador global.** El Administrador puede consultar y operar todas las empresas y usar un contexto de empresa seleccionado. El valor visual `T` representa su alcance global sin alterar los identificadores persistidos.
-7. **BE-DIR-007 — Datos reservados.** Solo el Administrador puede consultar el usuario Administrador global y acceder al Registro y Gestión de Empresas, Perfiles y Módulos.
+7. **BE-DIR-007 — Datos reservados.** Solo el Administrador puede consultar el usuario Administrador global y acceder a Perfiles y Módulos. El acceso a Empresas se rige por BE-DIR-050.
 8. **BE-DIR-008 — Configuración de módulos.** Solo el Administrador decide, por empresa, los módulos habilitados y su orden. El orden es obligatorio para todos los usuarios de esa empresa y no se personaliza por usuario.
 9. **BE-DIR-009 — Perfiles.** Administrador tiene alcance global; Jefe accede a todos los módulos habilitados y datos de su empresa; Cliente accede al catálogo; Empleado accede a su agenda mediante credenciales.
 
@@ -30,7 +30,7 @@ Este documento es el catálogo maestro de directivas permanentes del backend. Lo
 ## Registro, Gestión, tablas y adjuntos
 
 15. **BE-DIR-015 — Registro frente a Gestión.** Registro ofrece el CRUD del maestro. Gestión ofrece bajas, reactivaciones, histórico y operaciones; no expone Modificar, Eliminar ni Eliminar cadena.
-16. **BE-DIR-016 — Movimientos.** Registro informa Usuario, Fecha y Activo. Gestión añade Tipo y Causa y, cuando hay versionado, Id Histórico.
+16. **BE-DIR-016 — Movimientos.** Registro informa Usuario, Fecha y Activo. Gestión añade Tipo y Causa y, cuando hay versionado, Id Histórico. En las altas, Usuario y Fecha deben estar informados desde la apertura del formulario y el backend vuelve a fijarlos al persistir.
 17. **BE-DIR-017 — Integridad de consultas.** Las respuestas de consulta deben permitir que las tablas declaren todos los campos funcionales del registro, incluidos los que el frontend oculte inicialmente.
 18. **BE-DIR-018 — Adjuntos compartidos.** Registro y Gestión de una misma fila acceden a los mismos adjuntos. La imagen principal es la marcada como tal en el componente común y pertenece al contexto empresarial del registro.
 
@@ -79,3 +79,28 @@ Este documento es el catálogo maestro de directivas permanentes del backend. Lo
 42. **BE-DIR-042 — Funcionalidad general para todas las empresas.** Todo desarrollo funcional debe diseñarse como una capacidad general de la aplicación, disponible para todas las empresas aunque cada una decida utilizarla o no. No se desarrollan soluciones exclusivas para una empresa o cliente. Por ejemplo, si se incorporan combos de productos con descuento, cualquier empresa podrá utilizarlos sin que sea obligatorio hacerlo.
 
 43. **BE-DIR-043 — Revisión obligatoria de directivas.** Cada desarrollo incluye antes de su finalización una revisión expresa de cumplimiento de todas las directivas aplicables. La revisión se adapta al alcance del cambio y se registra junto con sus verificaciones, sin repetir comprobaciones que no aporten información nueva.
+
+
+44. **BE-DIR-044 — Fuente documental vigente.** Todo cambio de contrato, datos, proceso u operación actualiza el documento temático vigente y su índice en el mismo desarrollo. CAMBIOS.md registra el historial, pero no sustituye la descripción actual. No se crean documentos paralelos o de redirección; los inventarios se regeneran y la comprobación documental debe finalizar correctamente.
+
+45. **BE-DIR-045 — Tamaños y precios por producto.** Todos los productos permiten configurar precios propios para Porción, Media, Pequeña, Mediana y Grande. Solo se publican las opciones con precio; el pedido debe validar y conservar el tamaño elegido y calcular su importe en el servidor. Aplicación en [Catálogo](CATALOGO.md).
+
+46. **BE-DIR-046 — Equivalencia entre Compras y Ventas.** Los procesos de Compras deben seguir los equivalentes de Ventas, adaptando cliente a proveedor y reutilizando la lógica común. Las diferencias funcionales complejas requieren una decisión expresa del usuario antes de implementarse, especialmente la vinculación entre empresas, la recepción y la generación de facturas. No se equiparan mediante accesos a los datos de venta de la misma empresa. Estado en [Módulos](MODULOS.md).
+
+47. **BE-DIR-047 — Consulta recíproca de cambios entre Ventas y Compras.** Todo desarrollo o cambio que afecte a Ventas o a Compras debe evaluar su aplicación equivalente en el otro módulo. Antes de extenderlo, se consulta expresamente al usuario, de una en una, si quiere aplicar también ese equivalente y se espera su decisión. Por ejemplo, ante «añade esto en Ventas», se pregunta si desea añadir su equivalente en Compras; la misma regla se aplica de Compras a Ventas. Se explican las adaptaciones necesarias (Cliente/Proveedor, entrega/recepción, facturación emitida/recibida); si no existe un equivalente razonable, se explica el motivo. La decisión y su alcance se documentan. La autorización general de recomendaciones afirmativas no sustituye esta consulta; no se repiten decisiones ya confirmadas para el mismo cambio y alcance.
+
+48. **BE-DIR-048 — Decisiones de una en una.** Las consultas de decisión al usuario se realizan de una en una. Se espera la respuesta antes de plantear la siguiente y se avanza mientras tanto en el trabajo independiente ya autorizado.
+
+49. **BE-DIR-049 — Recomendaciones afirmativas autorizadas.** En la equiparación de Compras y Ventas se consideran aceptadas las opciones que el asistente recomiende afirmativamente y sean coherentes con las decisiones confirmadas. Se avanza sin volver a solicitar confirmación; se pregunta únicamente ante una duda funcional importante y siempre de una en una. Esta autorización no sustituye la consulta expresa sobre la aplicación equivalente de cambios entre Ventas y Compras ni autoriza a contradecir decisiones expresas del usuario.
+
+50. **BE-DIR-050 — Gestión de la empresa propia por el Jefe.** El Jefe puede consultar los datos e histórico de su empresa, actualizar sus datos, darla de baja, reactivarla y gestionar sus adjuntos e imagen principal. El ámbito se obtiene del usuario autenticado; un identificador o cabecera de otra empresa nunca amplía ese permiso. Crear o eliminar definitivamente empresas permanece reservado al Administrador. Esta directiva sustituye la exclusividad de acceso a Empresas de BE-DIR-007; Perfiles y Módulos conservan su restricción.
+
+51. **BE-DIR-051 — Contacto de Empresa para comunicaciones.** El asistente utiliza los campos existentes Teléfono (empTel) y Correo electrónico (empEma) de Empresa. No se crean campos paralelos ni parámetros que dupliquen estas direcciones. Los identificadores técnicos del proveedor y las credenciales se configuran separadamente; rellenar teléfono y correo no activa por sí solo la integración.
+
+52. **BE-DIR-052 — Bienvenida con resumen por módulo y perfil.** Todos los módulos salvo Clientes entran a una pantalla de bienvenida. Su contenido se propone y confirma por fases, empezando por Empleados: hasta cuatro indicadores, pendientes y próximos eventos, con accesos a las consultas relacionadas. Los datos se limitan en servidor a la empresa y permisos del usuario; el empleado solo ve lo propio y el jefe el resumen autorizado de su equipo. Las piezas de presentación se reutilizan; no se duplican registros ni se habilitan operaciones de Registro desde el resumen. Clientes conserva su entrada al catálogo.
+
+53. **BE-DIR-053 — Acceso del Jefe a todos los módulos de su empresa.** El Jefe puede entrar a todos los módulos, incluido Empleados. Las pantallas adaptan sus datos y acciones al perfil: se muestra el resumen de su equipo y no se exige que el Jefe tenga una agenda personal de empleado. Se mantiene el ámbito de su propia empresa y las restricciones expresas de operaciones reservadas al Administrador; acceder a un módulo no amplía esos permisos.
+
+54. **BE-DIR-054 — Orden cronológico según pendientes.** En toda la aplicación, cuando el contenido mostrado sea pendiente, se presenta primero lo más antiguo (orden cronológico ascendente). Cuando no sea pendiente, se presenta primero lo más reciente (orden cronológico descendente). Se aplica a listas, tablas, resúmenes y consultas, utilizando la fecha funcional del contenido. El orden se establece antes de limitar o paginar los resultados para que afecte al conjunto completo.
+
+55. **BE-DIR-055 — Ventas propias del empleado en Registro y Gestión.** El empleado registra pedidos desde el catálogo y dispone de Registro y Gestión de ventas separados. La consulta de pedidos activos o con bajas, el histórico, la baja, la reactivación y los adjuntos se limitan en servidor a pedidos de su empresa cuyo movimiento de alta corresponde a su usuario; modificar o eliminar se autoriza solo en Registro y conserva la misma comprobación. No se concede acceso a otros tipos documentales ni a pedidos ajenos. Aplicación en [Seguridad](SEGURIDAD.md).

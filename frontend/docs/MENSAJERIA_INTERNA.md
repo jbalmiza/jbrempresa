@@ -2,6 +2,8 @@
 
 ## Componente común
 
+Al modificar un mensaje desde Registro se mantiene la conversación de origen. El diálogo común se abre con el texto actual, espera la confirmación del servidor para cerrarse y conserva lo escrito si falla. Una actualización correcta refresca el mensaje y la bandeja sin navegar a otra vista, conforme a [FE-DIR-059](DIRECTIVAS.md).
+
 `chatInterno` es la única implementación visual de mensajería interna. Se reutiliza en:
 
 - el botón `Mensajes` de la barra superior, en modo `CHAT`;
@@ -54,3 +56,5 @@ El servicio `MensajeriaInternaService` consume `/mensajeria-interna`: destinatar
 ## Restricción administrativa (2026-09-15)
 
 Aplicación de [FE-DIR-047](DIRECTIVAS.md): las rutas son `/administracion/mensajes` y `/administracion/gestionMensajes`, protegidas por perfil y ocultas a otros usuarios. Se retiran las entradas de Comunicaciones. El modo CHAT no muestra Bajas, Dar de baja, Reactivar, Eliminar, purga por fecha, Modificar ni No leído. Conserva lectura del hilo, Nuevo mensaje y Responder. Los métodos administrativos también comprueban el modo antes de llamar a la API.
+
+El botón Mensajes de la cabecera muestra un halo pulsante suave mientras su contador de no leídos sea mayor que cero y el desplegable esté cerrado. Se detiene al abrir Mensajes o quedar el contador a cero; no cambia el estado de lectura. Respeta la preferencia de movimiento reducido, sustituyendo la animación por un halo fijo. Reutiliza el contador existente, sin nuevas consultas ni temporizadores JavaScript.

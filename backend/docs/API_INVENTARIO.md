@@ -108,16 +108,21 @@ Ver [contrato y permisos](API.md). Cada controlador enlazado define validación,
 | POST | `/catalogo/gestion/posiciones/{id}/regenerar` | `CatalogoPosicion` | `regenerar(@PathVariable Long id)` |
 | GET | `/catalogo/gestion/posiciones/{id}/qr` | `byte[]` | `qr(@PathVariable Long id,@RequestParam String baseUrl)` |
 | GET | `/catalogo/proveedores` | `List<com.jbrempresa.backend.dto.administracion.EmpresaRelacionDtos.Opcion>` | `proveedores()` |
+| GET | `/catalogo/proveedores/datos` | `List<com.jbrempresa.backend.dto.administracion.EmpresaConsulta>` | `datosProveedores()` |
+| GET | `/catalogo/proveedores/{id}/datos` | `com.jbrempresa.backend.dto.administracion.EmpresaConsulta` | `datosProveedor(@PathVariable Long id)` |
 | GET | `/catalogo/proveedores/{id}` | `CatalogoDtos.CatalogoPublico` | `proveedor(@PathVariable Long id)` |
 | POST | `/catalogo/proveedores/{id}/pedidos` | `CatalogoDtos.PedidoConfirmacion` | `pedirProveedor(@PathVariable Long id,@Valid @RequestBody CatalogoDtos.PedidoEntrada e)` |
 | GET | `/catalogo/proveedores/{proveedor}/productos/{id}/imagen` | `ResponseEntity<Resource>` | `imagenProductoProveedor(@PathVariable Long proveedor,@PathVariable Long id)` |
 | GET | `/catalogo/proveedores/{proveedor}/servicios/{id}/imagen` | `ResponseEntity<Resource>` | `imagenServicioProveedor(@PathVariable Long proveedor,@PathVariable Long id)` |
 | GET | `/catalogo/proveedores/{proveedor}/empresa/imagen` | `ResponseEntity<Resource>` | `imagenEmpresaProveedor(@PathVariable Long proveedor)` |
+| GET | `/catalogo/proveedores/{proveedor}/promociones/{id}/imagen` | `ResponseEntity<Resource>` | `imagenPromocionProveedor(@PathVariable Long proveedor,@PathVariable Long id)` |
 | GET | `/catalogo/publico/{token}` | `CatalogoDtos.CatalogoPublico` | `publico(@PathVariable String token)` |
 | POST | `/catalogo/publico/{token}/pedidos` | `CatalogoDtos.PedidoConfirmacion` | `pedir(@PathVariable String token,@Valid @RequestBody CatalogoDtos.PedidoEntrada e)` |
+| POST | `/catalogo/empleados/pedidos` | `CatalogoDtos.PedidoConfirmacion` | `pedirEmpleado(@RequestParam String token,@Valid @RequestBody CatalogoDtos.PedidoEntrada e)` |
 | GET | `/catalogo/publico/{token}/productos/{id}/imagen` | `ResponseEntity<Resource>` | `imagenProducto(@PathVariable String token,@PathVariable Long id)` |
 | GET | `/catalogo/publico/{token}/servicios/{id}/imagen` | `ResponseEntity<Resource>` | `imagenServicio(@PathVariable String token,@PathVariable Long id)` |
 | GET | `/catalogo/publico/{token}/empresa/imagen` | `ResponseEntity<Resource>` | `imagenEmpresa(@PathVariable String token)` |
+| GET | `/catalogo/publico/{token}/promociones/{id}/imagen` | `ResponseEntity<Resource>` | `imagenPromocion(@PathVariable String token,@PathVariable Long id)` |
 
 ## CatalogoTerritorialController
 
@@ -160,18 +165,6 @@ Ver [contrato y permisos](API.md). Cada controlador enlazado define validación,
 | POST | `/componentes/{id}/baja` | `Componente` | `baja(@PathVariable Long id)` |
 | POST | `/componentes/{id}/deshacer` | `Componente` | `deshacer(@PathVariable Long id)` |
 
-## CompraController
-
-[Fuente](../src/main/java/com/jbrempresa/backend/controller/CompraController.java).
-
-| Método | Ruta | Salida Java | Operación y parámetros Java |
-|---|---|---|---|
-| POST | `/compras` | `CompraDtos.Salida` | `guardar(@Valid @RequestBody CompraDtos.Entrada entrada)` |
-| PUT | `/compras/{id}` | `CompraDtos.Salida` | `actualizar(@PathVariable Long id,@Valid @RequestBody CompraDtos.Entrada entrada)` |
-| GET | `/compras` | `List<CompraDtos.Salida>` | `consultar()` |
-| GET | `/compras/siguiente-id` | `Long` | `siguienteId()` |
-| DELETE | `/compras/{id}` | `void` | `eliminar(@PathVariable Long id)` |
-
 ## ComunicacionController
 
 [Fuente](../src/main/java/com/jbrempresa/backend/controller/ComunicacionController.java).
@@ -209,6 +202,36 @@ Ver [contrato y permisos](API.md). Cada controlador enlazado define validación,
 |---|---|---|---|
 | GET | `/configuraciones-tabla` | `ResponseEntity<ConfiguracionTabla>` | `obtener(@RequestParam String clave)` |
 | PUT | `/configuraciones-tabla` | `ConfiguracionTabla` | `guardar(@RequestBody ConfiguracionTabla entrada)` |
+
+## DocumentacionAplicacionController
+
+[Fuente](../src/main/java/com/jbrempresa/backend/controller/DocumentacionAplicacionController.java).
+
+| Método | Ruta | Salida Java | Operación y parámetros Java |
+|---|---|---|---|
+| GET | `/documentacion/indice` | `List<GrupoDocumentacion>` | `indice()` |
+| GET | `/documentacion/contenido` | `DocumentoContenido` | `contenido(@RequestParam String id)` |
+
+## DocumentoCompraController
+
+[Fuente](../src/main/java/com/jbrempresa/backend/controller/DocumentoCompraController.java).
+
+| Método | Ruta | Salida Java | Operación y parámetros Java |
+|---|---|---|---|
+| GET | `/documentos-compra/{tipo}` | `List<Compra>` | `consultar(@PathVariable String tipo,@RequestParam(defaultValue="false") boolean incluirBajas)` |
+| POST | `/documentos-compra/{tipo}` | `Compra` | `guardar(@PathVariable String tipo,@Valid @RequestBody Entrada e)` |
+| PUT | `/documentos-compra/{tipo}/{id}` | `Compra` | `actualizar(@PathVariable String tipo,@PathVariable Long id,@Valid @RequestBody Entrada e)` |
+| DELETE | `/documentos-compra/{tipo}/{id}` | `void` | `eliminar(@PathVariable String tipo,@PathVariable Long id)` |
+| DELETE | `/documentos-compra/{tipo}/{id}/completo` | `void` | `eliminarCompleto(@PathVariable String tipo,@PathVariable Long id)` |
+| POST | `/documentos-compra/{tipo}/{id}/convertir` | `Compra` | `convertir(@PathVariable Long id)` |
+| POST | `/documentos-compra/{tipo}/{id}/baja` | `Compra` | `baja(@PathVariable Long id)` |
+| POST | `/documentos-compra/{tipo}/{id}/reactivar` | `Compra` | `reactivar(@PathVariable Long id)` |
+| GET | `/documentos-compra/{tipo}/{id}/historico` | `List<CompraMovimiento>` | `historico(@PathVariable Long id)` |
+| GET | `/documentos-compra/PED/{id}/recibidas` | `Map<Long,Integer>` | `recibidas(@PathVariable Long id)` |
+| POST | `/documentos-compra/PED/{id}/recibir` | `Compra` | `recibir(@PathVariable Long id,@Valid @RequestBody Recepcion e)` |
+| POST | `/documentos-compra/facturar` | `Compra` | `facturar(@Valid @RequestBody Factura e)` |
+| GET | `/documentos-compra/PED/{id}/cambios` | `Map<String,Object>` | `cambios(@PathVariable Long id)` |
+| POST | `/documentos-compra/PED/{id}/aceptar` | `Compra` | `aceptar(@PathVariable Long id,@Valid @RequestBody Aceptacion e)` |
 
 ## DocumentoVentaController
 
@@ -331,6 +354,24 @@ Ver [contrato y permisos](API.md). Cada controlador enlazado define validación,
 | PUT | `/modulos-aplicacion/gestion` | `List<ModuloPanel>` | `gestionar(@RequestParam Long empresaId,@RequestBody List<Configuracion> lista)` |
 | GET | `/modulos-aplicacion/panel` | `List<ModuloPanel>` | `panel()` |
 
+## PagoBizumController
+
+[Fuente](../src/main/java/com/jbrempresa/backend/controller/PagoBizumController.java).
+
+| Método | Ruta | Salida Java | Operación y parámetros Java |
+|---|---|---|---|
+| GET | `/catalogo/publico/{token}/pago` | `PagoBizumService.Disponibilidad` | `disponibilidad(@PathVariable String token)` |
+| POST | `/catalogo/publico/{token}/pedidos/bizum` | `PagoBizumService.Checkout` | `iniciar(@PathVariable String token,@Valid @RequestBody PagoBizumService.Entrada entrada)` |
+| POST | `/catalogo/empleados/pedidos/bizum` | `PagoBizumService.Checkout` | `iniciarEmpleado(@RequestParam String token,@Valid @RequestBody PagoBizumService.Entrada entrada)` |
+| GET | `/pagos/bizum/publico/{token}` | `PagoBizumService.Estado` | `consultar(@PathVariable String token)` |
+| POST | `/pagos/bizum/publico/{token}/cancelar` | `PagoBizumService.Estado` | `cancelar(@PathVariable String token)` |
+| POST | `/webhooks/redsys/bizum` | `String` | `notificar(@RequestParam Map<String,String> campos)` |
+| GET | `/pagos/bizum` | `List<PagoBizumService.Gestion>` | `gestion()` |
+| GET | `/pagos/bizum/{id}/devoluciones` | `DevolucionBizumService.Resumen` | `devoluciones(@PathVariable Long id)` |
+| POST | `/pagos/bizum/{id}/devoluciones` | `DevolucionBizumService.Salida` | `solicitarDevolucion(@PathVariable Long id,@RequestBody DevolucionBizumService.Entrada entrada)` |
+| POST | `/pagos/bizum/devoluciones/{id}/cancelar` | `DevolucionBizumService.Salida` | `cancelarDevolucion(@PathVariable Long id)` |
+| POST | `/pagos/bizum/devoluciones/{id}/enviar-prueba` | `DevolucionBizumService.Salida` | `enviarDevolucionPrueba(@PathVariable Long id)` |
+
 ## ParametroController
 
 [Fuente](../src/main/java/com/jbrempresa/backend/controller/ParametroController.java).
@@ -418,6 +459,20 @@ Ver [contrato y permisos](API.md). Cada controlador enlazado define validación,
 | POST | `/productos/{id}/imagen` | `Producto` | `subirImagen(@PathVariable Long id, @RequestParam("archivo") MultipartFile archivo)` |
 | GET | `/productos/{id}/imagen` | `ResponseEntity<Resource>` | `obtenerImagen(@PathVariable Long id)` |
 
+## PromocionController
+
+[Fuente](../src/main/java/com/jbrempresa/backend/controller/PromocionController.java).
+
+| Método | Ruta | Salida Java | Operación y parámetros Java |
+|---|---|---|---|
+| GET | `/promociones` | `Promocion` | `guardar(@RequestBody Promocion p)` |
+| GET | `/promociones/{id}/historico` | `Promocion` | `guardar(@RequestBody Promocion p)` |
+| POST | `/promociones` | `Promocion` | `guardar(@RequestBody Promocion p)` |
+| PUT | `/promociones/{id}` | `Promocion` | `actualizar(@PathVariable Long id,@RequestBody Promocion p)` |
+| DELETE | `/promociones/{id}` | `void` | `eliminar(@PathVariable Long id)` |
+| POST | `/promociones/{id}/baja` | `Promocion` | `baja(@PathVariable Long id)` |
+| POST | `/promociones/{id}/deshacer` | `Promocion` | `deshacer(@PathVariable Long id)` |
+
 ## PropuestaRespuestaController
 
 [Fuente](../src/main/java/com/jbrempresa/backend/controller/PropuestaRespuestaController.java).
@@ -456,6 +511,14 @@ Ver [contrato y permisos](API.md). Cada controlador enlazado define validación,
 | PUT | `/recursos/{id}/capacidades` | `List<RecursoCapacidad>` | `capacidades(@PathVariable Long id,@RequestBody List<CapacidadEntrada> lista)` |
 | GET | `/recursos/tipos-capacidad` | `List<CapacidadEntrada>` | `tipos()` |
 
+## ResumenEmpleadosController
+
+[Fuente](../src/main/java/com/jbrempresa/backend/controller/ResumenEmpleadosController.java).
+
+| Método | Ruta | Salida Java | Operación y parámetros Java |
+|---|---|---|---|
+| GET | `/empleados/resumen` | `ResumenEmpleados` | `consultar()` |
+
 ## ServicioController
 
 [Fuente](../src/main/java/com/jbrempresa/backend/controller/ServicioController.java).
@@ -480,10 +543,10 @@ Ver [contrato y permisos](API.md). Cada controlador enlazado define validación,
 | Método | Ruta | Salida Java | Operación y parámetros Java |
 |---|---|---|---|
 | GET | `/tipos-articulo/{clase}` | `List<TipoArticulo>` | `listar(@PathVariable String clase)` |
-| POST | `/tipos-articulo/{clase}` | `TipoArticulo` | `guardar(@PathVariable String clase,@RequestBody TipoArticulo in)` |
-| DELETE | `/tipos-articulo/{clase}/{id}` | `void` | `eliminar(@PathVariable String clase,@PathVariable Long id)` |
-| POST | `/tipos-articulo/{clase}/{id}/imagen` | `TipoArticulo` | `imagen(@PathVariable String clase,@PathVariable Long id,@RequestParam MultipartFile archivo)` |
-| GET | `/tipos-articulo/{clase}/{id}/imagen` | `ResponseEntity<Resource>` | `verImagen(@PathVariable String clase,@PathVariable Long id)` |
+| POST | `/tipos-articulo/{clase}` | `TipoArticulo` | `guardar(@PathVariable String clase, @RequestBody TipoArticulo entrada)` |
+| DELETE | `/tipos-articulo/{clase}/{id}` | `void` | `eliminar(@PathVariable String clase, @PathVariable Long id)` |
+| POST | `/tipos-articulo/{clase}/{id}/imagen` | `TipoArticulo` | `imagen(@PathVariable String clase, @PathVariable Long id, @RequestParam MultipartFile archivo)` |
+| GET | `/tipos-articulo/{clase}/{id}/imagen` | `ResponseEntity<Resource>` | `verImagen(@PathVariable String clase, @PathVariable Long id)` |
 
 ## TwilioWhatsappWebhookController
 

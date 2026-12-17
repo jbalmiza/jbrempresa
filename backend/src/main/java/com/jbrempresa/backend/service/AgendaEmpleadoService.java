@@ -13,6 +13,7 @@ import com.jbrempresa.backend.security.AccesoPerfilService;
 
 @Service
 public class AgendaEmpleadoService {
+    @org.springframework.beans.factory.annotation.Autowired private com.jbrempresa.backend.repository.PagoBizumRepository pagosBizum;
     private final ContextoOperacion contexto;
     private final AccesoPerfilService accesos;
     private final UsuarioRepository usuarios;
@@ -89,7 +90,7 @@ public class AgendaEmpleadoService {
     @Transactional public TareaEmpleadoSalida marcarPagado(Long tareaId, Boolean pagado){
         TareaReserva tarea=tareaAccesible(tareaId);
         Reserva reserva=reservas.findByEmpIdAndResIdAndResActTrue(contexto.empresaId(),tarea.getResId()).orElseThrow(()->negocio("No se encontró la reserva de la tarea."));if(reserva.getDovId()==null)throw negocio("La tarea no pertenece a un pedido.");
-        DocumentoVenta pedido=pedidos.findByEmpIdAndDovId(contexto.empresaId(),reserva.getDovId()).orElseThrow(()->negocio("No se encontró el pedido de la tarea."));pedido.setDovPag(Boolean.TRUE.equals(pagado));auditar(pedido);pedidos.save(pedido);return salida(tarea);
+        DocumentoVenta pedido=pedidos.findByEmpIdAndDovId(contexto.empresaId(),reserva.getDovId()).orElseThrow(()->negocio("No se encontró el pedido de la tarea."));if(pagosBizum!=null && pagosBizum.existsByEmpIdAndPedidoId(pedido.getEmpId(),pedido.getDovId()))throw negocio("El cobro Bizum lo confirma la pasarela bancaria.");pedido.setDovPag(Boolean.TRUE.equals(pagado));auditar(pedido);pedidos.save(pedido);return salida(tarea);
     }
 
     private void sincronizarFlujo(TareaReserva tarea){
@@ -112,6 +113,10 @@ public class AgendaEmpleadoService {
     private void auditar(DocumentoVenta pedido){pedido.setDovUsuMov(contexto.nombreUsuario());pedido.setDovFecMov(contexto.fechaActual());}
 
     private RecursoAgendable agendaPropia() {
+        return agendaPropiaResumen().orElseThrow(() -> negocio("El empleado no tiene una agenda operativa configurada."));
+    }
+
+    public java.util.Optional<RecursoAgendable> agendaPropiaResumen() {
         var autenticado = contexto.usuarioActual();
         String perfil = accesos.perfil(autenticado).getPerNom();
         if (!"EMPLEADO".equalsIgnoreCase(perfil) && !"JEFE".equalsIgnoreCase(perfil)
@@ -122,9 +127,9 @@ public class AgendaEmpleadoService {
         RecursoOperativo recurso = recursos.findByEmpIdAndPerIdAndReoActTrueOrderByReoIdHisDesc(
                 contexto.empresaId(), usuario.getUsuPerId()).stream()
                 .filter(r -> "EMPLEADO".equals(r.getReoTip()) && !"B".equals(r.getReoTipMov()) && Boolean.TRUE.equals(r.getReoOpe()))
-                .findFirst().orElseThrow(() -> negocio("El usuario no tiene un recurso operativo de empleado activo."));
-        return agendas.findByEmpIdAndRagTipAndRagRefIdAndRagActTrue(contexto.empresaId(), "EMPLEADO", recurso.getReoId())
-                .orElseThrow(() -> negocio("El empleado no tiene una agenda configurada."));
+                .findFirst().orElse(null);
+        if (recurso == null) return java.util.Optional.empty();
+        return agendas.findByEmpIdAndRagTipAndRagRefIdAndRagActTrue(contexto.empresaId(), "EMPLEADO", recurso.getReoId());
     }
 
     private TareaReserva tareaAccesible(Long tareaId) {

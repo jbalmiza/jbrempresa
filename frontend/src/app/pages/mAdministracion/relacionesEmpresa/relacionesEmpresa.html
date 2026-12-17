@@ -2,7 +2,7 @@
 <h1 class="titulo">{{gestion?'GESTIÓN':'REGISTRO'}} DE RELACIONES DE EMPRESA</h1>
 <div barraAcciones class="toolbar"><button class="boton boton-accion accion-consultar" (click)="consultar()">Consultar</button><button *ngIf="!gestion" class="boton boton-accion accion-insertar" (click)="insertar()">Insertar</button><button *ngIf="seleccion" class="boton boton-accion accion-ver" (click)="ver()">Ver</button><button *ngIf="!gestion&&seleccion" class="boton boton-accion accion-modificar" (click)="ver('modificar')">Modificar</button><button *ngIf="!gestion&&seleccion" class="boton boton-accion accion-eliminar" (click)="eliminar()">Eliminar</button><button *ngIf="gestion&&seleccion?.activa" class="boton boton-accion accion-baja" (click)="baja()">Baja</button><button *ngIf="gestion&&seleccion&&!seleccion.activa" class="boton boton-accion accion-reactivar" (click)="reactivar()">Reactivar</button><button *ngIf="gestion&&seleccion" class="boton boton-accion accion-historico" (click)="verHistorico()">Histórico</button><button class="boton boton-accion accion-volver" (click)="volver()">Volver</button></div>
 <section *ngIf="vista==='tabla'" class="tabla-contenedor">
-  <tabla titulo="TABLA DE RELACIONES DE EMPRESA"
+  <tabla [titulo]="gestion ? 'TABLA DE GESTIÓN DE RELACIONES DE EMPRESA' : 'TABLA DE REGISTRO DE RELACIONES DE EMPRESA'"
     [claveConfiguracion]="gestion?'administracion.relacionesEmpresa.gestion':'administracion.relacionesEmpresa.registro'"
     [columnas]="columnas" [titulosColumnas]="titulosColumnas"
     [columnasOcultasPorDefecto]="columnasOcultas" [incluirBajas]="true"

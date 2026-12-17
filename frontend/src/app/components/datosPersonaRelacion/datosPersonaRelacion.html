@@ -1,7 +1,7 @@
 <div class="form-fila">
   <div class="form-campo-500">
     <label class="label">{{ etiqueta }}</label>
-    <selectorBusqueda [datos]="personas" [idSeleccionado]="personaId || 0" campoDescripcion="perNomCom" campoId="perId" (valorSeleccionado)="seleccionar($event)"></selectorBusqueda>
+    <selectorBusqueda [obligatorio]="obligatorio" [datos]="personas" [idSeleccionado]="personaId || 0" campoDescripcion="perNomCom" campoId="perId" (valorSeleccionado)="seleccionar($event)"></selectorBusqueda>
   </div>
 </div>
 <div *ngIf="persona" class="form-fila datos-persona-seleccionada">

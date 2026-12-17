@@ -1,0 +1,28 @@
+<main class="visor-documentacion" [class.visor-contextual]="soloVentana">
+  <header class="visor-cabecera">
+    <div><h1>{{esManual ? 'Manual de uso' : 'Documentación de la aplicación'}}</h1></div>
+    <button type="button" class="boton-volver" (click)="volver()">← Volver</button>
+  </header>
+
+  <div class="visor-cuerpo">
+    <nav *ngIf="!soloVentana" class="arbol-documentacion" aria-label="Jerarquía de documentación">
+      <h2>{{esManual ? 'Ventanas de la aplicación' : 'Documentación'}}</h2>
+      <section *ngFor="let grupo of grupos">
+        <details *ngIf="esManual; else grupoTecnico" [open]="documento?.id?.startsWith(grupo.id+'/') || documento?.id?.startsWith(grupo.id+'#') || grupo.id==='accesoModulos'">
+          <summary>{{grupo.titulo}}</summary>
+          <button *ngFor="let item of grupo.documentos" type="button" [class.activo]="documento?.id===item.id" (click)="abrir(item.id)">{{item.titulo}}</button>
+        </details>
+        <ng-template #grupoTecnico>
+          <h3>{{grupo.titulo}}</h3>
+          <button *ngFor="let item of grupo.documentos" type="button" [class.activo]="documento?.id===item.id" (click)="abrir(item.id)">{{item.titulo}}</button>
+        </ng-template>
+      </section>
+    </nav>
+
+    <section class="documento-contenido" aria-live="polite">
+      <div *ngIf="cargando" class="estado">Cargando documentación…</div>
+      <article *ngIf="!cargando&&documento" class="markdown" [innerHTML]="contenidoHtml" (click)="navegarDesdeContenido($event)"></article>
+      <div *ngIf="!cargando&&!documento" class="estado">Seleccione un documento.</div>
+    </section>
+  </div>
+</main>

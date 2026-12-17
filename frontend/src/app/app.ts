@@ -7,12 +7,13 @@ import { Component } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 import { SesionActividadService } from './core/session/sesion-actividad.service';
 import { DialogosAplicacion } from './components/dialogosAplicacion/dialogosAplicacion';
+import { BotonAyuda } from './components/botonAyuda/botonAyuda';
 
 // Se define la configuración del componente Angular
 @Component({
   selector: 'app-root', // Nombre HTML del componente
   standalone: true, // El componente funciona de forma independiente, sin módulos (NgModule).
-  imports: [RouterOutlet, DialogosAplicacion], // Otros componentes o módulos usados por este componente.
+  imports: [RouterOutlet, DialogosAplicacion, BotonAyuda], // Otros componentes o módulos usados por este componente.
   templateUrl: './app.html', // Archivo HTML que usa este componente.
   styleUrl: './app.css' // Archivo CSS que usa este componente.
 })

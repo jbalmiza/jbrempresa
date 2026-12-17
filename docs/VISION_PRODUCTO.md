@@ -22,4 +22,4 @@ WhatsApp dispone de adaptadores de entrada y salida. La IA con herramientas y au
 
 Las directivas permanentes se mantienen exclusivamente en [frontend](../frontend/docs/DIRECTIVAS.md) y [backend](../backend/docs/DIRECTIVAS.md), conforme a [AGENTS.md](../AGENTS.md). Este documento explica el propósito y no mantiene un catálogo alternativo.
 
-Para lo disponible: [módulos](../backend/docs/MODULOS.md) y [guía de uso](../frontend/docs/GUIA_USO.md). Para diferencias y evolución: [limitaciones](../backend/docs/LIMITACIONES.md) y [planificación](../backend/docs/PLANIFICACION_FUTURA.md). La autonomía, pagos, autorización uniforme, migraciones reproducibles y pruebas completas no se consideran terminados.
+Para lo disponible: [módulos](../backend/docs/MODULOS.md) y [guía de uso](../frontend/docs/GUIA_USO.md). Para diferencias y evolución: [limitaciones](../backend/docs/LIMITACIONES.md) y [hoja de ruta](ROADMAP.md). La autonomía, pagos, autorización uniforme, migraciones reproducibles y pruebas completas no se consideran terminados.

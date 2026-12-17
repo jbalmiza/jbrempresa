@@ -1,12 +1,14 @@
 <supbar></supbar>
 <div class="menu">
-  <sidebar [modulo]="registroEmpleado ? 'empleados' : 'ventas'"></sidebar>
+  <sidebar [modulo]="registroEmpleado ? 'empleados' : esCompra ? 'compras' : 'ventas'"></sidebar>
   <div class="pagina">
-    <label class="titulo">{{ registroEmpleado ? 'REGISTRO DE VENTAS' : modoGestion ? 'GESTIÓN DE ' + nombre : 'REGISTRO DE ' + nombre }}</label>
+    <label class="titulo">{{ registroEmpleado ? (modoGestion ? 'GESTIÓN DE VENTAS' : 'REGISTRO DE VENTAS') : modoGestion ? 'GESTIÓN DE ' + nombre : 'REGISTRO DE ' + nombre }}</label>
     <div barraAcciones class="toolbar">
-      <button *ngIf="modoGestion && tipo === 'PED'" class="boton boton-accion accion-malla" (click)="malla()">Malla</button>
+      <button *ngIf="filtroResumen && vista==='tabla'" class="boton boton-accion accion-consultar" (click)="quitarFiltroResumen()">Quitar filtro del resumen</button>
+      <accionesDocumento *ngIf="documentoImprimible" [generar]="generarPdf"></accionesDocumento>
+      <button *ngIf="!esCompra && !registroEmpleado && modoGestion && tipo === 'PED'" class="boton boton-accion accion-malla" (click)="malla()">Malla</button>
       <button class="boton boton-accion accion-consultar" (click)="consultar()">Consultar</button
-      ><button *ngIf="!modoGestion && !registroEmpleado" class="boton boton-accion accion-insertar" (click)="insertar()">
+      ><button *ngIf="!modoGestion" class="boton boton-accion accion-insertar" (click)="insertar()">
         Insertar
       </button>
       <button
@@ -17,20 +19,18 @@
         Ver
       </button>
       <button
-        *ngIf="!modoGestion && vista === 'tabla' && seleccionado && seleccionado.dovEst !== 'CONVERTIDO'"
+        *ngIf="!modoGestion && vista === 'tabla' && seleccionado && seleccionado.dovEst !== 'CONVERTIDO' && (!esCompra || !seleccionado.pedidoVentaId)"
         class="boton boton-accion accion-modificar"
         (click)="modificar()"
       >
         Modificar
       </button>
-      <button *ngIf="!modoGestion && !registroEmpleado && vista === 'tabla' && seleccionado" class="boton boton-accion accion-eliminar" (click)="eliminar()">
-        Eliminar documento</button
-      ><button *ngIf="!modoGestion && vista === 'tabla' && seleccionado" class="boton boton-accion accion-eliminar-completo" (click)="eliminarCompleto()">
-        Eliminar cadena
+      <button *ngIf="!modoGestion && vista === 'tabla' && seleccionado" class="boton boton-accion accion-eliminar" (click)="eliminar()">
+        Eliminar
       </button>
       <button
         *ngIf="
-          modoGestion && tipo !== 'FAC' && (tipo !== 'PED' || albaranesHabilitados) &&
+          modoGestion && !registroEmpleado && (!esCompra || tipo === 'PRE') && tipo !== 'FAC' && (tipo !== 'PED' || albaranesHabilitados) &&
           vista === 'tabla' &&
           seleccionado &&
           seleccionado.dovEst !== 'CONVERTIDO'
@@ -45,7 +45,10 @@
               ? 'Convertir a albarán'
               : 'Convertir a factura'
         }}</button>
-      <button *ngIf="modoGestion && tipo === 'FAC' && vista === 'tabla' && seleccionado?.dovTipFac === 'SIMPLIFICADA'" class="boton boton-accion accion-modificar" (click)="convertirFacturaNormal()">Convertir a normal</button>
+      <button *ngIf="!esCompra && modoGestion && tipo === 'FAC' && vista === 'tabla' && seleccionado?.dovTipFac === 'SIMPLIFICADA'" class="boton boton-accion accion-modificar" (click)="convertirFacturaNormal()">Convertir a normal</button>
+      <button *ngIf="esCompra && modoGestion && tipo === 'PED' && seleccionado?.dovAct" class="boton boton-accion accion-guardar" (click)="prepararRecepcion()">Recibir</button>
+      <button *ngIf="esCompra && modoGestion && tipo === 'PED' && seleccionado?.pedidoVentaId" class="boton boton-accion accion-consultar" (click)="revisarCambiosCompra()">Revisar cambios del proveedor</button>
+      <button *ngIf="esCompra && modoGestion && (tipo === 'ALB' || tipo === 'FAC')" class="boton boton-accion accion-guardar" (click)="prepararFacturaCompra()">Registrar factura recibida</button>
       <button *ngIf="modoGestion && vista === 'tabla' && seleccionado?.dovAct" class="boton boton-accion accion-baja" (click)="baja()">Baja</button>
       <button *ngIf="modoGestion && vista === 'tabla' && seleccionado && !seleccionado.dovAct" class="boton boton-accion accion-reactivar" (click)="reactivar()">Reactivar</button>
       <button *ngIf="modoGestion && vista === 'tabla' && seleccionado" class="boton boton-accion accion-adjuntos" (click)="adjuntos()">Adjuntos</button>
@@ -69,7 +72,7 @@
     <div *ngIf="vista === 'adjuntos'" class="form-contenedor">
       <div class="form-grupo">
         <label class="titulo">Documentación adjunta · {{ seleccionado?.dovNum }}</label>
-        <documentacionAdjunta modulo="VENTAS" [tipoRegistro]="tipo" [registroId]="seleccionado?.dovId || 0" codigoRuta="RUTA_DOCUMENTOS_VENTAS"></documentacionAdjunta>
+        <documentacionAdjunta [modulo]="esCompra ? 'COMPRAS' : 'VENTAS'" [tipoRegistro]="tipo" [registroId]="seleccionado?.dovId || 0" [codigoRuta]="esCompra ? 'RUTA_DOCUMENTOS_COMPRAS' : 'RUTA_DOCUMENTOS_VENTAS'"></documentacionAdjunta>
       </div>
       <div barraAcciones class="toolbar"><button class="boton boton-accion accion-volver" (click)="consultar()">Volver</button></div>
     </div>
@@ -78,34 +81,52 @@
       <div barraAcciones class="toolbar"><button class="boton boton-accion accion-volver" (click)="consultar()">Volver</button></div>
       <tabla [columnas]="columnasHistorico" [titulosColumnas]="titulosHistorico" [datos]="datosHistorico"></tabla>
     </div>
-    <div *ngIf="vista === 'registro'" class="form-contenedor" [class.solo-lectura]="modo === 'ver'">
+    <div *ngIf="vista === 'registro'" class="form-contenedor" #formularioDocumento [class.validacion-activa]="validacionActiva" [class.solo-lectura]="modo === 'ver'">
       <p *ngIf="modo === 'ver'" class="modo-ver-aviso">Consulta en modo de solo lectura.</p>
-      <datosIdentificacion [campos]="[{etiqueta:'Id Empresa',valor:documento.empId},{etiqueta:'Id Venta',valor:documento.dovId}]"></datosIdentificacion>
+      <datosIdentificacion [campos]="camposIdentificacion"></datosIdentificacion>
+      <div *ngIf="esCompra" class="form-grupo"><label class="titulo">Datos Proveedor del documento</label><div class="form-fila"><div class="form-campo-300"><label class="label">Número del proveedor {{tipo === 'FAC' ? '*' : ''}}</label><input [(ngModel)]="documento.numeroProveedor" [required]="tipo === 'FAC'" maxlength="100" /></div><div *ngIf="documento.proveedorEmpresaId" class="form-campo-300"><label class="label">Proveedor</label><input [value]="documento.personaNomCom" disabled /></div></div></div>
       <div class="form-grupo">
-        <label class="titulo">Datos Venta</label>
+        <label class="titulo">Datos {{ esCompra ? 'Compra' : 'Venta' }}</label>
         <div class="form-fila">
           <div class="form-campo-200">
             <label class="label">Número</label
             ><input [(ngModel)]="documento.dovNum" placeholder="Automático" disabled />
           </div>
           <div class="form-campo-200">
-            <label class="label">Fecha</label><input type="date" [(ngModel)]="documento.dovFec" />
+            <label class="label">Fecha *</label><input type="date" required [(ngModel)]="documento.dovFec" />
           </div>
           <div class="form-campo-200">
             <label class="label">Estado</label
-            ><select [(ngModel)]="documento.dovEst">
+            ><input *ngIf="esCompra || tipo === 'PED'" [value]="documento.dovEst" disabled />
+            <select *ngIf="!esCompra && tipo !== 'PED'" [(ngModel)]="documento.dovEst">
               <option>BORRADOR</option>
               <option>EMITIDO</option>
-              <option>PAGADO</option>
+              <option *ngIf="documento.dovEst !== 'BORRADOR' && documento.dovEst !== 'EMITIDO'">{{documento.dovEst}}</option>
             </select>
           </div>
-          <div *ngIf="tipo === 'FAC'" class="form-campo-200"><label class="label">Tipo factura *</label><select [(ngModel)]="documento.dovTipFac"><option value="SIMPLIFICADA">Simplificada</option><option value="NORMAL">Normal</option></select></div>
+          <div *ngIf="!esCompra" class="form-campo-200">
+            <label class="label">Pagado</label><input [value]="documento.dovPag ? 'Sí' : 'No'" disabled />
+          </div>
+          <div *ngIf="esCompra" class="form-campo-200">
+            <label class="label">Importe pagado</label><input [value]="importe(documento.importePagado || 0)" disabled />
+          </div>
+          <div *ngIf="esCompra" class="form-campo-200">
+            <label class="label">Importe pendiente</label><input [value]="importe(documento.importePendiente || 0)" disabled />
+          </div>
+          <div *ngIf="!esCompra && tipo === 'FAC'" class="form-campo-200"><label class="label">Tipo factura *</label><select [(ngModel)]="documento.dovTipFac"><option value="SIMPLIFICADA">Simplificada</option><option value="NORMAL">Normal</option></select></div>
+        </div>
+      </div>
+      <div class="form-grupo" *ngIf="!esCompra && tipo === 'PED'">
+        <label class="titulo">Planificación del pedido</label>
+        <div class="form-fila">
+          <div class="form-campo-300"><label class="label">Preparación desde</label><input type="datetime-local" [(ngModel)]="documento.dovPlanIni" [required]="!!documento.dovPlanFin" [disabled]="modo !== 'insertar'" /></div>
+          <div class="form-campo-300"><label class="label">Preparación hasta</label><input type="datetime-local" [(ngModel)]="documento.dovPlanFin" [required]="!!documento.dovPlanIni" [disabled]="modo !== 'insertar'" /></div>
         </div>
       </div>
       <div class="form-grupo">
-        <label class="titulo">Datos Cliente</label>
-        <div *ngIf="tipo === 'FAC' && documento.dovTipFac === 'NORMAL'" class="nota-informativa nota-informativa-compacta" role="note"><span class="nota-informativa-icono" aria-hidden="true">i</span><div><p>La factura normal solo puede emitirse cuando la persona tenga sus datos completos. La información se completa exclusivamente desde Personas.</p></div></div>
-        <datosPersonaRelacion [personas]="personas" [personaId]="documento.perId" etiqueta="Persona *" (personaIdChange)="seleccionarPersona($event)"></datosPersonaRelacion>
+        <label class="titulo">Datos {{ esCompra ? 'Proveedor' : 'Cliente' }}</label>
+        <div *ngIf="!esCompra && tipo === 'FAC' && documento.dovTipFac === 'NORMAL'" class="nota-informativa nota-informativa-compacta" role="note"><span class="nota-informativa-icono" aria-hidden="true">i</span><div><p>La factura normal solo puede emitirse cuando la persona tenga sus datos completos. La información se completa exclusivamente desde Personas.</p></div></div>
+        <datosPersonaRelacion [obligatorio]="modo !== 'ver'" *ngIf="!esCompra || !documento.proveedorEmpresaId" [personas]="personas" [personaId]="documento.perId" etiqueta="Persona *" (personaIdChange)="seleccionarPersona($event)"></datosPersonaRelacion>
       </div>
       <div class="form-grupo">
         <tablaEdicion
@@ -122,7 +143,7 @@
               disabled
           /></ng-template>
           <ng-template tablaColumna="referencia" let-f
-            ><selectorBusqueda
+            ><selectorBusqueda [obligatorio]="modo !== 'ver'"
               [datos]="conceptos"
               [idSeleccionado]="f.referencia || 0"
               [enFlujo]="true"
@@ -137,14 +158,14 @@
           <ng-template tablaColumna="dvdObs" let-f><input class="input-tabla" maxlength="250" [(ngModel)]="f.dvdObs" placeholder="Observaciones" /></ng-template>
           <ng-template tablaColumna="dvdCan" let-f
             ><input
-              type="number"
+              type="number" required
               min="1"
               class="input-tabla"
               [(ngModel)]="f.dvdCan"
               (ngModelChange)="linea(f)" /></ng-template
           ><ng-template tablaColumna="dvdPre" let-f
             ><input
-              type="number"
+              type="number" required min="0"
               class="input-tabla"
               [(ngModel)]="f.dvdPre"
               (ngModelChange)="linea(f)"
@@ -179,7 +200,7 @@
         </tablaEdicion>
       </div>
       <div class="form-grupo">
-        <label class="titulo">Importes</label>
+        <label class="titulo">Datos Importes</label>
         <div class="form-fila">
           <div class="form-campo-200">
             <label class="label">Subtotal</label
@@ -205,7 +226,7 @@
           </div>
         </div>
       </div>
-      <div *ngIf="tipo === 'PED'" class="form-grupo">
+      <div *ngIf="!esCompra && tipo === 'PED'" class="form-grupo">
         <label class="titulo">Datos Ubicación</label>
         <div class="form-fila">
           <div class="form-campo-200"><label class="label">Modalidad</label><select [(ngModel)]="documento.dovMod"><option value="EN_POSICION">En posición</option><option value="DOMICILIO">Domicilio</option></select></div>
@@ -217,18 +238,27 @@
           <div class="form-campo-500"><label class="label">Dirección de envío</label><input type="text" maxlength="500" [(ngModel)]="documento.dovDirEnv" /></div>
         </div>
       </div>
+      <datosMovimiento *ngIf="esCompra" [mostrarTipo]="modoGestion" [mostrarCausa]="modoGestion" [tipo]="movimientoActual?.dvmTipMov || ''" [causa]="movimientoActual?.dvmCauMov || ''" [usuario]="documento.dovUsuMov" [fecha]="documento.dovFecMov" [activo]="documento.dovAct"></datosMovimiento>
       <div barraAcciones class="toolbar">
         <button *ngIf="modo !== 'ver'" class="boton boton-accion accion-guardar" (click)="guardar()">Guardar</button
         ><button class="boton boton-accion" [class.accion-cancelar]="modo !== 'ver'" [class.accion-volver]="modo === 'ver'" (click)="consultar()">{{ modo === 'ver' ? 'Volver' : 'Cancelar' }}</button>
       </div>
     </div>
-    <div *ngIf="vista === 'tabla'" class="tabla-contenedor">
+    <div *ngIf="esCompra && operacionCompra" class="form-contenedor" #formularioOperacion [class.validacion-activa]="validacionActiva">
+      <div class="form-grupo" *ngIf="operacionCompra !== 'cambios'"><label class="titulo">Datos {{operacionCompra === 'recepcion' ? 'Recepción' : 'Factura recibida'}}</label><div class="form-fila"><div class="form-campo-200"><label class="label">Fecha *</label><input type="date" [(ngModel)]="fechaOperacion" required /></div><div class="form-campo-300"><label class="label">Número del proveedor {{operacionCompra === 'factura' ? '*' : ''}}</label><input [(ngModel)]="numeroProveedorOperacion" [required]="operacionCompra === 'factura'" maxlength="100" /></div></div></div>
+      <tabla *ngIf="operacionCompra === 'recepcion'" [columnas]="['dvdNom','dvdCan','pendiente','cantidad','productoDestinoId']" [titulosColumnas]="{dvdNom:'Artículo',dvdCan:'Pedido',pendiente:'Pendiente',cantidad:'Recibir',productoDestinoId:'Entrada en producto propio'}" [datos]="recepcionLineas"><ng-template tablaColumna="productoDestinoId" let-f><select *ngIf="f.proId" [(ngModel)]="f.productoDestinoId"><option [ngValue]="null">Sin entrada en stock</option><option *ngFor="let p of productos" [ngValue]="p.proId">{{p.proNom}}</option></select></ng-template><ng-template tablaColumna="cantidad" let-f><input type="number" min="0" [max]="f.pendiente" step="1" [(ngModel)]="f.cantidad" /></ng-template></tabla>
+      <tabla *ngIf="operacionCompra === 'factura'" [columnas]="['incluir','dovNum','personaNomCom','numeroProveedor','dovFec','dovImpTot']" [titulosColumnas]="{incluir:'Incluir',dovNum:'Albarán',personaNomCom:'Proveedor',numeroProveedor:'Número proveedor',dovFec:'Fecha',dovImpTot:'Total'}" [datos]="albaranesFactura"><ng-template tablaColumna="incluir" let-f><input type="checkbox" [(ngModel)]="f.incluir" /></ng-template></tabla>
+      <div *ngIf="operacionCompra === 'cambios'"><label class="titulo">Datos actuales de la compra</label><tabla [columnas]="['nombre','comDetCan','comDetPre','comDetDes','comDetIva']" [titulosColumnas]="{nombre:'Artículo',comDetCan:'Cantidad',comDetPre:'Precio',comDetDes:'Descuento',comDetIva:'IVA'}" [datos]="propuestaCompra.actuales"></tabla><label class="titulo">Datos propuestos por el proveedor</label><tabla [columnas]="['nombre','comDetCan','comDetPre','comDetDes','comDetIva']" [titulosColumnas]="{nombre:'Artículo',comDetCan:'Cantidad',comDetPre:'Precio',comDetDes:'Descuento',comDetIva:'IVA'}" [datos]="propuestaCompra.propuestos"></tabla></div>
+      <div barraAcciones class="toolbar"><button *ngIf="operacionCompra === 'recepcion'" class="boton boton-accion accion-guardar" [disabled]="guardando" (click)="guardarRecepcion()">Registrar recepción</button><button *ngIf="operacionCompra === 'factura'" class="boton boton-accion accion-guardar" [disabled]="guardando" (click)="guardarFacturaCompra()">Registrar factura</button><button *ngIf="operacionCompra === 'cambios'" class="boton boton-accion accion-guardar" [disabled]="guardando" (click)="aceptarCambiosCompra()">Aceptar cambios</button><button class="boton boton-accion accion-cancelar" (click)="operacionCompra=''">Cancelar</button></div>
+    </div>
+    <div *ngIf="vista === 'tabla' && !operacionCompra" class="tabla-contenedor">
       <tabla
-        [titulo]="registroEmpleado ? 'TABLA DE VENTAS' : 'TABLA DE ' + nombre"
+        [titulo]="registroEmpleado ? (modoGestion ? 'TABLA DE GESTIÓN DE VENTAS' : 'TABLA DE REGISTRO DE VENTAS') : 'TABLA DE ' + (modoGestion ? 'GESTIÓN' : 'REGISTRO') + ' DE ' + nombre + (filtroResumen==='pendientes'?' POR TRAMITAR':filtroResumen==='activos'?' ACTIVOS':'')"
         [permitirImportar]="!registroEmpleado"
         [permitirExportar]="true"
         [columnas]="columnas"
         [titulosColumnas]="titulos"
+        [columnasOcultasPorDefecto]="esCompra ? ['proveedorEmpresaId','pedidoVentaId','version'] : []"
         [datos]="datos"
         (filtroSolicitado)="consultar()"
         (filaSeleccionada)="seleccionado = $event"

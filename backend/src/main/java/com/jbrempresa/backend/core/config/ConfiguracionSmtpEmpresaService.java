@@ -17,12 +17,14 @@ public class ConfiguracionSmtpEmpresaService {
     public static final String VALOR_OCULTO = "••••••••";
     private static final String PREFIJO_CIFRADO = "ENC:";
 
+    private final ContactoComunicacionEmpresaService contacto;
     private final ParametroRepository parametroRepository;
     private final CifradoDatosSensibles cifrado;
 
     public ConfiguracionSmtpEmpresaService(
             ParametroRepository parametroRepository,
-            CifradoDatosSensibles cifrado) {
+            CifradoDatosSensibles cifrado, ContactoComunicacionEmpresaService contacto) {
+        this.contacto = contacto;
         this.parametroRepository = parametroRepository;
         this.cifrado = cifrado;
     }
@@ -42,7 +44,7 @@ public class ConfiguracionSmtpEmpresaService {
         String servidor = obligatorio(valores, "SMTP_SERVIDOR");
         int puerto = entero(obligatorio(valores, "SMTP_PUERTO"));
         String usuario = obligatorio(valores, "SMTP_USUARIO");
-        String remitente = obligatorio(valores, "SMTP_REMITENTE");
+        String remitente = contacto.correo(empId);
         String passwordCifrado = obligatorio(valores, CODIGO_PASSWORD);
         if (!passwordCifrado.startsWith(PREFIJO_CIFRADO)) {
             throw new IllegalStateException("La contraseña SMTP del cliente no está cifrada.");

@@ -4,12 +4,12 @@ Revisión: 2026-09-17. Fuente: contraste con código y auditoría documental. Es
 
 | Identificador | Estado actual | Trabajo pendiente |
 |---|---|---|
-| LIM-01 · Compras | CompraService usa alta/consulta en /compras; CompraController espera /compras/{empId}. No expone baja, histórico ni deshacer. | Alinear contrato, interfaz y validación del recorrido. No presentar el CRUD completo como operativo. |
+| LIM-01 · Compras | Sustituido el contrato básico por /documentos-compra y editor compartido. Recepción parcial y facturas agrupadas implementadas. | Validación visual del recorrido en navegador y pruebas de carga concurrente. |
 | LIM-02 · Movimiento de Relaciones | Gestión muestra Usuario, Fecha y Activo; oculta Tipo/Causa y el maestro no conserva histórico versionado. | Cumplir las directivas de Datos Movimiento y resolver el histórico de Gestión. La tabla común sí declara los 13 campos existentes. |
 | LIM-03 · Datos iniciales de relaciones | No existe `RelacionesEmpresaIniciales.java` ni otro inicializador de relaciones en el código actual. Las relaciones de ejemplo se crearon manualmente y no se reconstruyen automáticamente en una base nueva. | Si se necesitan relaciones de ejemplo reproducibles, definir y documentar su carga explícita. No atribuir al arranque la recreación de relaciones eliminadas. |
 | LIM-04 · Autorización transversal | Hay guarda de rutas, permisos de módulo y comprobaciones por controlador/servicio; no existe un motor único de permisos por operación aplicado a todos los endpoints. | Revisar sistemáticamente operaciones y aislamiento. Ocultar un botón no constituye seguridad backend. |
-| LIM-05 · Pedido a proveedor | Se crea un documento de venta en la empresa suministradora, utilizando los datos de contacto del formulario. | No existe aquí compra espejo ni enlace explícito del documento con la empresa compradora. No confundir el catálogo con un ciclo completo de aprovisionamiento. |
-| LIM-06 · Pagos | Caja y marca Pagado registran operaciones internas. Redsys/Bizum no ejecuta un cobro real. | Implementar y validar pago externo, firma, callbacks, conciliación y devoluciones. |
+| LIM-05 · Pedido a proveedor | Venta y compra vinculadas; revisión y aceptación explícita de cambios, recepción parcial y factura agrupada. | No incluye devoluciones comerciales ni abonos automáticos; una baja del proveedor requiere revisar la incidencia. |
+| LIM-06 · Pagos | Caja y marca Pagado registran operaciones internas. El flujo Redsys/Bizum está implementado pero inactivo hasta configurar la empresa y validar la pasarela bancaria. | Validar extremo a extremo con Redsys de pruebas; contrastar respuestas de devolución y desarrollar conciliación bancaria externa y tratamiento contable antes de producción. |
 | LIM-07 · Automatización IA | Comunicaciones y propuestas existen; los niveles de autonomía forman parte del objetivo. | Motor de interpretación y ejecución supervisada/autónoma, trazabilidad y límites operativos. |
 | LIM-08 · Operación | Hibernate update e inicializadores conviven con scripts SQL. No hay gestor general de migraciones ni Actuator. | Migración reproducible, restauración ensayada y observabilidad antes de datos reales. |
 | LIM-09 · Validación | Existen pruebas unitarias/integración parciales y comprobaciones locales registradas. | Recorrido E2E completo, concurrencia de stock/numeración y autorización de todos los módulos. |
@@ -18,9 +18,9 @@ Revisión: 2026-09-17. Fuente: contraste con código y auditoría documental. Es
 
 ## Evidencia
 
-- [CompraController](../src/main/java/com/jbrempresa/backend/controller/CompraController.java) y [CompraService](../../frontend/src/app/services/compra.service.ts).
+- [DocumentoCompraController](../src/main/java/com/jbrempresa/backend/controller/DocumentoCompraController.java) y [DocumentoCompraService](../../frontend/src/app/services/documento-compra.service.ts).
 - [Formulario Relaciones](../../frontend/src/app/pages/mAdministracion/relacionesEmpresa/relacionesEmpresa.html), [entidad](../src/main/java/com/jbrempresa/backend/entity/EmpresaRelacion.java) y [servicio de relaciones](../src/main/java/com/jbrempresa/backend/service/EmpresaRelacionService.java).
 - [Catálogo de proveedores](../src/main/java/com/jbrempresa/backend/service/CatalogoProveedorService.java), [catálogo/pedidos](../src/main/java/com/jbrempresa/backend/service/CatalogoService.java).
-- [Seguridad](SEGURIDAD.md), [pruebas](PRUEBAS.md), [evolución](PLANIFICACION_FUTURA.md).
+- [Seguridad](SEGURIDAD.md), [pruebas](PRUEBAS.md), [hoja de ruta](../../docs/ROADMAP.md).
 
 La restricción de relaciones se aplica al módulo autenticado Proveedores. Un catálogo publicado sigue teniendo su ruta pública para Clientes; no constituye un catálogo privado exclusivamente B2B.

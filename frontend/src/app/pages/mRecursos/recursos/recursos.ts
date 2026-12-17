@@ -1,7 +1,7 @@
 import {BarraAcciones} from '../../../directives/barraAcciones/barraAcciones';
 import {avisarAplicacion,confirmarAplicacion} from '../../../core/interaccion/dialogos.service';
 import {CommonModule} from '@angular/common';
-import {Component} from '@angular/core';
+import {Component,OnInit} from '@angular/core';
 import {FormsModule} from '@angular/forms';
 import {ActivatedRoute,Router} from '@angular/router';
 import {Sidebar} from '../../../components/sidebar/sidebar';
@@ -18,7 +18,10 @@ import {PersonaService} from '../../../services/persona.service';
 import {DialogosService} from '../../../core/interaccion/dialogos.service';
 
 @Component({selector:'Recursos',standalone:true,imports:[CommonModule,FormsModule,Sidebar,Supbar,Tabla,AgendaRegistros,DatosPersonaRelacion,DatosIdentificacion,DatosMovimiento,BarraAcciones],templateUrl:'./recursos.html',styleUrl:'../../../styles/estiloGeneral.css'})
-export class Recursos{
+export class Recursos implements OnInit{
+ filtroResumen='';todosTipos=false;
+ ngOnInit(){if(!this.gestion)return;const p=this.route.snapshot.queryParamMap;const tipo=p.get('tipo');const estado=p.get('estado');if(tipo==='MAQUINARIA')this.tipoTablaGestion=tipo;this.filtroResumen=['ACTIVO','OPERATIVO','BAJA'].includes(estado||'')?estado!: '';this.todosTipos=!!this.filtroResumen&&!tipo;if(tipo||this.filtroResumen)this.cargar();}
+ limpiarResumen(){this.filtroResumen='';this.todosTipos=false;this.seleccion=null;}
  gestion=false;vista:'tabla'|'registro'|'capacidades'|'agenda'|'historico'='tabla';modo:'insertar'|'modificar'|'ver'='insertar';
  tipoTablaGestion:'EMPLEADO'|'MAQUINARIA'='EMPLEADO';
  datos:Recurso[]=[];datosHistorico:Recurso[]=[];personas:Persona[]=[];seleccion:Recurso|null=null;recurso=this.vacio();tipos:any[]=[];capacidades=new Set<string>();
@@ -27,8 +30,8 @@ export class Recursos{
  constructor(private api:RecursoService,private personaApi:PersonaService,private route:ActivatedRoute,private router:Router,private dialogos:DialogosService){this.gestion=!!route.snapshot.data['gestion'];personaApi.obtenerPersonasSelector().subscribe({next:x=>{this.personas=x;this.datos=this.enriquecer(this.datos);},error:e=>this.error(e)});}
  get empleados(){return this.datos.filter(recurso=>recurso.reoTip==='EMPLEADO');}
  get maquinaria(){return this.datos.filter(recurso=>recurso.reoTip==='MAQUINARIA');}
- get datosGestion(){return this.tipoTablaGestion==='EMPLEADO'?this.empleados:this.maquinaria;}
- alternarTablaGestion(){this.tipoTablaGestion=this.tipoTablaGestion==='EMPLEADO'?'MAQUINARIA':'EMPLEADO';this.seleccion=null;}
+ get datosGestion(){const rs=this.todosTipos?this.datos:this.tipoTablaGestion==='EMPLEADO'?this.empleados:this.maquinaria;return rs.filter(r=>this.filtroResumen==='BAJA'?r.reoTipMov==='B':this.filtroResumen==='ACTIVO'?r.reoTipMov!=='B':this.filtroResumen==='OPERATIVO'?r.reoTipMov!=='B'&&r.reoOpe:true);}
+ alternarTablaGestion(){this.todosTipos=false;this.tipoTablaGestion=this.tipoTablaGestion==='EMPLEADO'?'MAQUINARIA':'EMPLEADO';this.seleccion=null;}
  cargar(){this.vista='tabla';this.seleccion=null;this.api.consultar().subscribe({next:x=>this.datos=this.enriquecer(x),error:e=>this.error(e)});}
  insertar(){this.modo='insertar';this.recurso=this.vacio();this.vista='registro';}
  ver(){if(!this.seleccion)return;this.modo='ver';this.recurso={...this.seleccion};this.vista='registro';}

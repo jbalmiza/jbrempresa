@@ -1,3 +1,4 @@
+import { puedeConsultarEmpresas } from '../shared/utils/permisos-empresa.util';
 import { inject } from '@angular/core';
 import { CanActivateFn, Router } from '@angular/router';
 import { ContextoSesionService } from '../core/session/contexto-sesion.service';
@@ -22,9 +23,8 @@ export const authGuard: CanActivateFn = (_route, state) => {
   if (token) {
     const perfil = (localStorage.getItem('perfil') || '').trim().toUpperCase();
     const rutaActual = state.url.split('?')[0];
+    if(['/administracion/empresas','/administracion/gestionEmpresas'].includes(rutaActual)&&!puedeConsultarEmpresas(perfil))return router.createUrlTree(['/accesoModulos']);
     const rutasExclusivasAdministrador = new Set([
-      '/administracion/empresas',
-      '/administracion/gestionEmpresas',
       '/administracion/perfiles',
       '/administracion/modulos',
       '/administracion/gestionModulos',
@@ -38,9 +38,9 @@ export const authGuard: CanActivateFn = (_route, state) => {
     const permitido = perfil === 'ADMINISTRADOR' || perfil === 'JEFE'
       || (perfil === 'CLIENTE' && modulo === 'CLIENTES')
       || (perfil === 'EMPLEADO' && modulo === 'EMPLEADOS')
+      || modulo === 'DOCUMENTACION'
       || modulo === 'ACCESOMODULOS';
     if (!permitido) return router.createUrlTree(['/accesoModulos']);
-    if (perfil === 'EMPLEADO' && rutaActual === '/empleados') return router.createUrlTree(['/empleados/agenda']);
     return true;
 
   }

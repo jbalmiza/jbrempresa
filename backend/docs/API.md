@@ -46,6 +46,10 @@ No todos los rechazos tienen el mismo código ni cuerpo. Spring Security puede r
 
 Esta tabla agrupa familias; para rutas completas, nombres exactos y todas las operaciones consultar el inventario enlazado.
 
+En `POST /documentos-venta/PED`, los campos opcionales `dovPlanIni` y `dovPlanFin` (fecha y hora local ISO, por ejemplo `2026-10-01T20:00:00`) acotan la preparación futura. Deben informarse juntos, en el mismo día y comenzar en el futuro. El alta asigna cada línea a un empleado capacitado dentro de la franja y de su horario, con los márgenes y ocupación existentes; si no hay hueco, se rechaza toda la transacción. Si se omite la franja se usa el primer hueco disponible, igual que en el catálogo. La respuesta incluye ambos campos. Esta planificación corresponde a ventas: los pedidos de compra a proveedores no consumen agendas de empleados.
+
+Los pedidos de venta creados por `POST /documentos-venta/PED` o por conversión desde presupuesto se registran en `EMITIDO`, con `dovPag=false` en el alta directa. El cliente no puede imponer otro estado inicial. En `PUT /documentos-venta/PED/{id}` se conserva el estado operativo y el indicador de pago persistidos, aunque el cuerpo incluya otros valores: las tareas actualizan `EN_CURSO`, `FINALIZADO`, `EN_REPARTO` y `ENTREGADO`, y el circuito de pago actualiza `dovPag` independientemente. `PAGADO` no es un valor de `dovEst`; el catálogo puede utilizar `PENDIENTE_PAGO` y `CANCELADO` durante su propio circuito. Presupuestos, albaranes y facturas conservan sus reglas documentales. Compras mantiene el estado documental separado de `comImpPag` y `comImpPen`.
+
 ## Contratos de uso frecuente
 
 ### Login
@@ -78,8 +82,17 @@ POST/GET /compras/{empId}, PUT/DELETE /compras/{empId}/{id} y GET /compras/sigui
 
 ### Pedidos del empleado
 
-Para el perfil Empleado, `GET /documentos-venta/PED` devuelve únicamente los pedidos de su empresa cuyo movimiento `ALTA` registró su usuario. La titularidad no cambia si otra persona modifica el pedido. Puede ejecutar `PUT /documentos-venta/PED/{id}`, `DELETE /documentos-venta/PED/{id}` y `DELETE /documentos-venta/PED/{id}/completo` solo sobre pedidos propios. La modificación respeta la propagación y clave configurada; la eliminación completa afecta a la cadena asociada. `GET /documentos-venta/{tipo}` para otros tipos, la creación directa, las bajas, conversiones e históricos documentales devuelven 403.
+Para el perfil Empleado, `GET /documentos-venta/PED` devuelve únicamente los pedidos de su empresa cuyo movimiento `ALTA` registró su usuario; `incluirBajas=true` permite a Gestión consultar también sus bajas. La titularidad no cambia si otra persona modifica el pedido. `PUT /documentos-venta/PED/{id}`, las dos variantes de `DELETE`, `POST /documentos-venta/PED/{id}/baja`, `POST /documentos-venta/PED/{id}/reactivar` y `GET /documentos-venta/PED/{id}/historico` comprueban de nuevo esa titularidad. La modificación respeta la propagación y clave configurada; la eliminación completa afecta a la cadena asociada. Los adjuntos `VENTAS/PED` del empleado también requieren un pedido propio en listado, contenido y escritura. Los otros tipos documentales, la creación directa y las conversiones siguen denegados para este perfil.
+
+El catálogo del empleado envía el alta a `POST /catalogo/empleados/pedidos?token=...`; para Bizum usa `POST /catalogo/empleados/pedidos/bizum?token=...`. Ambas rutas requieren sesión de Empleado y que el token pertenezca a su empresa. Registran un movimiento `ALTA` con su usuario para que el pedido aparezca en sus dos consultas y permanezca atribuible aunque cambie el último usuario de movimiento. Los endpoints `/catalogo/publico/{token}/pedidos` y `/catalogo/publico/{token}/pedidos/bizum` conservan el circuito público sin atribuir el pedido a un empleado.
 
 ## Alcance de la documentación
+
+### Visor documental autenticado
+
+- `GET /documentacion/indice` devuelve los grupos General, Frontend y Backend con los documentos activos disponibles.
+- `GET /documentacion/contenido?id={ambito}/{archivo}.md` devuelve título y contenido UTF-8 del documento solicitado.
+
+El identificador solo admite los ámbitos conocidos y nombres Markdown simples; no acepta rutas arbitrarias. Ambos endpoints requieren sesión autenticada. El contenido procede de los recursos empaquetados durante la compilación.
 
 Una firma Java no garantiza compatibilidad de todos los consumidores ni autorización exhaustiva. [Limitaciones](LIMITACIONES.md) registra diferencias conocidas. El inventario se comprueba automáticamente y los flujos se verifican mediante [pruebas](PRUEBAS.md).

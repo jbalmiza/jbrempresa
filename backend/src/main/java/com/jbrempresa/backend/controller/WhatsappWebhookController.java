@@ -15,6 +15,7 @@ import tools.jackson.databind.ObjectMapper;
 import com.jbrempresa.backend.core.comunicaciones.RecepcionMensajeService;
 import com.jbrempresa.backend.core.config.ConfiguracionWhatsappEmpresaService;
 import com.jbrempresa.backend.entity.Mensaje;
+import com.jbrempresa.backend.core.config.ContactoComunicacionEmpresaService;
 
 @RestController
 @RequestMapping("/webhooks/meta/whatsapp")
@@ -22,9 +23,11 @@ public class WhatsappWebhookController {
     private final ConfiguracionWhatsappEmpresaService configuracion;
     private final RecepcionMensajeService recepcion;
     private final ObjectMapper json;
+    private final ContactoComunicacionEmpresaService contacto;
 
     public WhatsappWebhookController(ConfiguracionWhatsappEmpresaService configuracion,
-            RecepcionMensajeService recepcion, ObjectMapper json) {
+            RecepcionMensajeService recepcion, ObjectMapper json, ContactoComunicacionEmpresaService contacto) {
+        this.contacto = contacto;
         this.configuracion = configuracion;
         this.recepcion = recepcion;
         this.json = json;
@@ -54,6 +57,7 @@ public class WhatsappWebhookController {
             String phoneNumberId = primerPhoneNumberId(raiz);
             if (phoneNumberId == null) return ResponseEntity.ok().build();
             Long empresaId = configuracion.clientePorPhoneNumberId(phoneNumberId);
+            validarTelefonos(empresaId, phoneNumberId, raiz);
             validarFirma(cuerpo, firma, configuracion.valor(empresaId, ConfiguracionWhatsappEmpresaService.APP_SECRET));
             procesarMensajes(empresaId, raiz);
             return ResponseEntity.ok().build();
@@ -61,6 +65,17 @@ public class WhatsappWebhookController {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
         } catch (Exception ex) {
             return ResponseEntity.status(HttpStatus.BAD_REQUEST).build();
+        }
+    }
+
+    private void validarTelefonos(Long empresaId, String phoneNumberId, JsonNode raiz) {
+        for (JsonNode entrada : iterable(raiz.path("entry"))) {
+            for (JsonNode cambio : iterable(entrada.path("changes"))) {
+                JsonNode metadata = cambio.path("value").path("metadata");
+                if (!phoneNumberId.equals(texto(metadata.path("phone_number_id"), ""))
+                        || !empresaId.equals(contacto.empresaPorTelefono(texto(metadata.path("display_phone_number"), ""))))
+                    throw new SecurityException("El número receptor no corresponde al teléfono de Empresa.");
+            }
         }
     }
 

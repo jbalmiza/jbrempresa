@@ -1,3 +1,5 @@
+import { PreciosTamanosProducto } from '../../../components/preciosTamanosProducto/preciosTamanosProducto';
+import { TITULOS_PRECIOS_TAMANO, CAMPOS_PRECIOS_TAMANO } from '../../../shared/utils/tamanos-producto.util';
 import {BarraAcciones} from '../../../directives/barraAcciones/barraAcciones';
 import {avisarAplicacion,confirmarAplicacion} from '../../../core/interaccion/dialogos.service';
 import { DatosMovimiento } from '../../../components/datosMovimiento/datosMovimiento';
@@ -43,7 +45,7 @@ import { ViewChild } from '@angular/core';
 @Component({
   selector: 'GestionProductos',
   standalone: true,
-  imports:[CommonModule, FormsModule, Sidebar, Supbar, Tabla, TablaEdicion, SelectorBusqueda, TablaColumna, SelectorMalla, MallaRegistros, DocumentacionAdjunta,DatosIdentificacion,DatosMovimiento,BarraAcciones],
+  imports:[PreciosTamanosProducto,CommonModule, FormsModule, Sidebar, Supbar, Tabla, TablaEdicion, SelectorBusqueda, TablaColumna, SelectorMalla, MallaRegistros, DocumentacionAdjunta,DatosIdentificacion,DatosMovimiento,BarraAcciones],
   templateUrl: './gestionProductos.html',
   styleUrl: '../../../styles/estiloGeneral.css'
 })
@@ -63,9 +65,17 @@ export class GestionProductos {
 	modoFormulario: 'consultar' | 'insertar' | 'modificar' | 'ver' = 'consultar';
 	mostrarObligatorios = false;
 	componentesDisponibles: Componente[] = [];
-	columnasComponentes = ['cmpId','prcCan','accion'];
-	titulosComponentes = {cmpId:'Componente',prcCan:'Cantidad',accion:'Acción'};
+	columnasComponentes = ['cmpId','cmpPreAdi','prcCan','importeComponente','accion'];
+	titulosComponentes = {cmpId:'Componente',cmpPreAdi:'Precio componente sin IVA',prcCan:'Cantidad',importeComponente:'Total componente',accion:'Acción'};
 	get opcionesComponentes(){return this.componentesDisponibles.filter(c=>c.cmpTipMov!=='B'&&Number(c.empId)===Number(this.producto.empId)).map(c=>({...c,etiqueta:`${c.cmpTip.replace('_',' ')} · ${c.cmpNom}`}));}
+	precioComponente(cmpId: number | null): number { return Number(this.componentesDisponibles.find(c => Number(c.cmpId) === Number(cmpId))?.cmpPreAdi ?? 0); }
+	importeComponente(cmpId: number | null, cantidad: number): number { return Number((this.precioComponente(cmpId) * Number(cantidad || 0)).toFixed(2)); }
+	actualizarPrecioCompraDesdeComponentes(): void {
+		const lineas = this.producto.componentes ?? [];
+		if (!lineas.length || lineas.some(linea => !linea.cmpId || !Number.isFinite(Number(linea.prcCan)) || Number(linea.prcCan) <= 0)) { avisarAplicacion('Revise los componentes y sus cantidades antes de actualizar el precio de compra.'); return; }
+		this.producto.proPreCom = Number(lineas.reduce((total, linea) => total + this.importeComponente(linea.cmpId, linea.prcCan), 0).toFixed(2));
+		this.precioCompraCambiado();
+	}
 	margenPorEmpresa = new Map<number, number>();
 	get margenObjetivo(): number { return this.margenPorEmpresa.get(Number(this.producto?.empId)) ?? 20; }
 	
@@ -74,6 +84,7 @@ export class GestionProductos {
 	
 	// Títulos de las columnas de la tabla
 	titulosColumnas = {
+        ...TITULOS_PRECIOS_TAMANO,
 	    empId: 'Id Empresa',
 	    proId: 'Id Producto',
 		proIdHis: 'Id Histórico',
@@ -103,6 +114,9 @@ export class GestionProductos {
 		proConSto: 'Control Stock',
 		proObs: 'Observaciones',
 		proDurMin: 'Duración (min)',
+		proOrdCat: 'Orden en catálogo',
+		proMaxCmpAdi: 'Máximo componentes añadidos',
+		proCmpAdiIncl: 'Componentes adicionales incluidos',
 		proDisLun: 'Disponible lunes', proDisMar: 'Disponible martes', proDisMie: 'Disponible miércoles', proDisJue: 'Disponible jueves', proDisVie: 'Disponible viernes', proDisSab: 'Disponible sábado', proDisDom: 'Disponible domingo',
 		proUbi: 'Ubicación',
 		proFilMal: 'Fila Malla',
@@ -116,9 +130,9 @@ export class GestionProductos {
 	columnas: string[] = [ 'empId', 'proId', 'proIdHis', 'proTipMov', 'proCauMov',
 		'proTipPro', 'proNom', 'proDes',
 		'proCat', 'proSubCat', 'proMar', 'proMod', 'proPro',
-		'proPreCom', 'proDesCom', 'proIvaCom', 'proTotCom', 'proPreComEst', 'proPreVen', 'proPreVenIva', 'proPreDes', 'proPreIva', 'proPreFin',
+		'proPreCom', 'proDesCom', 'proIvaCom', 'proTotCom', 'proPreComEst', 'proPreVen', 'proPreVenIva', 'proPreDes', 'proPreIva', 'proPreFin', ...CAMPOS_PRECIOS_TAMANO,
 		'proStoAct', 'proStoMin', 'proUniMed', 'proConSto',
-		'proObs', 'proDurMin', 'proDisLun', 'proDisMar', 'proDisMie', 'proDisJue', 'proDisVie', 'proDisSab', 'proDisDom',
+		'proObs', 'proDurMin', 'proOrdCat', 'proMaxCmpAdi', 'proCmpAdiIncl', 'proDisLun', 'proDisMar', 'proDisMie', 'proDisJue', 'proDisVie', 'proDisSab', 'proDisDom',
 		'proUbi', 'proFilMal', 'proColMal',
 		'proUsuMov', 'proFecMov','proAct'
 
@@ -383,6 +397,13 @@ export class GestionProductos {
 			proPreDes: this.productoSeleccionado.proPreDes,
 			proPreIva: this.productoSeleccionado.proPreIva,
 			proPreFin: this.productoSeleccionado.proPreFin,
+			proPrePorcion: this.productoSeleccionado.proPrePorcion ?? null,
+			proPreMedia: this.productoSeleccionado.proPreMedia ?? null,
+			proPreEntera: this.productoSeleccionado.proPreEntera ?? null,
+			proPrePequena: this.productoSeleccionado.proPrePequena ?? null,
+			proPreMediana: this.productoSeleccionado.proPreMediana ?? null,
+			proPreGrande: this.productoSeleccionado.proPreGrande ?? null,
+			proPreXl: this.productoSeleccionado.proPreXl ?? null,
 
 			proStoAct: this.productoSeleccionado.proStoAct,
 			proStoMin: this.productoSeleccionado.proStoMin,
@@ -392,6 +413,9 @@ export class GestionProductos {
 			proObs: this.productoSeleccionado.proObs,
 			proDurMin: this.productoSeleccionado.proDurMin || 0,
 			proVisCat: this.productoSeleccionado.proVisCat || false,
+			proOrdCat: this.productoSeleccionado.proOrdCat ?? null,
+			proMaxCmpAdi: this.productoSeleccionado.proMaxCmpAdi ?? null,
+			proCmpAdiIncl: this.productoSeleccionado.proCmpAdiIncl ?? null,
 			proNov: this.productoSeleccionado.proNov || false,
 			proMejPre: this.productoSeleccionado.proMejPre || false,
 			proOut: this.productoSeleccionado.proOut || false,
@@ -564,6 +588,13 @@ export class GestionProductos {
 		proPreDes: this.producto.proPreDes,
 		proPreIva: this.producto.proPreIva,
 		proPreFin: this.producto.proPreFin,
+		proPrePorcion: this.producto.proPrePorcion ?? null,
+		proPreMedia: this.producto.proPreMedia ?? null,
+		proPreEntera: this.producto.proPreEntera ?? null,
+		proPrePequena: this.producto.proPrePequena ?? null,
+		proPreMediana: this.producto.proPreMediana ?? null,
+		proPreGrande: this.producto.proPreGrande ?? null,
+		proPreXl: this.producto.proPreXl ?? null,
 
 		proStoAct: this.producto.proStoAct,
 		proStoMin: this.producto.proStoMin,
@@ -573,6 +604,9 @@ export class GestionProductos {
 		proObs: this.producto.proObs,
 		proDurMin: this.producto.proDurMin || 0,
 		proVisCat: this.producto.proVisCat || false,
+			proOrdCat: this.producto.proOrdCat ?? null,
+			proMaxCmpAdi: this.producto.proMaxCmpAdi ?? null,
+			proCmpAdiIncl: this.producto.proCmpAdiIncl ?? null,
 		proNov: this.producto.proNov || false,
 		proMejPre: this.producto.proMejPre || false,
 		proOut: this.producto.proOut || false,
@@ -659,6 +693,13 @@ export class GestionProductos {
 			proPreDes: this.producto.proPreDes,
 			proPreIva: this.producto.proPreIva,
 			proPreFin: this.producto.proPreFin,
+			proPrePorcion: this.producto.proPrePorcion ?? null,
+			proPreMedia: this.producto.proPreMedia ?? null,
+			proPreEntera: this.producto.proPreEntera ?? null,
+			proPrePequena: this.producto.proPrePequena ?? null,
+			proPreMediana: this.producto.proPreMediana ?? null,
+			proPreGrande: this.producto.proPreGrande ?? null,
+			proPreXl: this.producto.proPreXl ?? null,
 
 			proStoAct: this.producto.proStoAct,
 			proStoMin: this.producto.proStoMin,
@@ -668,6 +709,9 @@ export class GestionProductos {
 			proObs: this.producto.proObs,
 			proDurMin: this.producto.proDurMin || 0,
 			proVisCat: this.producto.proVisCat || false,
+			proOrdCat: this.producto.proOrdCat ?? null,
+			proMaxCmpAdi: this.producto.proMaxCmpAdi ?? null,
+			proCmpAdiIncl: this.producto.proCmpAdiIncl ?? null,
 			proNov: this.producto.proNov || false,
 			proMejPre: this.producto.proMejPre || false,
 			proOut: this.producto.proOut || false,
@@ -747,6 +791,13 @@ export class GestionProductos {
 			proPreDes: 0,
 			proPreIva: 0,
 			proPreFin: 0,
+            proPrePorcion: null,
+            proPreMedia: null,
+            proPreEntera: null,
+            proPrePequena: null,
+            proPreMediana: null,
+            proPreGrande: null,
+            proPreXl: null,
 
 			proStoAct: 0,
 			proStoMin: 0,
@@ -756,6 +807,9 @@ export class GestionProductos {
 			proObs: '',
 			proDurMin: 0,
 			proVisCat: true,
+		proOrdCat: null,
+		proMaxCmpAdi: null,
+		proCmpAdiIncl: null,
 			proNov: false,
 			proMejPre: false,
 			proOut: false,

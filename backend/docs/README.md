@@ -1,31 +1,41 @@
 # Documentación backend
 
-Revisión: 2026-09-15. Estado del árbol de trabajo actual, no de una versión publicada.
+Estado: índice vigente. Revisión estructural: 2026-09-24. Entrada general: [Documentación](../../docs/README.md).
 
-Entrada general: [documentación](../../docs/README.md). Las directivas contienen normas; los documentos temáticos describen implementación y límites; CAMBIOS y la auditoría conservan el contexto histórico.
+## Sistema y contratos
 
-- [Contrato de la API](API.md)
-- [Arquitectura actual](ARQUITECTURA.md)
-- [Auditoría de documentación de la aplicación](AUDITORIA_DOCUMENTACION_2026-09-15.md)
-- [Avisos y alertas](AVISOS_ALERTAS.md)
-- [Cambios del backend](CAMBIOS.md)
-- [Catálogo, imágenes y pedidos](CATALOGO.md)
-- [Comunicaciones externas](COMUNICACIONES.md)
-- [Configuración y arranque](CONFIGURACION.md)
-- [Directivas funcionales, de datos y seguridad del backend](DIRECTIVAS.md)
-- [Ficheros, adjuntos e imágenes](FICHEROS_IMAGENES.md)
-- [Gestión de usuarios](GESTION_USUARIOS.md)
-- [Integraciones](INTEGRACIONES.md)
-- [Limitaciones conocidas y validación pendiente](LIMITACIONES.md)
-- [Mensajería interna](MENSAJERIA_INTERNA.md)
+- [Arquitectura](ARQUITECTURA.md)
+- [Contrato API](API.md)
+- [Inventario de endpoints](API_INVENTARIO.md) — generado.
 - [Modelo de datos](MODELO_DATOS.md)
+- [Inventario de entidades](MODELO_INVENTARIO.md) — generado.
 - [Módulos y estado funcional](MODULOS.md)
-- [Configuración de módulos de aplicación](MODULOS_APLICACION.md)
-- [Arranque, operación y mantenimiento](OPERACION.md)
-- [Organización y núcleo común](ORGANIZACION.md)
-- [Evolución pendiente](PLANIFICACION_FUTURA.md)
-- [Pruebas y evidencia de validación](PRUEBAS.md)
-- [Relaciones entre empresas](RELACIONES_EMPRESA.md)
 - [Seguridad y autorización](SEGURIDAD.md)
-- [Inventario completo de endpoints](API_INVENTARIO.md)
-- [Inventario completo de entidades](MODELO_INVENTARIO.md)
+- [Directivas](DIRECTIVAS.md) — normas permanentes.
+
+## Dominios funcionales
+
+- [Catálogo, imágenes y pedidos](CATALOGO.md)
+- [Promociones](PROMOCIONES.md)
+- [Avisos y alertas](AVISOS_ALERTAS.md)
+- [Mensajería interna](MENSAJERIA_INTERNA.md)
+- [Relaciones entre empresas](RELACIONES_EMPRESA.md)
+- [Configuración de módulos](MODULOS_APLICACION.md)
+- [Gestión de usuarios](GESTION_USUARIOS.md)
+- [Organización y núcleo común](ORGANIZACION.md)
+
+## Operación
+
+- [Arranque, operación y mantenimiento](OPERACION.md)
+- [Configuración](CONFIGURACION.md)
+- [Integraciones](INTEGRACIONES.md)
+- [Comunicaciones externas](COMUNICACIONES.md)
+- [Ficheros, adjuntos e imágenes](FICHEROS_IMAGENES.md)
+- [Pruebas](PRUEBAS.md)
+- [Limitaciones conocidas](LIMITACIONES.md)
+
+## Historial
+
+- [Cambios del backend](CAMBIOS.md) — registro cronológico; no define el comportamiento vigente.
+
+La evolución prevista se mantiene en la [Hoja de ruta](../../docs/ROADMAP.md). La creación y actualización de documentos se rige por [Gobierno documental](../../docs/GOBIERNO_DOCUMENTAL.md).

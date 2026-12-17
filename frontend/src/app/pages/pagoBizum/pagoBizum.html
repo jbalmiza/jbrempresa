@@ -1,0 +1,8 @@
+<main class="pagina"><h1 class="titulo">PAGO DEL PEDIDO</h1><section class="form-contenedor" *ngIf="pago as p">
+<p><strong>{{p.numero}}</strong> · {{p.total|currency:'EUR'}}</p><p role="status">{{estados[p.estado] || p.estado}}</p>
+<p *ngIf="p.estado==='PENDIENTE'">Esperando la confirmación bancaria. El pedido todavía no está en preparación.</p>
+<p *ngIf="p.estado==='COBRADO_REVISION'">El cobro llegó después del cierre del pedido. Contacta con la empresa e indica la referencia {{p.referencia}}.</p>
+<button class="boton boton-accion accion-consultar" [disabled]="cargando" (click)="consultar()">Actualizar</button>
+<button *ngIf="p.estado==='PENDIENTE'" class="boton boton-accion accion-volver" [disabled]="cargando" (click)="cancelar()">Cancelar pedido</button>
+<a *ngIf="catalogo" class="boton boton-accion accion-volver" [routerLink]="['/catalogo',catalogo]">Volver al catálogo</a>
+</section></main>

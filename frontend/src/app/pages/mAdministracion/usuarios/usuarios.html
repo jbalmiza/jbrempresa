@@ -30,7 +30,7 @@
 
 </div>
 
-<div *ngIf="vistaActiva === 'movimiento'" class="form-contenedor"><div class="form-grupo"><label class="titulo">{{tipoMovimiento==='B'?'Baja':'Reactivación'}} de usuario</label><div class="form-fila"><div class="form-campo-500"><label class="label">Causa del movimiento *</label><textarea maxlength="500" rows="3" [(ngModel)]="causaMovimiento"></textarea></div></div></div><div barraAcciones class="toolbar"><button class="boton boton-accion accion-guardar" (click)="guardarMovimiento()">Confirmar</button><button class="boton boton-accion accion-cancelar" (click)="vistaActiva='tabla'">Cancelar</button></div></div>
+<div *ngIf="vistaActiva === 'movimiento'" class="form-contenedor" data-ayuda-vista="movimiento"><div class="form-grupo"><label class="titulo">{{tipoMovimiento==='B'?'Baja':'Reactivación'}} de usuario</label><div class="form-fila"><div class="form-campo-500"><label class="label">Causa del movimiento *</label><textarea maxlength="500" rows="3" [(ngModel)]="causaMovimiento"></textarea></div></div></div><div barraAcciones class="toolbar"><button class="boton boton-accion accion-guardar" (click)="guardarMovimiento()">Confirmar</button><button class="boton boton-accion accion-cancelar" (click)="vistaActiva='tabla'">Cancelar</button></div></div>
 
 <div *ngIf="vistaActiva === 'historico'" class="tabla-contenedor"><tabla [mostrarEmpresa]="true" titulo="HISTÓRICO DE USUARIO" [columnas]="historicoColumnas" [titulosColumnas]="historicoTitulos" [datos]="historicoDatos" [incluirBajas]="true"></tabla><div barraAcciones class="toolbar"><button class="boton boton-accion accion-cancelar" (click)="vistaActiva='tabla'">Volver</button></div></div>
 
@@ -128,7 +128,7 @@
 
 	<tabla [mostrarEmpresa]="true"
   	
-		titulo="TABLA DE USUARIOS"
+		[titulo]="gestion ? 'TABLA DE GESTIÓN DE USUARIOS' : 'TABLA DE REGISTRO DE USUARIOS'"
 		[permitirImportar]="true"
 		[permitirExportar]="true"
 		(exportarSolicitado)="exportar()"

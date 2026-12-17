@@ -1,7 +1,7 @@
 
 <div class="tabla-barra"><strong *ngIf="titulo" class="tabla-titulo">{{titulo}}</strong><div class="tabla-acciones"><button type="button" class="boton-configurar" title="Configurar columnas" aria-label="Configurar columnas" (click)="abrirConfiguracion()">⚙</button><button *ngIf="permitirImportar" type="button" class="boton-tabla boton-accion accion-importar" (click)="importarSolicitado.emit()">Importar</button><button *ngIf="permitirExportar" type="button" class="boton-tabla boton-accion accion-exportar" (click)="exportarTabla()">Exportar</button></div></div>
 
-<p *ngIf="tieneTipoMovimiento()" class="aviso-registros-baja">Los registros de baja están ocultos. Para consultarlos, filtre la columna Tipo Movimiento por el valor B.</p>
+<p *ngIf="mostrarAvisoBajas && consultarBajas && !incluirBajas && tieneTipoMovimiento()" class="aviso-registros-baja">Los registros de baja están ocultos. Para consultarlos, filtre la columna Tipo Movimiento por el valor B.</p>
 
 <div class="tabla-scroll">
 
@@ -51,7 +51,7 @@
             <!-- CELDAS -->
             <td *ngFor="let columna of columnasVisibles" [style.width.px]="anchosColumnas[columna]" [style.min-width.px]="anchosColumnas[columna]">
 
-                {{ valorCelda(fila, columna) }}
+                <ng-container *ngIf="plantillaCelda(columna) as plantilla; else valorTexto"><ng-container *ngTemplateOutlet="plantilla; context: {$implicit:fila}"></ng-container></ng-container><ng-template #valorTexto>{{ valorCelda(fila, columna) }}</ng-template>
 
             </td>
 

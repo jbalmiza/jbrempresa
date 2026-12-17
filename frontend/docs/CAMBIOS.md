@@ -1,5 +1,335 @@
 # Cambios del frontend
 
+## 2026-10-02 — Estado inicial del menú de Empleados
+
+- Al entrar en Empleados queda desplegado únicamente Gestión. Registro y Documentación se pueden abrir y cerrar normalmente; una ruta interna despliega su grupo activo. Se incorpora FE-DIR-073.
+- Verificaciones: revisión de la configuración del Sidebar, compilación Angular y comprobación documental.
+
+## 2026-10-02 — Revisión de manual de uso y ayuda contextual
+
+- Revisados los apartados generados por ruta y vista: se separan los campos y acciones de formularios, bajas/reactivaciones, histórico, sesión de Caja, capacidades de Recursos y las vistas de Gestión de Catálogo y Bandeja de Entrada. Se corrigen encabezados incompletos, acciones genéricas, campos de identificación y movimiento y la descripción de tablas HTML específicas.
+- Ayuda reconoce el histórico de la tabla común, las vistas de árbol, mapa, malla y agenda y los estados especiales marcados por su contenedor visible, incluso la agenda vacía. Registro deja de presentar apartados de histórico y movimientos de Gestión.
+- El generador falla si encuentra apartados duplicados, encabezados incompletos, formularios sin campos, acciones genéricas o marcas de Ayuda sin apartado.
+- Verificaciones: generación y comprobación del manual, auditoría de apartados sin campos ni acciones genéricas, pruebas de navegación contextual y de cobertura, compilación Angular y comprobación documental.
+
+## 2026-09-30 — Registrar pedido primero en el menú del empleado
+
+- «Registrar pedido» pasa a la primera posición dentro de Registro en Empleados, antes de «Registro de ventas». Las rutas y acciones de ambas opciones permanecen iguales.
+- Verificaciones: revisión del orden del menú y comprobación documental.
+
+## 2026-09-30 — Registro y Gestión de ventas del empleado
+
+- Empleados separa `Registro de ventas` y `Gestión de ventas` en menú, rutas, títulos y tablas. Insertar en Registro abre el catálogo, titulado «Registro de ventas · Nuevo pedido»; la gestión propia comienza en tabla y no muestra Modificar, Eliminar, Convertir ni la malla global.
+- El envío del catálogo del empleado usa endpoints autenticados para pedido normal y Bizum, de modo que el alta queda asociada a su usuario y aparece en sus consultas.
+- Ambas consultas utilizan el filtro de pedidos propios del servidor. Se añade FE-DIR-072 y se actualizan la guía y el manual de uso.
+- Verificaciones: pruebas de rutas y consultas del empleado, generación del manual, compilación Angular y comprobación documental.
+
+## 2026-09-30 — Manual de uso único por ventana
+
+- El menú de todos los módulos de sesión incorpora `Documentación > Manual de uso`; Clientes utiliza el mismo acceso desde la cabecera de su catálogo. Se reutiliza el visor existente con árbol a la izquierda, contenido a la derecha y un solo botón Volver.
+- El botón común `Ayuda` abre únicamente el apartado de la ruta y vista activa del mismo manual, sin árbol. La nueva ventana conserva el estado del formulario, tabla o malla de origen.
+- Un generador inventaría rutas y plantillas y publica apartados para las rutas funcionales: campos agrupados, acciones y operaciones de tabla, malla, mapa, árbol, agenda, adjuntos e histórico. Se incorpora FE-DIR-071.
+- Verificaciones: generación y comprobación del manual, pruebas focalizadas de cobertura y navegación, compilación Angular y comprobación documental.
+
+## 2026-09-30 — Eliminación documental con un único botón
+
+- En Registro de Ventas y Compras, `Eliminar` sustituye los botones separados para documento y cadena. El diálogo común ofrece ambos alcances y exige la confirmación destructiva del elegido; cancelar no ejecuta la operación.
+- El registro de empleado conserva únicamente la eliminación de cadena que ya tenía autorizada y Gestión no muestra la acción. Se incorpora FE-DIR-070 como criterio general para funciones con varios alcances de eliminación.
+- Verificaciones: pruebas focalizadas de elección, cancelación y permisos, compilación Angular y comprobación documental.
+
+## 2026-09-30 — Nombre e icono del botón del PDF
+
+- Por decisión del usuario, el único botón que abría el PDF pasa de `Ver PDF` a `Imprimir` y utiliza el icono de impresora en Registro y Gestión de Ventas y Compras. Su funcionamiento permanece igual: abre el visor PDF sin lanzar la impresión automática.
+- Verificaciones: prueba focalizada del componente y del circuito PDF, compilación Angular y comprobación documental.
+
+## 2026-09-30 — Retirada de la acción Imprimir
+
+- Se elimina el botón Imprimir del control común de documentos, utilizado en Registro y Gestión de Ventas y Compras. Ver PDF continúa disponible con la misma generación y descarga.
+- Se retiran el parámetro y la orden automática de impresión del circuito PDF, el estilo exclusivo del botón y las referencias vigentes de la guía y componentes.
+- Verificaciones: búsqueda de acciones de impresión en el frontend, pruebas focalizadas del visor y PDF, compilación Angular y comprobación documental.
+
+## 2026-09-30 — Estado y pago separados en Ventas y Compras
+
+- El formulario de pedidos presenta el estado operativo sin edición manual y muestra el pago en un campo informativo separado. Las altas de pedidos parten de `EMITIDO`.
+- En los demás documentos de venta se mantienen `BORRADOR` y `EMITIDO`; se retira la opción inválida `PAGADO`. La tabla de Ventas declara la columna `Pagado`.
+- Por decisión expresa del usuario, Compras mantiene sus estados de proveedor y recepción como dato informativo y presenta aparte los importes pagado y pendiente existentes, también disponibles como columnas de consulta.
+- Verificaciones: compilación Angular, 11 pruebas focalizadas del editor compartido y adaptador de Compras, y comprobación documental.
+
+## 2026-09-30 — Títulos de tablas de Registro y Gestión
+
+- Se normalizan las tablas principales de los módulos con los títulos `TABLA DE REGISTRO DE <objeto>` y `TABLA DE GESTIÓN DE <objeto>`; las pantallas compartidas cambian el título según su ruta. Se incorpora la directiva FE-DIR-069. Los históricos y las tablas auxiliares conservan su denominación funcional.
+- La revisión del aviso de bajas confirmó que procedía del componente común al detectar `Tipo Movimiento`; no había una condición específica para Avisos y Alertas. Esa regla ya quedó explícita para las pantallas de Gestión.
+- Verificaciones: compilación de desarrollo, revisión de títulos y comprobación documental.
+
+## 2026-09-30 — Aviso de bajas solo en Gestión
+
+- Las tablas de Registro dejan de mostrar el aviso genérico de movimientos de baja. En Avisos y Alertas, Registro tampoco recupera bajas al filtrar por `B`; Gestión conserva el aviso y la consulta necesaria para reactivarlas. Gestión de Productos y Domicilios declara expresamente el aviso.
+- Verificaciones: compilación de desarrollo y comprobación documental.
+
+## 2026-09-30 — Emisor visible en Avisos y Alertas
+
+- El Registro y la Gestión muestran el usuario emisor en tabla y formulario, separado del usuario del último movimiento. El Jefe puede consultar avisos ajenos de su empresa y usar Modificar y Eliminar en Registro; Gestión mantiene sus acciones reservadas al emisor o al Administrador global.
+- Verificaciones: compilación de desarrollo y comprobación documental.
+
+## 2026-09-28 — Franja futura en Registro de Pedidos de Ventas
+
+- Dos campos de fecha y hora permiten solicitar una franja futura de preparación al insertar un pedido de Ventas. Se muestran en la tabla configurable y en la consulta del registro. No se añade a pedidos de Compra porque su recepción no consume agendas internas.
+- Verificaciones: TypeScript y comprobación documental.
+
+## 2026-09-28 — Producto Base visible desde el alta del tipo
+
+- Corregido el comportamiento documentado: la Base creada con el tipo aparece directamente en el catálogo con precio de 10 € e imagen predeterminada si el tipo aún no tiene imagen. Las 23 Bases pendientes ya están publicadas.
+- Verificación: comprobación documental.
+
+## 2026-09-28 — Confirmación de eliminación de tipo y producto Base
+
+- Registro de Tipos de Producto avisa que eliminar un tipo también elimina su Base. Los productos Base nuevos tienen precio inicial de 10 €; su visibilidad inmediata se describe en el cambio posterior.
+- Verificaciones: comprobación TypeScript y documental. La compilación de producción sigue bloqueada por el presupuesto existente de `responsive.css` (17,11 kB frente a 16 kB), ajeno a este cambio.
+
+## 2026-09-28 — Fotografías de los nuevos tipos de la carta
+
+- Incorporadas fotografías de seis tipos de producto de la empresa 1. El catálogo existente las recibe desde las imágenes principales de tipo, sin alterar la lógica de tarjetas ni las imágenes de otras empresas.
+- Verificaciones: las seis rutas de imagen responden HTTP 200 (`image/png`); Pollos asados sigue oculto fuera del domingo; comprobación documental.
+
+## 2026-09-28 — Ingredientes incluidos de la carta
+
+- Añadido al formulario de Producto el número de componentes adicionales incluidos en el precio; figura entre las columnas configurables de Registro y Gestión. La personalización pública lo comunica y calcula la cesta y la promoción con el mismo criterio que el backend.
+- Decisión funcional: Pizza XL, A su gusto y Chapata Pizza incluyen en su precio los ingredientes anunciados; Pizza base incluye dos para la oferta del jueves. Verificaciones: compilación TypeScript, siete pruebas del catálogo público y comprobación documental.
+
+## 2026-09-28 — Precios de producto Entera y XL
+
+- Añadidos los tamaños Entera y XL al formulario común de Productos, tablas, validación y carga de versiones. El selector público solo mostrará los que tengan precio.
+- Documentada la aplicación de los días de Datos Disponibilidad en el catálogo. Verificaciones: cinco pruebas del formulario, compilación de desarrollo y comprobación documental.
+
+## 2026-09-28 — Retirada de menús de relleno
+
+- Eliminadas de la configuración las entradas de relleno «Submenú», «Canales» y «Gestión de Notificaciones», junto con los grupos «Procesos Masivos» y «Utilidades» que no tenían opciones reales. Los grupos mixtos conservan sus opciones operativas.
+- Verificaciones: compilación Angular de desarrollo y comprobación documental. La compilación de producción sigue bloqueada por el límite de tamaño preexistente de `responsive.css` (17,11 kB frente a 16 kB).
+
+## 2026-09-27 — Estilo del intervalo de agenda
+
+- Corregido el selector Intervalo de visualización en el componente común de configuración de agenda: mismo tamaño y borde que los demás campos, tipografía y foco visible.
+- Verificaciones: revisión del selector CSS y comprobación documental.
+
+## 2026-09-27 — Aviso visual de mensajes sin leer
+
+- Halo pulsante suave en Mensajes cuando hay no leídos; detenido con el desplegable abierto y sustituido por halo fijo si se solicita movimiento reducido. Sin cambios de lectura ni consultas adicionales.
+- Verificaciones: revisión de selectores frente a contador/aria-expanded existentes y comprobación documental.
+
+## 2026-09-27 — Navegación útil desde resúmenes comerciales
+
+- Ventas y Compras: indicadores abren tablas filtradas coherentes con el recuento; filas abren el documento exacto en consulta. Entrada desde resumen sin malla automática, filtros visibles y eliminables, aviso para documentos no disponibles.
+- Reutilizada la regla de pendientes, con antigüedad ascendente antes de presentar resultados y acceso por empresa/documento dentro de la consulta autorizada.
+- Verificaciones: pruebas de ambos módulos, filtros, orden, apertura exacta y documento no disponible; compilación y documentación.
+
+## 2026-09-27 — PDF e impresión de documentos de Ventas y Compras
+
+- Aplicación equivalente confirmada para presupuestos, pedidos, albaranes y facturas. Acciones comunes sobre registro guardado seleccionado o abierto en consulta, tanto en Registro como en Gestión.
+- Generador PDF reutilizable con empresa, cliente/proveedor, líneas, importes guardados, observaciones y paginación; Compras se identifica como copia del registro. Ventana y recursos temporales gestionados por el control común. Sin cambios de API ni persistencia.
+- Verificaciones: compilación Angular y pruebas de los ocho tipos/módulos, datos por empresa, disponibilidad de acciones, PDF multipágina e instrucción de impresión. Comprobación documental. No verificada impresión física ni visor interactivo.
+
+## 2026-09-27 — Relaciones en el resumen de Administración
+
+- Añadido bloque de relaciones de empresa con nombre, tipo, estado y fecha de movimiento; recientes primero y acceso a Gestión. Reutilizada la consulta existente, limitada a la empresa del resumen.
+- Verificaciones: pruebas de orden, presentación y ámbito de empresa; comprobación documental.
+
+## 2026-09-27 — Bienvenidas del conjunto de módulos
+
+- Completados Administración, Territorio, Personas, Productos, Servicios, Ventas, Compras, Comunicaciones, Proveedores y Caja mediante componente y servicio reutilizables. Clientes conserva catálogo; Empleados y Recursos mantienen su resumen.
+- Autorización del usuario para avanzar con todos y repasar al final; equivalencia de Ventas y Compras confirmada expresamente. Indicadores y bloques definidos en Guía de uso.
+- Orden cronológico según pendientes antes del límite, consulta por empresa, estados vacíos y errores comunes. Sin operaciones de escritura ni nuevos contratos backend.
+- Verificaciones: compilación Angular; 26 pruebas de recuentos, orden, ámbito de empresa y configuración documental; consultas HTTP como Jefe correctas en todos los servicios habilitados; enlaces y documentación comprobados. No realizada revisión visual en navegador.
+
+## 2026-09-27 — Directiva de orden cronológico
+
+- Registrada FE-DIR-068: pendientes del más antiguo al más reciente; contenido no pendiente del más reciente al más antiguo. Orden previo a límites y paginación.
+- Alcance de este cambio: registro documental de la directiva, sin revisión global de las consultas existentes. Verificación: comprobador documental.
+
+## 2026-09-27 — Actualización al pie de las bienvenidas
+
+- Empleados y Recursos muestran Actualizar resumen junto a la hora, sin título ni barra superior; contenido elevado y pie común reutilizable con reintento tras errores.
+- Verificaciones: compilación Angular y validación documental.
+
+## 2026-09-27 — Barras de bienvenida simplificadas
+
+- Retirados Gestión de recursos y Agendas de la barra de Recursos, y Mi agenda/Agendas del equipo de Empleados. Solo permanece Actualizar resumen.
+- Verificaciones: comprobación de ambas plantillas y validación documental.
+
+## 2026-09-27 — Bienvenida compacta de Recursos
+
+- Cuatro indicadores confirmados, desglose por tipo/estado y agendas de empleados con/sin configuración. Consultas existentes por empresa y acceso a Gestión mediante filtros.
+- Reutilizados indicadores y extraído el estilo compacto compartido con Empleados. Sin cambios de API ni base de datos.
+- Verificaciones: pruebas de recuentos, errores, selección de empresa y navegación filtrada; compilación Angular y comprobación documental. Sin revisión visual en navegador.
+
+## 2026-09-27 — Bienvenida de Empleados más compacta
+
+- Reducidos márgenes, separación y relleno de indicadores, paneles y filas. Indicadores de 28 px y títulos de panel de 16 px; se conservan distribución adaptable y foco visible.
+- Verificaciones: revisión acotada de CSS y comprobación documental. Sin prueba visual en navegador.
+
+## 2026-09-27 — Acceso del Jefe a la bienvenida de Empleados
+
+- Confirmado el acceso del Jefe a todos los módulos de su empresa. El error de bienvenida provenía del servidor anterior, sin la ruta /empleados/resumen; reiniciado para cargar el desarrollo ya verificado.
+- Verificación: consulta HTTP autenticada como Jefe de Empresa 1 y comprobación documental.
+
+## 2026-09-27 — Bienvenida de Empleados y estructura común de resúmenes
+
+- Retirada la redirección automática de Empleados a Agenda. Bienvenida por perfil: tareas propias para empleado; recursos y carga del equipo para jefe/administrador con empresa seleccionada. Clientes conserva el catálogo y los otros módulos sus entradas de bienvenida, pendientes de propuestas específicas.
+- Componente común de indicadores enlazados, lista de tareas pendientes y próximas citas; navegación a agenda y fecha con filtros de estado. Endpoint agregado de solo lectura con ámbito de empresa y agenda autorizada.
+- Verificaciones: siete pruebas backend (cinco de servicio y dos de consultas con base de datos aislada), seis frontend, compilación Angular y comprobación documental correctas. Sin prueba visual en navegador ni reinicio del backend.
+
+## 2026-09-27 — Menú de Proveedores organizado en Registro y Gestión
+
+- Renombrados y ordenados los grupos: Registro > Pedidos y Gestión > Gestión de proveedores. Se conservan las rutas y funcionalidades existentes.
+- Verificaciones: revisión de la configuración del menú y comprobación documental.
+
+## 2026-09-27 — Consulta de empresas proveedoras
+
+- Nueva opción Proveedores > Consulta > Consultar proveedores, con tabla y ficha de solo lectura. Datos directamente del maestro Empresa y domicilio fiscal de la suministradora; no se duplican ni se permite modificar la empresa ajena.
+- Consulta protegida por permiso de módulo y relación activa y vigente, comprobada también al abrir la ficha. Bloques de Empresa y Contacto extraídos a componente común con el maestro.
+- Alcance confirmado: solo Proveedores; Clientes queda fuera de este cambio.
+- Verificaciones: ocho pruebas backend y una frontend correctas, compilación Angular y comprobación documental. Sin prueba visual en navegador ni reinicio del backend.
+
+## 2026-09-26 — Prueba de WhatsApp en Empresa 1
+
+- Corregido el ámbito de la prueba a Empresa 1. Retirados de código y datos los parámetros duplicados SMTP_REMITENTE y TWILIO_WHATSAPP_FROM. Resto de empresas con teléfono, correo y valores WhatsApp/Twilio vacíos; misma capacidad de configuración.
+- Verificaciones: migración transaccional con comprobaciones de datos, pruebas de contacto y documentación. Conexión real con Meta pendiente.
+
+## 2026-09-26 — Contacto de Empresa para comunicaciones
+
+- Confirmado el uso de Teléfono y Correo electrónico existentes. Servicio común de contacto, remitente SMTP y Twilio desde Empresa y validación del teléfono receptor de Meta. Identificadores y credenciales siguen siendo configuración técnica.
+- Verificaciones: pruebas unitarias de contacto y comprobación documental; sin prueba real con proveedores.
+
+## 2026-09-26 — Consulta recíproca entre Ventas y Compras
+
+- Ampliada la directiva existente para consultar expresamente la aplicación equivalente de cada cambio en ambos sentidos y esperar la decisión del usuario. La autorización general de recomendaciones no sustituye esta consulta.
+- Verificaciones: revisión de coherencia de las fuentes vigentes y comprobación documental. Cambio exclusivamente documental.
+
+## 2026-09-26 — Anchos de Razón social y Página web
+
+- Ajustados ambos campos de Empresas de 500 a 300 px, reutilizando el tamaño común en Registro y Gestión.
+- Verificación: revisión de las dos clases del formulario y comprobación documental. Sin comprobación visual en navegador.
+
+## 2026-09-26 — Estilos de campos de 300 px
+
+- Definida la clase común form-campo-300, ausente en los campos Nombre comercial y Correo electrónico de Empresas, e incorporada a los estilos compartidos de controles, foco, deshabilitado y móvil.
+- Verificaciones: estilos calculados en DOM y comprobación documental; revisión de reutilización y alcance acotado. Sin comprobación visual en navegador.
+
+## 2026-09-26 — Permisos del Jefe sobre su empresa
+
+- Habilitados Registro y Gestión de Empresas para el Jefe, con modificación de datos, baja/reactivación, histórico y gestión de adjuntos de la empresa propia. Alta y eliminación definitiva siguen reservadas al Administrador.
+- Actualizadas las directivas y sus restricciones anteriores; conservada la separación Registro/Gestión. Permisos de interfaz reutilizables y verificaciones de empresa/perfil en servidor.
+- Verificaciones: 12 pruebas backend y 4 frontend correctas; compilación Angular correcta. Servidor reiniciado. Con Jefe de empresa 3 y cabecera de empresa 1, /empresas devuelve únicamente empresa 3 y su histórico responde 200; histórico de empresa 1 responde 403. Comprobación documental correcta. Sin comprobación visual en navegador.
+
+## 2026-09-26 — Circuito de Compras equivalente a Ventas
+
+- Editor documental compartido, menús y rutas de Registro/Gestión para pedidos, albaranes, facturas y presupuestos. Retirado el CRUD básico obsoleto.
+- Recepciones parciales con producto propio opcional para stock, factura del proveedor agrupando albaranes, revisión/aceptación de cambios, histórico y protección de cadenas.
+- Registrada autorización de recomendaciones afirmativas; las dudas importantes siguen consultándose de una en una.
+- Migración documental y de base de datos incluida. Verificaciones: compilación Angular correcta; 20 pruebas de backend (9 del circuito documental, 2 de creación vinculada y rollback, 6 de acceso a proveedores y 3 de Ventas/Empleados); 14 pruebas de frontend (adaptador, tabla con controles y retorno al origen). Migración aplicada y backend reiniciado: consultas PED/ALB/FAC/PRE de empresa 3 con HTTP 200; sin sesión HTTP 403. Comprobación documental correcta. Sin comprobación visual en navegador. Revisión de directivas: separación Registro/Gestión, reutilización, obligatorios y retorno al origen.
+
+## 2026-09-25 — Recepciones parciales en Compras
+
+- Confirmada la recepción parcial de pedidos: se conserva la cantidad pendiente tras cada entrega y no se completa el pedido hasta recibir lo restante.
+- Actualizada la fuente funcional vigente. Decisión pendiente de implementar; sin cambios de código ni de datos.
+- Verificaciones: revisión de las directivas aplicables y comprobación documental.
+
+## 2026-09-25 — Aceptación de cambios del proveedor
+
+- Confirmado que las modificaciones de cantidades o precios del proveedor requieren aceptación de la compradora antes de aplicarse a su compra vinculada.
+- Actualizada la fuente funcional vigente; implementación pendiente. Sin cambios de código ni de datos.
+- Verificaciones: revisión de las directivas de equivalencia y decisiones de una en una; comprobación documental.
+
+## 2026-09-25 — Decisiones de Compras y revisión de cambios de Ventas
+
+- Confirmados pedidos vinculados, operativa de recepción y registro de la factura al recibirla con número del proveedor.
+- Registradas las directivas de evaluar y consultar la aplicación a Compras de cambios pertinentes de Ventas, y de preguntar las decisiones de una en una.
+- Corregida la descripción de la creación vinculada ya existente, contrastada con CatalogoProveedorService y CompraProveedorService. El circuito completo continúa pendiente de desarrollo.
+- Verificaciones: revisión de directivas aplicables y comprobación documental. Sin cambios ejecutables en esta actualización.
+
+## 2026-09-25 — Equivalencia Compras/Ventas: directiva y decisiones
+
+- Registrada FE-DIR-060, auditadas las diferencias de menú y circuito, y corregido el enlace Compras que apuntaba a personas para abrir el formulario existente. La equiparación completa sigue pendiente de decisiones funcionales.
+- Verificación: revisión de rutas y controladores existentes y comprobación documental. Revisión de directivas: reutilización, separación Registro/Gestión y consulta previa de diferencias complejas. No se acredita un circuito completo de Compras.
+
+## 2026-09-25 - Botones compactos en catálogo
+
+- Reducidos el ancho mínimo, la altura, el relleno y el icono de los botones comunes Añadir/Elegir, manteniendo el texto legible y la adaptación móvil.
+- Verificaciones: revisión de CSS y comprobación documental; sin comprobación visual en navegador.
+
+## 2026-09-25 - Alineación de Desde y Elegir en catálogo
+
+- Situado «Desde» sobre el importe para evitar que ensanche el precio y recorte Elegir. El pie compartido permite salto de línea de las acciones en tarjetas estrechas, alineadas a la derecha.
+- Verificaciones: compilación Angular de desarrollo y comprobación documental; revisión de reutilización del catálogo público y de proveedores. El navegador sin interfaz no pudo iniciarse en este entorno, por lo que queda pendiente la comprobación visual.
+
+## 2026-09-25 - Retorno a la vista de origen tras modificar
+
+- Registrada FE-DIR-059: una actualización correcta vuelve a la vista desde la que se pulsó Modificar y refresca sus datos; ante errores conserva la edición.
+- Revisadas las 23 implementaciones de Registro y sus variantes de ruta. Áreas y Personal de Área conservan árbol o tabla; los demás maestros editables desde tabla regresan a ella; Mensajes mantiene la conversación. Alcance y resultados en Guía de uso.
+- Ampliado el diálogo común de texto para conservar la edición de mensajes ante errores y esperar el guardado antes de cerrarse, sin modificar los permisos de Registro/Gestión.
+- Verificaciones: compilación Angular de desarrollo, pruebas de retorno árbol/tabla con éxito y error, reintento de mensajes, cancelación y comprobación documental. Revisión de directivas sobre origen, reutilización y separación Registro/Gestión; sin comprobación visual en navegador.
+
+## 2026-09-25 - Directiva de foco y rojo suave en campos obligatorios
+
+- Registrada FE-DIR-058: al guardar o actualizar, enfocar y mostrar el primer obligatorio pendiente y mantenerlo en rojo suave hasta que se rellene; retirada automática del resaltado al satisfacer la validación.
+- Ajustado el estilo común de validación a fondo, borde y contorno rojo suave y actualizada su descripción en Componentes.
+- Verificación: `node docs/verificar-documentacion.mjs` y revisión de las directivas de validación, diálogos y reutilización. Sin comprobación visual en navegador.
+
+## 2026-09-25 - Campos obligatorios y errores al guardar productos
+
+- Localizado el rechazo HTTP 400 del entrecot de empresa 3: stock recibido vacío o negativo con Control Stock marcado. El aviso de la pantalla ocultaba la explicación del servidor.
+- Alineados los indicadores y validadores de campos obligatorios, incluidos ambos IVA y el stock condicionado. Resaltado común y foco en el primer campo inválido, con el motivo en el diálogo común.
+- Los errores de alta y actualización conservan el mensaje recibido de la API. No se alteran precios, IVA ni stock almacenados para ocultar la validación.
+- Verificaciones: compilación Angular de desarrollo, pruebas de validación de IVA, stock, tamaños y duración y comprobación documental. Revisadas las directivas de campos obligatorios, diálogos y reutilización; sin comprobación visual en navegador.
+
+## 2026-09-25 - Precios de producto por tamaño
+
+- Disponibles Porción, Media, Pequeña, Mediana y Grande en todos los productos, con campos opcionales de precio final y componente reutilizable. Registro permite editarlos y Gestión e histórico consultarlos; las tablas declaran las cinco columnas.
+- Tarjeta compacta con precio mínimo y Elegir; selector común con solo las opciones que tienen precio. Cesta separada por tamaño y envío de su código al backend, también en el catálogo de proveedores.
+- Registrada FE-DIR-057 y actualizado el contrato en la documentación del catálogo y de componentes.
+- Verificaciones: compilación Angular de desarrollo y pruebas de catálogo (separación, cantidades, importes, envío y cancelación); comprobación documental y revisión de directivas sobre reutilización, Registro/Gestión, columnas y diálogos. Sin comprobación visual en navegador.
+
+## 2026-09-24 - Visor integrado de documentación
+
+- Añadido en la ventana Módulos un botón discreto que abre la documentación en una pestaña nueva.
+- Incorporado un visor adaptable con jerarquía General, Frontend y Backend, contenido Markdown navegable y botón Volver que cierra la pestaña.
+- La ruta requiere sesión y reutiliza un servicio HTTP y una utilidad común de presentación Markdown.
+- Verificación: compilación Angular de desarrollo, revisión de Directiva 1 y directivas aplicables.
+
+## 2026-09-22 - Corrección de acentos en Promociones
+
+- Normalizada a UTF-8 la pantalla de Registro y Gestión de Promociones para mostrar correctamente acentos, eñes y signos de apertura.
+- Revisadas las plantillas activas para localizar cadenas visibles con codificación dañada.
+- Verificación: compilación frontend y revisión de Directiva 1 y directivas aplicables.
+
+## 2026-09-22 - Selección única del tipo en promociones
+
+- Sustituida la selección múltiple por un selector normal de un único tipo de producto.
+- Verificación: compilación frontend y revisión de Directiva 1 y directivas aplicables.
+
+## 2026-09-22 - Selector de tipos en promociones
+
+- El ámbito Tipos de producto utiliza un selector múltiple con las descripciones de los tipos disponibles en la empresa.
+- Los identificadores se mantienen únicamente como representación interna del contrato.
+- Verificación: compilación frontend y revisión de Directiva 1 y directivas aplicables.
+
+## 2026-09-22 - Movimiento informado al insertar promociones
+
+- Usuario y Fecha se muestran desde la apertura de una promoción o componente nuevo mediante el componente común Datos Movimiento.
+- Ampliada la directiva permanente para impedir nuevos formularios de alta con estos datos vacíos.
+- Verificación: compilación frontend y revisión de Directiva 1 y directivas aplicables.
+
+## 2026-09-22 - Registro y Gestión de Promociones
+
+- Añadidas las opciones Promociones y Gestión de Promociones al módulo Productos con un formulario común y tabla configurable.
+- Incorporados datos de promoción, vigencia, días y horario, condiciones, ámbito, canales y beneficio.
+- Verificación: compilación frontend, igualdad Registro/Gestión y revisión de Directiva 1 y directivas aplicables.
+
+## 2026-09-22 - Distintivo Oferta
+
+- Sustituida la etiqueta visible `Mejor precio` por `Oferta` en Registro y Gestión de Productos, Servicios y catálogo público.
+- Se conserva el mismo campo interno y contrato para no modificar datos existentes.
+- Verificación: compilación frontend y revisión de Directiva 1 y directivas aplicables.
+
 ## 2026-09-20 - Eliminación de Venta Táctil
 
 - Tras comprobar consumidores y dependencias, eliminadas las rutas de Empleados y Ventas, sus accesos de menú, la pantalla Venta Táctil y los componentes exclusivos de teclado, tarjeta y contenedor táctiles.
@@ -1370,3 +1700,110 @@ Historial de cambios: las entradas conservan el estado de su fecha; la especific
 
 - Retirado el emisor de los avisos y alertas visibles en el catálogo; la fila compacta muestra únicamente título, mensaje y cierre.
 - Revisión de directivas: cumple Directiva 1, adaptación móvil, coherencia visual y revisión obligatoria.
+
+## 2026-09-22 - Promociones con imagen en catálogo
+- Se añadió Adjuntos e imagen principal a Registro y Gestión de Promociones.
+- Se añadió Promociones al catálogo entre productos y servicios, con tarjetas específicas.
+- Se generó y asignó una imagen principal a Jueves de Pizzas.
+- Verificación: compilación Angular correcta.
+
+## 2026-09-22 - Boton Anadir del catalogo
+
+- Se impidio que el texto y el icono se partan o se apilen por falta de espacio.
+- Se definio un ancho minimo adaptable y se protegio la visualizacion del precio.
+- Verificacion: compilacion Angular correcta.
+
+## 2026-09-22 - Codificacion de Promociones
+
+- Se corrigieron todas las cadenas visibles danadas en Registro y Gestion de Promociones.
+- Se revisaron los archivos de interfaz para descartar otras cadenas visibles con codificacion incorrecta.
+- Verificacion: busqueda de secuencias danadas y compilacion Angular correcta.
+
+## 2026-09-22 - Promociones aplicadas en la cesta
+- La cesta muestra y descuenta automaticamente las promociones vigentes.
+- Caso verificado: dos pizzas de 10,50 y 11,50 euros quedan en 14 euros.
+- Verificacion: compilacion Angular correcta y respuesta publica del catalogo comprobada.
+
+- El ambito Productos concretos de Promociones dispone de selector y lista de productos elegidos; se elimino la entrada manual de identificadores.
+
+## 2026-09-22 - Orden de catalogo y limite de componentes
+- Registro y Gestion de Productos muestran los campos Orden en catalogo y Maximo componentes anadidos.
+- El catalogo respeta el orden y limita la personalizacion en interfaz y backend.
+- Se registraron los productos base de la empresa 1 con orden 1 y maximo 2.
+- Verificacion: compilacion Angular y revision de igualdad entre formularios.
+
+## 2026-09-22 - Validación comprensible de productos base
+
+- Corregida la validación de Productos para que `Descuento Compra (%)`, que no es obligatorio, se guarde como `0` cuando queda vacío.
+- El diálogo común de validación ahora enumera los campos obligatorios pendientes en lugar de mostrar un aviso genérico.
+- Verificación: compilación del frontend.
+
+
+## 2026-09-22 - Directiva de campos obligatorios
+
+- Incorporada FE-DIR-055: cada campo nuevo o modificado exige revisar su obligatoriedad, marcar visualmente los obligatorios y conservar el aviso genérico de validación del formulario.
+- Verificación: numeración consecutiva y revisión de coherencia con FE-DIR-016 y FE-DIR-054.
+
+
+## 2026-09-22 - Precio de componentes en Productos
+
+- La tabla Datos Componentes de Registro y Gestión de Productos muestra el precio sin IVA de cada componente.
+- Datos Importes Compra incorpora la acción Actualizar precio de compra con componentes, que suma el precio de cada componente multiplicado por su cantidad y actualiza Precio Compra sin IVA y Total Compra.
+- La acción valida mediante el diálogo común que existan líneas y que todas tengan un componente seleccionado.
+- Revisión de directivas: formularios de Registro y Gestión equivalentes (FE-DIR-053), reutilización de la fuente común de componentes (FE-DIR-018), diálogos comunes (FE-DIR-016), campos obligatorios sin cambios (FE-DIR-055) y revisión final (FE-DIR-054).
+- Verificación: comprobación estática de TypeScript y revisión de diferencias sin errores de espacios.
+
+
+## 2026-09-22 - Total por componente en Productos
+
+- Los precios de la tabla Datos Componentes se presentan con dos decimales, separador decimal local y el símbolo del euro a la derecha.
+- Añadida la columna Total componente, calculada en tiempo real como precio del componente por cantidad.
+- Actualizar precio de compra con componentes suma los totales mostrados por cada línea y valida que componentes y cantidades sean válidos.
+- Aplicado de forma equivalente en Registro y Gestión de Productos.
+- Revisión de directivas: igualdad Registro/Gestión, diálogos comunes, reutilización y campos obligatorios sin cambios.
+- Verificación: TypeScript sin errores y diferencias sin errores de espacios.
+
+
+## 2026-09-22 - Cálculo inverso de beneficio
+
+- El cálculo de compra desde venta divide el precio de venta entre 1 + porcentaje / 100, por lo que revierte exactamente el cálculo de venta desde compra.
+- Con un beneficio del 20 %, una compra de 3,00 genera una venta de 3,60 y una venta de 3,60 recupera una compra de 3,00.
+- Los botones se renombran como Calcular precio de venta desde compra y Calcular precio de compra desde venta.
+- La nota informativa explica que ambos cálculos son inversos y que no intervienen IVA, descuentos ni totales.
+- Aplicado de forma equivalente en Registro y Gestión de Productos.
+- Revisión de directivas: igualdad Registro/Gestión, información uniforme, reutilización de la utilidad de precios y campos obligatorios sin cambios.
+- Verificación: TypeScript sin errores y diferencias sin errores de espacios.
+
+
+## 2026-09-22 - Promociones con componentes añadidos
+
+- El contrato del catálogo garantiza que la promoción se aplica al producto y que el precio de los componentes añadidos se conserva como suplemento en el pedido.
+- No se modifica la presentación del carrito: su subtotal ya separaba correctamente el precio base y los componentes antes de descontar la promoción.
+- Revisión de directivas: lógica disponible para todas las empresas y contrato frontend/backend documentado en ambos proyectos.
+
+
+## 2026-09-24 - Componentes absorbidos por promociones
+
+- El cálculo previo del catálogo incorpora al precio promocionable los componentes añadidos a cada producto.
+- En una promoción de precio fijo, añadir componentes incrementa el descuento de la promoción y mantiene el importe promocional configurado.
+- Revisión de directivas: comportamiento general para todas las empresas, reutilización del cálculo de personalización y contrato coherente con backend.
+- Verificación: TypeScript sin errores.
+
+## 2026-09-24 - Reorganización de la documentación vigente
+
+- Rehecho el índice frontend para separar uso, comportamiento, referencia de interfaz e historial.
+- Promociones describe únicamente el comportamiento actual y elimina fases y reglas sustituidas.
+- La auditoría y planificación anteriores salen de la documentación activa y se conservan en el archivo histórico común.
+- Incorporada FE-DIR-056 para exigir una única fuente temática vigente, índices actualizados y comprobación documental correcta.
+- Corregidos caracteres dañados y regenerado el inventario de rutas.
+- Verificación: `node docs/verificar-documentacion.mjs --generar` y comprobación posterior correctas.
+
+## 2026-09-28 - Bizum en pedidos públicos y Ventas
+
+- Elección Bizum condicionada a la configuración de empresa, redirección al formulario Redsys, seguimiento y cancelación del pago, y consulta interna de operaciones. Reintentos del mismo envío reutilizan la clave de petición.
+- Verificación: compilación Angular y seis pruebas dirigidas de Catálogo; cobro bancario real pendiente de claves de pruebas y URL HTTPS.
+
+## 2026-09-28 - Gestión de devoluciones Bizum
+
+- Pantalla de pagos ampliada con saldo, formulario validado de devolución total/parcial, solicitudes y envío confirmado solo a Redsys de pruebas. Se señalan respuestas inciertas y conciliación externa pendiente.
+- Verificación: compilación Angular, dos pruebas de la pantalla y ocho pruebas de la lógica backend; prueba bancaria pendiente de credenciales.

@@ -112,6 +112,27 @@ public class Producto {
     @Column(name = "pro_pre_fin")
     private BigDecimal proPreFin;
     
+    @Column(name = "pro_pre_porcion", precision = 14, scale = 2)
+    private BigDecimal proPrePorcion;
+
+    @Column(name = "pro_pre_media", precision = 14, scale = 2)
+    private BigDecimal proPreMedia;
+
+    @Column(name = "pro_pre_entera", precision = 14, scale = 2)
+    private BigDecimal proPreEntera;
+
+    @Column(name = "pro_pre_pequena", precision = 14, scale = 2)
+    private BigDecimal proPrePequena;
+
+    @Column(name = "pro_pre_mediana", precision = 14, scale = 2)
+    private BigDecimal proPreMediana;
+
+    @Column(name = "pro_pre_grande", precision = 14, scale = 2)
+    private BigDecimal proPreGrande;
+
+    @Column(name = "pro_pre_xl", precision = 14, scale = 2)
+    private BigDecimal proPreXl;
+
     // Stock Actual
     @Column(name = "pro_sto_act")
     private Integer proStoAct;
@@ -137,6 +158,15 @@ public class Producto {
 
     @Column(name = "pro_vis_cat")
     private Boolean proVisCat = true;
+
+    @Column(name = "pro_ord_cat")
+    private Integer proOrdCat;
+
+    @Column(name = "pro_max_cmp_adi")
+    private Integer proMaxCmpAdi;
+
+    @Column(name = "pro_cmp_adi_incl")
+    private Integer proCmpAdiIncl;
 
     @Column(name = "pro_nov")
     private Boolean proNov = false;
@@ -184,6 +214,21 @@ public class Producto {
     private LocalDateTime proFecMov;
 
     // GETTERS Y SETTERS------------------------------------------------
+
+    public BigDecimal getProPrePorcion() { return proPrePorcion; }
+    public void setProPrePorcion(BigDecimal valor) { proPrePorcion = valor; }
+    public BigDecimal getProPreMedia() { return proPreMedia; }
+    public void setProPreMedia(BigDecimal valor) { proPreMedia = valor; }
+    public BigDecimal getProPreEntera() { return proPreEntera; }
+    public void setProPreEntera(BigDecimal valor) { proPreEntera = valor; }
+    public BigDecimal getProPrePequena() { return proPrePequena; }
+    public void setProPrePequena(BigDecimal valor) { proPrePequena = valor; }
+    public BigDecimal getProPreMediana() { return proPreMediana; }
+    public void setProPreMediana(BigDecimal valor) { proPreMediana = valor; }
+    public BigDecimal getProPreGrande() { return proPreGrande; }
+    public void setProPreGrande(BigDecimal valor) { proPreGrande = valor; }
+    public BigDecimal getProPreXl() { return proPreXl; }
+    public void setProPreXl(BigDecimal valor) { proPreXl = valor; }
 
     // Obtiene el ID
     public Long getProId() {
@@ -392,6 +437,12 @@ public class Producto {
     public void setProDurMin(Integer proDurMin) { this.proDurMin = proDurMin; }
     public Boolean getProVisCat() { return proVisCat; }
     public void setProVisCat(Boolean proVisCat) { this.proVisCat = proVisCat; }
+    public Integer getProOrdCat() { return proOrdCat; }
+    public void setProOrdCat(Integer proOrdCat) { this.proOrdCat = proOrdCat; }
+    public Integer getProMaxCmpAdi() { return proMaxCmpAdi; }
+    public void setProMaxCmpAdi(Integer proMaxCmpAdi) { this.proMaxCmpAdi = proMaxCmpAdi; }
+    public Integer getProCmpAdiIncl() { return proCmpAdiIncl; }
+    public void setProCmpAdiIncl(Integer proCmpAdiIncl) { this.proCmpAdiIncl = proCmpAdiIncl; }
     public Boolean getProNov() { return proNov; }
     public void setProNov(Boolean proNov) { this.proNov = proNov; }
     public Boolean getProMejPre() { return proMejPre; }

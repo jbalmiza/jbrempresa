@@ -42,7 +42,6 @@ Módulo: `ADMINISTRACION`.
 | `SMTP_PUERTO` | Puerto del servidor SMTP. | Documentación del proveedor. Normalmente 587 con STARTTLS. | `587` |
 | `SMTP_USUARIO` | Cuenta usada para autenticarse. | Cuenta de correo creada para el empresa. | `avisos@empresa.es` |
 | `SMTP_PASSWORD` | Contraseña o clave de aplicación. Es sensible y se cifra. | Panel de seguridad del proveedor. Con MFA suele requerir una clave de aplicación. | No documentar el valor real. |
-| `SMTP_REMITENTE` | Dirección que aparecerá como remitente. | Dirección autorizada por el proveedor SMTP. | `avisos@empresa.es` |
 | `SMTP_AUTENTICACION` | Indica si SMTP requiere usuario y contraseña. | Documentación del proveedor. | `true` |
 | `SMTP_STARTTLS` | Activa el cifrado STARTTLS. | Documentación del proveedor. | `true` |
 | `URL_FRONTEND` | Base pública usada para construir enlaces enviados por correo. | URL desde la que los usuarios abren la aplicación. En local es Angular; en producción, el dominio HTTPS. | `http://localhost:4200` |
@@ -90,12 +89,13 @@ Módulo: `COMUNICACIONES`.
 | `TWILIO_AUTH_TOKEN` | Valida la firma de los webhooks recibidos. Es sensible y se cifra. | Twilio Console → **API keys and Auth tokens** → Primary Auth Token. |
 | `TWILIO_API_KEY_SID` | Usuario técnico usado por el backend para enviar mensajes. Suele comenzar por `SK`. | Twilio Console → **API keys and Auth tokens** → API keys → crear una clave. |
 | `TWILIO_API_KEY_SECRET` | Secreto de la API Key. Es sensible, se cifra y Twilio solo lo muestra al crearla. | Copiarlo en el momento de crear la API Key. Si se pierde, crear otra clave. |
-| `TWILIO_WHATSAPP_FROM` | Remitente de WhatsApp asignado por Twilio. También permite identificar al empresa receptor del webhook. | En pruebas aparece en **Try out WhatsApp**. En producción se obtiene al registrar el remitente. Guardar con `whatsapp:+` y prefijo internacional. |
 | `TWILIO_WEBHOOK_URL` | URL pública exacta usada por Twilio y por la validación criptográfica de su firma. | URL HTTPS pública más `/webhooks/twilio/whatsapp`. Debe coincidir carácter por carácter con la configurada en Twilio. |
 
 Para pruebas locales, `TWILIO_WEBHOOK_URL` puede usar un túnel temporal de Cloudflare. Al reiniciar un Quick Tunnel cambia el dominio y debe actualizarse tanto en parámetros como en Twilio.
 
 ## 8. Parámetros de Meta WhatsApp Cloud API
+
+Si es la primera vez que configura este canal, siga la [guía paso a paso de WhatsApp con Meta](GUIA_WHATSAPP_META_PRIMEROS_PASOS.md), que muestra dónde está cada valor.
 
 Módulo: `COMUNICACIONES`. Solo se utilizan cuando `WHATSAPP_PROVEEDOR=META`.
 
@@ -105,7 +105,7 @@ Módulo: `COMUNICACIONES`. Solo se utilizan cuando `WHATSAPP_PROVEEDOR=META`.
 | `WHATSAPP_BUSINESS_ACCOUNT_ID` | Identificador de la cuenta de WhatsApp Business. | Meta Business Manager o WhatsApp → API Setup. Actualmente se conserva para configuración y futuras operaciones administrativas. |
 | `WHATSAPP_ACCESS_TOKEN` | Autoriza envíos contra Graph API. Es sensible. | Token temporal en API Setup o token permanente de un usuario del sistema para producción. |
 | `WHATSAPP_APP_SECRET` | Valida la firma de los webhooks de Meta. Es sensible. | Meta for Developers → App settings → Basic. |
-| `WHATSAPP_WEBHOOK_VERIFY_TOKEN` | Texto secreto elegido por el administrador para verificar inicialmente el webhook. Es sensible. | Generar una cadena aleatoria y configurar exactamente la misma en Meta y en el empresa. |
+| `WHATSAPP_WEBHOOK_VERIFY_TOKEN` | Texto secreto elegido por el administrador para verificar inicialmente el webhook. Es sensible. | Generar una cadena aleatoria y configurar exactamente la misma en Meta y en la empresa. |
 | `WHATSAPP_GRAPH_API_VERSION` | Versión de Graph API utilizada en los envíos. | Versión vigente admitida por la aplicación de Meta, con formato `vNN.N`. |
 
 Webhook de Meta:
@@ -141,4 +141,6 @@ Los SID, números, URLs y rutas no se consideran contraseñas, aunque deben gest
 
 RUTA_IMAGENES se configura en ADMINISTRACION, PRODUCTOS y SERVICIOS con la raíz común de imágenes de la empresa. El backend añade empresa y tipo. RUTA_DOCUMENTOS_MODULOS, en ADMINISTRACION, guarda los adjuntos del maestro de módulos. Véase [ficheros e imágenes](../backend/docs/FICHEROS_IMAGENES.md).
 
-Los ocho parámetros PAGO_BIZUM_* se detallan en [Configuración](../backend/docs/CONFIGURACION.md). Son preparación de la integración; activarlos no implementa un pago real. La clave de firma se cifra y enmascara. El mismo documento explica REQUERIR_CLAVE_MODIFICACION_CADENA y CLAVE_MODIFICACION_CADENA; esta última es una clave operativa y no comparte la protección de credenciales.
+Los ocho parámetros PAGO_BIZUM_* se detallan en [Configuración](../backend/docs/CONFIGURACION.md). El pago con Redsys requiere credenciales válidas, un terminal Bizum y URL públicas de retorno y notificación; activar el parámetro por sí solo no completa la puesta en marcha. La clave de firma se cifra y enmascara. El mismo documento explica REQUERIR_CLAVE_MODIFICACION_CADENA y CLAVE_MODIFICACION_CADENA; esta última es una clave operativa y no comparte la protección de credenciales.
+
+El teléfono de WhatsApp y el correo remitente se toman de Teléfono y Correo electrónico de Empresa (empTel y empEma). El teléfono se guarda con prefijo internacional. SMTP_REMITENTE y TWILIO_WHATSAPP_FROM ya no se configuran como parámetros. Las credenciales y los identificadores del proveedor siguen siendo necesarios.

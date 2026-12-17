@@ -38,13 +38,19 @@ public class AsignacionPedidoService {
 
     @Transactional
     public void asignar(DocumentoVenta pedido, List<DocumentoVentaDetalle> lineas) {
+        asignar(pedido, lineas, pedido.getDovPlanIni(), pedido.getDovPlanFin());
+    }
+
+    @Transactional
+    public void asignar(DocumentoVenta pedido, List<DocumentoVentaDetalle> lineas,
+                       LocalDateTime desde, LocalDateTime hasta) {
         int orden=1;
         for (DocumentoVentaDetalle linea : lineas) {
             if (tareas.existsByEmpIdAndDvdIdAndTarActTrue(pedido.getEmpId(),linea.getDvdId())) { orden++; continue; }
             DatosLinea datos=datos(pedido.getEmpId(),linea);
             int duracion=Math.max(1,Optional.ofNullable(linea.getDvdDurTot()).orElse(datos.duracionUnitaria()*linea.getDvdCan()));
-            Hueco hueco=primerHueco(pedido.getEmpId(),datos.tipo(),datos.habilidad(),duracion);
-            if (hueco==null) throw new ReglaNegocioException("PEDIDOS","No hay un empleado disponible con la habilidad "+datos.habilidad()+" en los próximos "+DIAS_BUSQUEDA+" días.");
+            Hueco hueco=primerHueco(pedido.getEmpId(),datos.tipo(),datos.habilidad(),duracion,desde,hasta);
+            if (hueco==null) throw new ReglaNegocioException("PEDIDOS","No hay un empleado disponible con la habilidad "+datos.habilidad()+(desde==null?" en los próximos "+DIAS_BUSQUEDA+" días.":" en la franja solicitada."));
             guardar(pedido,linea,datos,hueco,duracion,orden++);
         }
     }
@@ -71,6 +77,10 @@ public class AsignacionPedidoService {
     }
 
     private Hueco primerHueco(Long empresaId,String tipo,String habilidad,int duracion) {
+        return primerHueco(empresaId,tipo,habilidad,duracion,null,null);
+    }
+
+    private Hueco primerHueco(Long empresaId,String tipo,String habilidad,int duracion,LocalDateTime desde,LocalDateTime hasta) {
         List<RecursoAgendable> candidatas=recursosOperativos.findByEmpIdAndReoActTrueOrderByReoNom(empresaId).stream()
                 .filter(r->"EMPLEADO".equalsIgnoreCase(r.getReoTip())&&!"B".equalsIgnoreCase(r.getReoTipMov())&&Boolean.TRUE.equals(r.getReoOpe()))
                 .filter(r->capacidades.findByEmpIdAndReoIdOrderByRecOriAscRecTipAsc(empresaId,r.getReoId()).stream()
@@ -78,19 +88,20 @@ public class AsignacionPedidoService {
                 .map(r->agendas.findByEmpIdAndRagTipAndRagRefIdAndRagActTrue(empresaId,"EMPLEADO",r.getReoId()).orElse(null))
                 .filter(Objects::nonNull).toList();
         Hueco mejor=null;
-        for(RecursoAgendable agenda:candidatas){Hueco actual=buscarHueco(empresaId,agenda,duracion);if(actual!=null&&(mejor==null||actual.inicio().isBefore(mejor.inicio())||actual.inicio().equals(mejor.inicio())&&agenda.getRagId()<mejor.agenda().getRagId()))mejor=actual;}
+        for(RecursoAgendable agenda:candidatas){Hueco actual=buscarHueco(empresaId,agenda,duracion,desde,hasta);if(actual!=null&&(mejor==null||actual.inicio().isBefore(mejor.inicio())||actual.inicio().equals(mejor.inicio())&&agenda.getRagId()<mejor.agenda().getRagId()))mejor=actual;}
         return mejor;
     }
 
-    private Hueco buscarHueco(Long empresaId,RecursoAgendable agenda,int duracion) {
-        LocalDateTime cursor=redondear(LocalDateTime.now());
-        LocalDate limite=cursor.toLocalDate().plusDays(DIAS_BUSQUEDA);
+    private Hueco buscarHueco(Long empresaId,RecursoAgendable agenda,int duracion,LocalDateTime desde,LocalDateTime hasta) {
+        LocalDateTime cursor=redondear(desde==null?LocalDateTime.now():desde.isAfter(LocalDateTime.now())?desde:LocalDateTime.now());
+        LocalDate limite=hasta==null?cursor.toLocalDate().plusDays(DIAS_BUSQUEDA):hasta.toLocalDate();
         while(!cursor.toLocalDate().isAfter(limite)){
             for(HorarioRecurso horario:horarios.findByEmpIdAndRagIdAndHorActTrueOrderByHorDiaAscHorIniAsc(empresaId,agenda.getRagId())){
                 if(horario.getHorDia()!=cursor.getDayOfWeek().getValue())continue;
                 LocalDateTime inicio=cursor.toLocalDate().atTime(horario.getHorIni()).plusMinutes(agenda.getRagMarPre());
                 if(inicio.isBefore(cursor))inicio=redondear(cursor);
                 LocalDateTime ultimo=cursor.toLocalDate().atTime(horario.getHorFin()).minusMinutes(agenda.getRagMarPos()+duracion);
+                if(hasta!=null&&ultimo.isAfter(hasta.minusMinutes(duracion)))ultimo=hasta.minusMinutes(duracion);
                 while(!inicio.isAfter(ultimo)){
                     LocalDateTime fin=inicio.plusMinutes(duracion);
                     LocalDateTime ocupacionInicio=inicio.minusMinutes(agenda.getRagMarPre());

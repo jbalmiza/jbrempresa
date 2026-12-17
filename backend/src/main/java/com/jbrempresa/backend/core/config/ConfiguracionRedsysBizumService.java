@@ -53,6 +53,9 @@ public class ConfiguracionRedsysBizumService {
         exigir(empresaId, CLAVE, faltantes);
         String pasarela = valorOpcional(empresaId, PASARELA, "REDSYS").toUpperCase();
         String entorno = valorOpcional(empresaId, ENTORNO, "PRUEBAS").toUpperCase();
+        if (!java.util.Set.of("PRUEBAS","PRODUCCION").contains(entorno) && !faltantes.contains(ENTORNO)) faltantes.add(ENTORNO);
+        if (!valorOpcional(empresaId, COMERCIO, "").matches("[0-9]{9}") && !faltantes.contains(COMERCIO)) faltantes.add(COMERCIO);
+        if (!valorOpcional(empresaId, TERMINAL, "").matches("[0-9]{1,3}") && !faltantes.contains(TERMINAL)) faltantes.add(TERMINAL);
         boolean preparada = activo && "REDSYS".equals(pasarela) && faltantes.isEmpty();
         return new EstadoConfiguracion(activo, preparada, pasarela, entorno,
                 Boolean.parseBoolean(valorOpcional(empresaId, OBLIGATORIO, "false")), List.copyOf(faltantes));

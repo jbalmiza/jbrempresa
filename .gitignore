@@ -9,6 +9,9 @@ backend/*.pid
 /SECRETOS.md
 /CREDENCIALES_USUARIOS.md
 
+# Temporales locales (perfiles de navegador, volcados, scripts de prueba)
+/.tmp/
+
 # VS Code
 .vscode/
 

@@ -43,7 +43,7 @@
     </div>
 
     <div *ngIf="vistaActiva === 'tabla'" class="tabla-contenedor">
-      <tabla [mostrarEmpresa]="true" [columnas]="columnas" [titulosColumnas]="titulosColumnas" [datos]="datos" (filaSeleccionada)="seleccionarFila($event)"></tabla>
+      <tabla titulo="TABLA DE REGISTRO DE ÁREAS ORGANIZATIVAS" [mostrarEmpresa]="true" [columnas]="columnas" [titulosColumnas]="titulosColumnas" [datos]="datos" (filaSeleccionada)="seleccionarFila($event)"></tabla>
     </div>
   </div>
 </div>

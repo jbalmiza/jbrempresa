@@ -1,3 +1,8 @@
+import { mensajeErrorApi } from '../../../core/errores/api-error';
+import { enfocarPrimerCampoInvalido } from '../../../shared/utils/validacion-formulario.util';
+import { errorFormularioProducto } from '../../../shared/utils/validacion-producto.util';
+import { PreciosTamanosProducto } from '../../../components/preciosTamanosProducto/preciosTamanosProducto';
+import { TITULOS_PRECIOS_TAMANO, CAMPOS_PRECIOS_TAMANO, tienePreciosTamanos } from '../../../shared/utils/tamanos-producto.util';
 import {BarraAcciones} from '../../../directives/barraAcciones/barraAcciones';
 import {avisarAplicacion,confirmarAplicacion} from '../../../core/interaccion/dialogos.service';
 import { DatosMovimiento } from '../../../components/datosMovimiento/datosMovimiento';
@@ -5,7 +10,7 @@ import { DatosIdentificacion } from '../../../components/datosIdentificacion/dat
 // La lógica de la pantalla (Framework Angular / Lenguaje TypeScript)
 
 // Importa libreria para crear componentes Angular
-import { Component } from '@angular/core';
+import { Component, ElementRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
 
@@ -42,13 +47,15 @@ import { ViewChild } from '@angular/core';
 @Component({
   selector: 'Productos',
   standalone: true,
-  imports:[CommonModule, FormsModule, Sidebar, Supbar, Tabla, TablaEdicion, SelectorBusqueda, TablaColumna, SelectorMalla, DocumentacionAdjunta,DatosIdentificacion,DatosMovimiento,BarraAcciones],
+  imports:[PreciosTamanosProducto,CommonModule, FormsModule, Sidebar, Supbar, Tabla, TablaEdicion, SelectorBusqueda, TablaColumna, SelectorMalla, DocumentacionAdjunta,DatosIdentificacion,DatosMovimiento,BarraAcciones],
   templateUrl: './productos.html',
   styleUrl: '../../../styles/estiloGeneral.css'
 })
 
 // Definición de la lógica del componente 
 export class Productos {
+    @ViewChild('formularioProducto') formularioProducto?:ElementRef<HTMLElement>;
+    readonly tienePreciosTamanos=tienePreciosTamanos;
 	
 	//Busca el componente tabla en el html y guarda en una variable tabla por la cual se podrá acceder a variables y métodos dentro de tabla
 	// por ejemplo a 'this.tabla.datosFiltrados' que devolverá los registros que se están mostrando en pantalla después de aplicar los filtros.
@@ -69,6 +76,7 @@ export class Productos {
 	
 	// Títulos de las columnas de la tabla
 	titulosColumnas = {
+        ...TITULOS_PRECIOS_TAMANO,
 	    empId: 'Id Empresa',
 	    proId: 'Id Producto',
 		proIdHis: 'Id Histórico',
@@ -98,6 +106,9 @@ export class Productos {
 		proConSto: 'Control Stock',
 		proObs: 'Observaciones',
 		proDurMin: 'Duración (min)',
+		proOrdCat: 'Orden en catálogo',
+		proMaxCmpAdi: 'Máximo componentes añadidos',
+		proCmpAdiIncl: 'Componentes adicionales incluidos',
 		proDisLun: 'Disponible lunes', proDisMar: 'Disponible martes', proDisMie: 'Disponible miércoles',
 		proDisJue: 'Disponible jueves', proDisVie: 'Disponible viernes', proDisSab: 'Disponible sábado', proDisDom: 'Disponible domingo',
 		proUbi: 'Ubicación',
@@ -112,9 +123,9 @@ export class Productos {
 	columnas: string[] = [ 'empId', 'proId', 'proIdHis', 'proTipMov', 'proCauMov',
 		'proTipPro', 'proNom', 'proDes',
 		'proCat', 'proSubCat', 'proMar', 'proMod', 'proPro',
-		'proPreCom', 'proDesCom', 'proIvaCom', 'proTotCom', 'proPreComEst', 'proPreVen', 'proPreVenIva', 'proPreDes', 'proPreIva', 'proPreFin',
+		'proPreCom', 'proDesCom', 'proIvaCom', 'proTotCom', 'proPreComEst', 'proPreVen', 'proPreVenIva', 'proPreDes', 'proPreIva', 'proPreFin', ...CAMPOS_PRECIOS_TAMANO,
 		'proStoAct', 'proStoMin', 'proUniMed', 'proConSto',
-		'proObs', 'proDurMin', 'proDisLun', 'proDisMar', 'proDisMie', 'proDisJue', 'proDisVie', 'proDisSab', 'proDisDom',
+		'proObs', 'proDurMin', 'proOrdCat', 'proMaxCmpAdi', 'proCmpAdiIncl', 'proDisLun', 'proDisMar', 'proDisMie', 'proDisJue', 'proDisVie', 'proDisSab', 'proDisDom',
 		'proUbi', 'proFilMal', 'proColMal',
 		'proUsuMov', 'proFecMov','proAct'
 
@@ -126,9 +137,17 @@ export class Productos {
 	tiposProducto: TipoArticulo[] = [];
 	proveedoresRelacionados: OpcionEmpresa[] = [];
 	componentesDisponibles: Componente[] = [];
-	columnasComponentes = ['cmpId','prcCan','accion'];
-	titulosComponentes = {cmpId:'Componente',prcCan:'Cantidad',accion:'Acción'};
+	columnasComponentes = ['cmpId','cmpPreAdi','prcCan','importeComponente','accion'];
+	titulosComponentes = {cmpId:'Componente',cmpPreAdi:'Precio componente sin IVA',prcCan:'Cantidad',importeComponente:'Total componente',accion:'Acción'};
 	get opcionesComponentes(){return this.componentesDisponibles.filter(c=>c.cmpTipMov!=='B'&&Number(c.empId)===Number(this.producto.empId)).map(c=>({...c,etiqueta:`${c.cmpTip.replace('_',' ')} · ${c.cmpNom}`}));}
+	precioComponente(cmpId: number | null): number { return Number(this.componentesDisponibles.find(c => Number(c.cmpId) === Number(cmpId))?.cmpPreAdi ?? 0); }
+	importeComponente(cmpId: number | null, cantidad: number): number { return Number((this.precioComponente(cmpId) * Number(cantidad || 0)).toFixed(2)); }
+	actualizarPrecioCompraDesdeComponentes(): void {
+		const lineas = this.producto.componentes ?? [];
+		if (!lineas.length || lineas.some(linea => !linea.cmpId || !Number.isFinite(Number(linea.prcCan)) || Number(linea.prcCan) <= 0)) { avisarAplicacion('Revise los componentes y sus cantidades antes de actualizar el precio de compra.'); return; }
+		this.producto.proPreCom = Number(lineas.reduce((total, linea) => total + this.importeComponente(linea.cmpId, linea.prcCan), 0).toFixed(2));
+		this.precioCompraCambiado();
+	}
 	
 	// Guarda el registro seleccionado de la tabla
 	productoSeleccionado: Producto | null = null;
@@ -333,6 +352,13 @@ export class Productos {
 			proPreDes: this.productoSeleccionado.proPreDes,
 			proPreIva: this.productoSeleccionado.proPreIva,
 			proPreFin: this.productoSeleccionado.proPreFin,
+			proPrePorcion: this.productoSeleccionado.proPrePorcion ?? null,
+			proPreMedia: this.productoSeleccionado.proPreMedia ?? null,
+			proPreEntera: this.productoSeleccionado.proPreEntera ?? null,
+			proPrePequena: this.productoSeleccionado.proPrePequena ?? null,
+			proPreMediana: this.productoSeleccionado.proPreMediana ?? null,
+			proPreGrande: this.productoSeleccionado.proPreGrande ?? null,
+			proPreXl: this.productoSeleccionado.proPreXl ?? null,
 			
 			proStoAct: this.productoSeleccionado.proStoAct,
 			proStoMin: this.productoSeleccionado.proStoMin,
@@ -342,6 +368,9 @@ export class Productos {
 			proObs: this.productoSeleccionado.proObs,
 			proDurMin: this.productoSeleccionado.proDurMin || 0,
 			proVisCat: this.productoSeleccionado.proVisCat || false,
+			proOrdCat: this.productoSeleccionado.proOrdCat ?? null,
+			proMaxCmpAdi: this.productoSeleccionado.proMaxCmpAdi ?? null,
+			proCmpAdiIncl: this.productoSeleccionado.proCmpAdiIncl ?? null,
 			proNov: this.productoSeleccionado.proNov || false,
 			proMejPre: this.productoSeleccionado.proMejPre || false,
 			proOut: this.productoSeleccionado.proOut || false,
@@ -475,40 +504,12 @@ export class Productos {
 	
 	// Comprueba que los campos obligatorios están informados
 	private validarObligatorios(): boolean {
-
-		// Comprueba los campos obligatorios
-		if (
-			!this.producto.proTipPro ||
-			!this.producto.proNom ||
-			!this.producto.proCat ||
-			!this.producto.proMar ||
-			!this.producto.proPreCom ||
-			!this.producto.proPreVen ||
-			this.producto.proIvaCom == null ||
-			this.producto.proPreIva == null ||
-			this.producto.proDesCom == null
-		) {
-
-			// Muestra el mensaje
-			avisarAplicacion('Debe rellenar todos los campos obligatorios.');
-
-			// Indica que el formulario no es válido
-			return false;
-
-		}
-
-		// Indica que el formulario es válido
-		if (Number(this.producto.proPreCom) <= 0 || Number(this.producto.proPreVen) <= 0 ||
-			Number(this.producto.proIvaCom) < 0 || Number(this.producto.proIvaCom) > 100 ||
-			Number(this.producto.proPreIva) < 0 || Number(this.producto.proPreIva) > 100 ||
-			Number(this.producto.proPreDes || 0) < 0 || Number(this.producto.proPreDes || 0) > 100 ||
-			Number(this.producto.proDesCom || 0) < 0 || Number(this.producto.proDesCom || 0) > 100) {
-			avisarAplicacion('Revise los importes, los tipos de IVA y el descuento.');
-			return false;
-		}
-		return true;
-
-	}
+        const error=errorFormularioProducto(this.producto);
+        if(!error)return true;
+        avisarAplicacion(error);
+        enfocarPrimerCampoInvalido(this.formularioProducto?.nativeElement);
+        return false;
+    }
 
 	// Este método guarda el contenido del formulario en base de datos
 	guardar() {
@@ -541,7 +542,7 @@ export class Productos {
 			proPro: this.producto.proPro,
 			
 			proPreCom: this.producto.proPreCom,
-			proDesCom: this.producto.proDesCom,
+			proDesCom: Number(this.producto.proDesCom ?? 0),
 			proIvaCom: this.producto.proIvaCom,
 			proTotCom: this.producto.proTotCom,
 			proPreComEst: this.producto.proPreComEst,
@@ -549,6 +550,13 @@ export class Productos {
 			proPreDes: this.producto.proPreDes,
 			proPreIva: this.producto.proPreIva,
 			proPreFin: this.producto.proPreFin,
+			proPrePorcion: this.producto.proPrePorcion ?? null,
+			proPreMedia: this.producto.proPreMedia ?? null,
+			proPreEntera: this.producto.proPreEntera ?? null,
+			proPrePequena: this.producto.proPrePequena ?? null,
+			proPreMediana: this.producto.proPreMediana ?? null,
+			proPreGrande: this.producto.proPreGrande ?? null,
+			proPreXl: this.producto.proPreXl ?? null,
 			
 			proStoAct: this.producto.proStoAct,
 			proStoMin: this.producto.proStoMin,
@@ -558,6 +566,9 @@ export class Productos {
 			proObs: this.producto.proObs,
 			proDurMin: this.producto.proDurMin || 0,
 			proVisCat: this.producto.proVisCat || false,
+			proOrdCat: this.producto.proOrdCat ?? null,
+			proMaxCmpAdi: this.producto.proMaxCmpAdi ?? null,
+			proCmpAdiIncl: this.producto.proCmpAdiIncl ?? null,
 			proNov: this.producto.proNov || false,
 			proMejPre: this.producto.proMejPre || false,
 			proOut: this.producto.proOut || false,
@@ -592,6 +603,7 @@ export class Productos {
 	    error: (error: any) => {
 
 	      console.error(error);
+          avisarAplicacion(mensajeErrorApi(error, 'No se pudo guardar el producto.')); 
 
 	    }
 
@@ -629,7 +641,7 @@ export class Productos {
 			proPro: this.producto.proPro,
 
 			proPreCom: this.producto.proPreCom,
-			proDesCom: this.producto.proDesCom,
+			proDesCom: Number(this.producto.proDesCom ?? 0),
 			proIvaCom: this.producto.proIvaCom,
 			proTotCom: this.producto.proTotCom,
 			proPreComEst: this.producto.proPreComEst,
@@ -637,6 +649,13 @@ export class Productos {
 			proPreDes: this.producto.proPreDes,
 			proPreIva: this.producto.proPreIva,
 			proPreFin: this.producto.proPreFin,
+			proPrePorcion: this.producto.proPrePorcion ?? null,
+			proPreMedia: this.producto.proPreMedia ?? null,
+			proPreEntera: this.producto.proPreEntera ?? null,
+			proPrePequena: this.producto.proPrePequena ?? null,
+			proPreMediana: this.producto.proPreMediana ?? null,
+			proPreGrande: this.producto.proPreGrande ?? null,
+			proPreXl: this.producto.proPreXl ?? null,
 
 			proStoAct: this.producto.proStoAct,
 			proStoMin: this.producto.proStoMin,
@@ -646,6 +665,9 @@ export class Productos {
 			proObs: this.producto.proObs,
 			proDurMin: this.producto.proDurMin || 0,
 			proVisCat: this.producto.proVisCat || false,
+			proOrdCat: this.producto.proOrdCat ?? null,
+			proMaxCmpAdi: this.producto.proMaxCmpAdi ?? null,
+			proCmpAdiIncl: this.producto.proCmpAdiIncl ?? null,
 			proNov: this.producto.proNov || false,
 			proMejPre: this.producto.proMejPre || false,
 			proOut: this.producto.proOut || false,
@@ -683,7 +705,7 @@ export class Productos {
 
 				console.error(error);
 
-				avisarAplicacion('Error al actualizar producto.');
+				avisarAplicacion(mensajeErrorApi(error, 'No se pudo actualizar el producto.'));
 
 			}
 
@@ -728,6 +750,13 @@ export class Productos {
 		proPreDes: 0,
 		proPreIva: 0,
 		proPreFin: 0,
+            proPrePorcion: null,
+            proPreMedia: null,
+            proPreEntera: null,
+            proPrePequena: null,
+            proPreMediana: null,
+            proPreGrande: null,
+            proPreXl: null,
 		
 		proStoAct: 0,
 		proStoMin: 0,
@@ -737,6 +766,9 @@ export class Productos {
 		proObs: '',
 		proDurMin: 0,
 		proVisCat: true,
+		proOrdCat: null,
+		proMaxCmpAdi: null,
+		proCmpAdiIncl: null,
 		proNov: false,
 		proMejPre: false,
 		proOut: false,
