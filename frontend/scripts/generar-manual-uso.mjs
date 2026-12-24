@@ -207,7 +207,7 @@ const descripcionesAccion=[
   [/^entrada$/i,'Abre el formulario para registrar una entrada de stock del artículo seleccionado con su causa.'],
   [/^salida$/i,'Abre el formulario para registrar una salida de stock del artículo seleccionado con su causa.'],
   [/^recuento$/i,'Abre el formulario para indicar el stock contado; la diferencia se registra como recuento.'],
-  [/siguienteConjunto|^ver (componentes|movimientos|productos)$/i,'Cambia la tabla visible entre productos, componentes y movimientos de inventario.'],
+  [/^(productos|componentes|movimientos|empleados|maquinaria)$/i,'Muestra y consulta la tabla indicada; el botón de la tabla visible aparece marcado. Consultar actualiza esa misma tabla.'],
  [/^árbol$/i,'Muestra los registros organizados en una jerarquía.'],
  [/^mapa$/i,'Muestra los registros situados en el mapa.'],
  [/^agenda$/i,'Abre el calendario de reservas o tareas del registro seleccionado.'],
@@ -231,7 +231,7 @@ const descripcionesAccion=[
  [/^preparar devolución/i,'Abre el formulario para solicitar una devolución.'],
  [/^quitar filtro/i,'Retira el filtro aplicado y recupera la consulta habitual.'],
  [/^cerrar$/i,'Cierra esta vista y vuelve al punto de origen cuando corresponde.'],
- [/^exportar$/i,'Descarga los datos de la tabla cuando esta opción está disponible.'],
+ [/^exportar$/i,'Descarga una hoja de cálculo con las columnas visibles, sus títulos y los registros filtrados.'],
  [/^importar$/i,'Inicia la carga de datos cuando esta opción está disponible.'],
 ];
 const explicarAccion=nombre=>descripcionesAccion.find(([patron])=>patron.test(nombre))?.[1]||`Ejecuta «${nombre}» sobre la selección o los datos visibles, según la pantalla y sus permisos.`;
@@ -319,7 +319,7 @@ for(const ruta of rutas){
     ?tablaInteracciones.map(([nombre,descripcion])=>`- **${nombre}:** ${descripcion}`).join('\n')
     :'- **Consultar filas y columnas:** revise los datos mostrados; los demás controles se indican en las acciones de esta ventana.')+'\n';
    if(tablas.some(n=>atributo(n,'[permitirimportar]')==='true'||n.attrs?.some(a=>a.name==='permitirimportar')))markdown+='- **Importar:** use Importar para cargar registros desde el formato admitido por la pantalla.\n';
-   if(tablas.some(n=>atributo(n,'[permitirexportar]')==='true'||n.attrs?.some(a=>a.name==='permitirexportar')))markdown+='- **Exportar:** use Exportar para descargar los registros de la consulta.\n';
+   if(tablas.some(n=>atributo(n,'[permitirexportar]')!=='false'))markdown+='- **Exportar:** descarga una hoja de cálculo (CSV) con las columnas visibles, sus títulos y los registros filtrados.\n';
   }
   if(['formulario','movimiento','configuracion','qr','nueva','mensajeEntrada','detalle','sesion','capacidades'].includes(vista)){
    for(const grupo of grupos)markdown+=`\n## ${grupo.grupo}\n\n`+grupo.items.map(x=>`- **${x.nombre}:** ${x.descripcion}`).join('\n')+'\n';

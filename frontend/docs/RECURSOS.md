@@ -8,7 +8,7 @@ Registro admite Empleado y Maquinaria. Un empleado obliga a seleccionar una Pers
 
 Gestión cambia operatividad y capacidades. Estas se generan desde tipos activos de producto y servicio y muestran su origen. Los empleados activos disponen además de Agenda, con horario semanal, excepciones, reservas, reprogramaciones y control de solapamientos. La agenda se identifica por el recurso Empleado y no por la Persona vinculada.
 
-Gestión aplica el ciclo versionado común `A/M/B`: permite Ver, Baja, Reactivar, Histórico y Deshacer. Las bajas se ocultan en la consulta general y la tabla muestra el aviso para recuperarlas filtrando `Tipo Movimiento` por `B`. Capacidades y Agenda solo se ofrecen sobre la versión vigente que no esté de baja. Los cambios de operatividad generan también una versión `M`.
+Gestión ofrece los botones naranjas Empleados y Maquinaria, uno por tabla; cada uno muestra su tabla (y la consulta si aún no hay datos) y queda resaltado (FE-DIR-011). Aplica el ciclo versionado común `A/M/B`: permite Ver, Baja, Reactivar, Histórico y Deshacer. Las bajas se ocultan en la consulta general y la tabla muestra el aviso para recuperarlas filtrando `Tipo Movimiento` por `B`. Capacidades y Agenda solo se ofrecen sobre la versión vigente que no esté de baja. Los cambios de operatividad generan también una versión `M`.
 
 Registro se limita al CRUD del maestro: Consultar, Insertar, Ver/Modificar y Eliminar. Baja, Reactivar, Histórico, Capacidades y Agenda pertenecen exclusivamente a Gestión.
 

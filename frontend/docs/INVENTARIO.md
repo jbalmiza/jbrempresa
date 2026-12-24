@@ -8,14 +8,14 @@ Productos › Gestión de Productos › **Gestión de Inventario** (ruta `produc
 
 ## Tablas
 
-Una sola tabla visible. El primer botón cambia el conjunto: **Ver componentes**, **Ver movimientos** y **Ver productos**. Como el resto de tablas, se carga al pulsar Consultar.
+Una sola tabla visible, elegida con los botones naranjas **Productos**, **Componentes** y **Movimientos**. Cada botón carga directamente su tabla y queda resaltado; Consultar actualiza la tabla visible (FE-DIR-011).
 
-- **TABLA DE GESTIÓN DE INVENTARIO DE PRODUCTOS / DE COMPONENTES:** artículos con Control Stock activo. Muestra Id Empresa, Id Artículo, Nombre, Tipo, Categoría, Unidad Medida, Ubicación, Stock Actual, Stock Mínimo y Estado (Correcto, Stock bajo, Agotado). Clase, Id Histórico y los datos de movimiento del maestro están declarados y ocultos inicialmente.
-- **MOVIMIENTOS DE INVENTARIO:** todos los movimientos de la empresa: fecha, clase, artículo, tipo, causa, cantidad, stock anterior y posterior, documento, observaciones y usuario. El código de causa y la referencia técnica del documento quedan ocultos inicialmente.
+- **TABLA DE GESTIÓN DE INVENTARIO DE PRODUCTOS / DE COMPONENTES:** artículos con Control Stock activo. Muestra Id Empresa, Id Artículo, Nombre, Stock Actual, Unidad Medida, Stock Mínimo y Estado (Correcto, Stock bajo, Agotado) en las primeras columnas, seguidos de Tipo, Categoría y Ubicación. Clase, Id Histórico y los datos de movimiento del maestro están declarados y ocultos inicialmente.
+- **MOVIMIENTOS DE INVENTARIO:** todos los movimientos de la empresa: fecha, artículo, tipo, cantidad, stock resultante y causa en las primeras columnas, seguidos de clase, stock anterior, documento, observaciones y usuario. El código de causa y la referencia técnica del documento quedan ocultos inicialmente.
 
 ## Acciones
 
-Orden: cambio de tabla, Consultar, Ver, Entrada, Salida, Recuento, Histórico y Volver. Entrada, Salida y Recuento no se ofrecen para artículos dados de baja.
+Orden: Productos, Componentes, Movimientos, Consultar, Ver, Entrada, Salida, Recuento, Histórico y Volver. Entrada, Salida y Recuento no se ofrecen para artículos dados de baja.
 
 - **Entrada / Salida:** formulario con Datos Identificación (Id Empresa, Id Producto o Componente, Id Histórico), Datos Artículo (informativos), Datos Operación (Cantidad y Causa obligatorias, Observaciones, Stock resultante) y Datos Movimiento. La causa se elige entre las admitidas para la operación. Los productos solo admiten cantidades enteras y los componentes hasta cuatro decimales. Una salida que deja stock negativo se avisa y no se envía.
 - **Recuento:** el campo Stock contado parte del stock actual; al guardar se registra la diferencia como movimiento de recuento.

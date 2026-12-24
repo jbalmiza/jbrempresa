@@ -5,7 +5,9 @@
 <label class="titulo">GESTIÓN DE INVENTARIO</label>
 
 <div barraAcciones *ngIf="vista === 'tabla'" class="toolbar">
-	<button class="boton" (click)="cambiarConjunto()">{{ siguienteConjunto }}</button>
+	<button class="boton boton-accion accion-tabla" [attr.aria-pressed]="conjunto === 'PRODUCTO'" (click)="mostrarConjunto('PRODUCTO')">Productos</button>
+	<button class="boton boton-accion accion-tabla" [attr.aria-pressed]="conjunto === 'COMPONENTE'" (click)="mostrarConjunto('COMPONENTE')">Componentes</button>
+	<button class="boton boton-accion accion-tabla" [attr.aria-pressed]="conjunto === 'MOVIMIENTOS'" (click)="mostrarConjunto('MOVIMIENTOS')">Movimientos</button>
 	<button class="boton boton-accion accion-consultar" (click)="consultar()">Consultar</button>
 	<button *ngIf="!esMovimientos && seleccionado" class="boton boton-accion accion-ver" (click)="ver()">Ver</button>
 	<button *ngIf="!esMovimientos && seleccionado && seleccionado.tipMov !== 'B'" class="boton" (click)="entrada()">Entrada</button>

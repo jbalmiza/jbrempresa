@@ -1,7 +1,8 @@
 <supbar></supbar><div class="menu"><sidebar modulo="recursos"></sidebar><div class="pagina">
 <label class="titulo">{{gestion?'GESTIÓN DE RECURSOS':'REGISTRO DE RECURSOS'}}</label>
 <div barraAcciones *ngIf="vista!=='historico'" class="toolbar">
- <button *ngIf="gestion&&vista==='tabla'" class="boton boton-accion accion-vista" (click)="alternarTablaGestion()">{{tipoTablaGestion==='EMPLEADO'?'Maquinaria':'Empleados'}}</button>
+ <button *ngIf="gestion&&vista==='tabla'" class="boton boton-accion accion-tabla" [attr.aria-pressed]="!todosTipos&&tipoTablaGestion==='EMPLEADO'" (click)="mostrarTablaGestion('EMPLEADO')">Empleados</button>
+ <button *ngIf="gestion&&vista==='tabla'" class="boton boton-accion accion-tabla" [attr.aria-pressed]="!todosTipos&&tipoTablaGestion==='MAQUINARIA'" (click)="mostrarTablaGestion('MAQUINARIA')">Maquinaria</button>
  <button *ngIf="gestion && filtroResumen && vista==='tabla'" class="boton boton-accion accion-consultar" (click)="limpiarResumen()">Quitar filtro del resumen</button>
  <button class="boton boton-accion accion-consultar" (click)="cargar()">Consultar</button>
  <button *ngIf="!gestion" class="boton boton-accion accion-insertar" (click)="insertar()">Insertar</button>

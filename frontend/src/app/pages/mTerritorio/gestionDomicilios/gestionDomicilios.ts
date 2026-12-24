@@ -24,7 +24,6 @@ import { FechasUtil } from '../../../shared/utils/fechas.util';
 import { Domicilio } from '../../../interfaces/domicilio.interface';
 
 import { DomicilioService } from '../../../services/domicilio.service';
-import { PdfService } from '../../../services/pdf.service';
 import { CatalogoTerritorialService } from '../../../services/catalogo-territorial.service';
 import { Via, CodigoPostal, Municipio, Provincia } from '../../../interfaces/catalogo-territorial.interface';
 
@@ -117,7 +116,6 @@ export class GestionDomicilios {
 		
 		private readonly router: Router, 
 		private domicilioService: DomicilioService,
-		private pdfService: PdfService,
 		private catalogoTerritorial: CatalogoTerritorialService
 	
 	) { this.cargarCatalogosTerritoriales(); }
@@ -377,31 +375,6 @@ export class GestionDomicilios {
 
 	}
 	
-	// Exporta los datos visibles de la tabla a un PDF.
-	exportar() {
-
-	    // Llama al servicio PDF.
-	    this.pdfService.exportar(
-
-	        // Nombre del fichero.
-	        'domicilios.pdf',
-
-			// Título del documento.
-			'Listado de domicilios',
-
-	        // Columnas de la tabla.
-	        this.columnas,
-
-	        // Registros filtrados actualmente visibles.
-	        this.tabla.datosFiltrados,
-			
-			'assets/logos/logo-greensaas.png',
-
-			'assets/logos/logo-jbrempresa.png'
-
-	    );
-
-	}
 	
 	// Comprueba que los campos obligatorios están informados
 	private validarObligatorios(): boolean {

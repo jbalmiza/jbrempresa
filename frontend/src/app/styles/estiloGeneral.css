@@ -592,6 +592,9 @@
   cursor: pointer;
 }
 .accion-vista{border-color:#b9a7e8!important;background:#eee9fb!important;color:#563b91!important}
+/* Botones de tablas alternativas de una ventana (FE-DIR-011): naranja suave; el de la tabla visible, resaltado. */
+.accion-tabla{color:#9a3412!important;background:#ffedd5!important;border-color:#fdba74!important;--icono:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='black' d='M3 4h18v16H3zm2 2v3h14V6zm0 5v3h6v-3zm8 0v3h6v-3zm-8 5v2h6v-2zm8 0v2h6v-2z'/%3E%3C/svg%3E")}
+.accion-tabla[aria-pressed="true"]{color:#7c2d12!important;background:#fed7aa!important;border-color:#fb923c!important;font-weight:600}
 
 .seleccion-promocion{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.seleccion-promocion button{padding:5px 9px;border:1px solid #9db7d7;border-radius:16px;background:#edf5ff;color:#173b68;cursor:pointer}
 .accion-imprimir{color:#334155;background:#e2e8f0;border-color:#94a3b8;--icono:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='black' d='M6 2h12v5H6zm12 16h4V8H2v10h4v4h12zm-2 2H8v-6h8zm2-9h2v2h-2z'/%3E%3C/svg%3E")}

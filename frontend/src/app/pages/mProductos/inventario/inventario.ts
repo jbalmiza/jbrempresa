@@ -53,13 +53,14 @@ export class Inventario {
   mostrarObligatorios = false;
   usuario = localStorage.getItem('usuario') || '';
 
-  columnasArticulos = ['empId', 'clase', 'artId', 'artIdHis', 'nombre', 'tipo', 'categoria', 'unidad', 'ubicacion',
-    'stockActual', 'stockMinimo', 'estadoDes', 'tipMov', 'cauMov', 'usuMov', 'fecMov', 'act'];
+  // Stock y estado van junto al nombre para verse sin desplazar la tabla.
+  columnasArticulos = ['empId', 'clase', 'artId', 'artIdHis', 'nombre', 'stockActual', 'unidad', 'stockMinimo', 'estadoDes', 'tipo', 'categoria', 'ubicacion',
+    'tipMov', 'cauMov', 'usuMov', 'fecMov', 'act'];
   titulosArticulos = { empId: 'Id Empresa', clase: 'Clase', artId: 'Id Artículo', artIdHis: 'Id Histórico', nombre: 'Nombre', tipo: 'Tipo',
     categoria: 'Categoría', unidad: 'Unidad Medida', ubicacion: 'Ubicación', stockActual: 'Stock Actual', stockMinimo: 'Stock Mínimo',
     estadoDes: 'Estado', tipMov: 'Tipo Movimiento', cauMov: 'Causa Movimiento', usuMov: 'Usuario', fecMov: 'Fecha', act: 'Activo' };
-  columnasMovimientos = ['empId', 'mviId', 'mviFecMov', 'claseDes', 'mviArtId', 'mviArtNom', 'mviTip', 'mviCau', 'causaDes', 'mviCan',
-    'mviStoAnt', 'mviStoPos', 'mviDocTip', 'mviDocId', 'mviDocNum', 'mviObs', 'mviUsuMov'];
+  columnasMovimientos = ['empId', 'mviId', 'mviFecMov', 'mviArtNom', 'mviTip', 'mviCan', 'mviStoPos', 'causaDes', 'claseDes', 'mviArtId', 'mviCau',
+    'mviStoAnt', 'mviDocTip', 'mviDocId', 'mviDocNum', 'mviObs', 'mviUsuMov'];
   titulosMovimientos = { empId: 'Id Empresa', mviId: 'Id Movimiento', mviFecMov: 'Fecha', claseDes: 'Clase', mviArtId: 'Id Artículo',
     mviArtNom: 'Artículo', mviTip: 'Tipo', mviCau: 'Código causa', causaDes: 'Causa', mviCan: 'Cantidad', mviStoAnt: 'Stock anterior',
     mviStoPos: 'Stock posterior', mviDocTip: 'Tipo documento', mviDocId: 'Id Documento', mviDocNum: 'Documento', mviObs: 'Observaciones', mviUsuMov: 'Usuario' };
@@ -70,7 +71,6 @@ export class Inventario {
   get claseActual(): ClaseInventario { return this.conjunto === 'COMPONENTE' ? 'COMPONENTE' : 'PRODUCTO'; }
   get etiquetaArticulo(): string { return this.seleccionado?.clase === 'COMPONENTE' ? 'Componente' : 'Producto'; }
   get tituloTabla(): string { return this.esMovimientos ? 'MOVIMIENTOS DE INVENTARIO' : `TABLA DE GESTIÓN DE INVENTARIO DE ${NOMBRES[this.conjunto]}`; }
-  get siguienteConjunto(): string { return { PRODUCTO: 'Ver componentes', COMPONENTE: 'Ver movimientos', MOVIMIENTOS: 'Ver productos' }[this.conjunto]; }
   get causasOperacion(): string[] { return this.operacion && this.operacion !== 'RECUENTO' ? CAUSAS_OPERACION[this.operacion] : []; }
   get esEntero(): boolean { return this.seleccionado?.clase === 'PRODUCTO'; }
   get tipoMovimiento(): string {
@@ -85,12 +85,12 @@ export class Inventario {
   }
   causaTexto(codigo: string): string { return CAUSAS[codigo] || codigo; }
 
-  cambiarConjunto(): void {
-    this.conjunto = this.conjunto === 'PRODUCTO' ? 'COMPONENTE' : this.conjunto === 'COMPONENTE' ? 'MOVIMIENTOS' : 'PRODUCTO';
-    this.vista = 'tabla';
-    this.seleccionado = null;
+  // Cada botón de tabla muestra y consulta su conjunto; Consultar refresca la tabla visible.
+  mostrarConjunto(conjunto: Conjunto): void {
+    this.conjunto = conjunto;
     this.articulos = [];
     this.movimientos = [];
+    this.consultar();
   }
 
   consultar(): void {

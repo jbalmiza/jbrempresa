@@ -37,7 +37,6 @@ import { FormsModule } from '@angular/forms';
 
 import { ProductoService } from '../../../services/producto.service';
 import { TipoArticulo, TipoArticuloService } from '../../../services/tipo-articulo.service';
-import { PdfService } from '../../../services/pdf.service';
 import { EmpresaRelacionService } from '../../../services/empresa-relacion.service';
 import { OpcionEmpresa } from '../../../interfaces/empresa-relacion.interface';
 
@@ -157,7 +156,6 @@ export class Productos {
 		
 	  private readonly router: Router,
 	  private productoService: ProductoService,
-	  private pdfService: PdfService,
 	  private tipoArticuloService: TipoArticuloService,
 	  private relacionesEmpresa: EmpresaRelacionService,
 	  private parametros: ParametroService,
@@ -476,31 +474,6 @@ export class Productos {
 
 	}
 	
-	// Exporta los datos visibles de la tabla a un PDF.
-	exportar() {
-
-	    // Llama al servicio PDF.
-	    this.pdfService.exportar(
-
-	        // Nombre del fichero.
-	        'productos.pdf',
-			
-			// Título del documento.
-			'Listado de productos',
-
-	        // Columnas de la tabla.
-	        this.columnas,
-
-	        // Registros filtrados actualmente visibles.
-	        this.tabla.datosFiltrados,
-			
-			'assets/logos/logo-greensaas.png',
-
-			'assets/logos/logo-jbrempresa.png'
-
-	    );
-
-	}
 	
 	// Comprueba que los campos obligatorios están informados
 	private validarObligatorios(): boolean {

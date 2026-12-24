@@ -28,7 +28,6 @@ import { FormsModule } from '@angular/forms';
 import { MovimientoUsuario, UsuarioService } from '../../../services/usuario.service';
 import { PersonaService } from '../../../services/persona.service';
 import { PerfilService } from '../../../services/perfil.service';
-import { PdfService } from '../../../services/pdf.service';
 
 import { ViewChild } from '@angular/core';
 import { finalize } from 'rxjs';
@@ -120,7 +119,6 @@ export class Usuarios {
 		private usuarioService: UsuarioService,
 		private personaService: PersonaService,
 		private perfilService: PerfilService,
-		private pdfService: PdfService,
 		private readonly changeDetectorRef: ChangeDetectorRef
 		
 	) {this.gestion=!!route.snapshot.data['gestion'];}
@@ -366,31 +364,6 @@ export class Usuarios {
 
 	}
 	
-	// Exporta los datos visibles de la tabla a un PDF.
-	exportar() {
-
-	    // Llama al servicio PDF.
-	    this.pdfService.exportar(
-
-	        // Nombre del fichero.
-	        'usuarios.pdf',
-			
-			// Título del documento.
-			'Listado de usuarios',
-
-	        // Columnas de la tabla.
-	        this.columnas,
-
-	        // Registros filtrados actualmente visibles.
-	        this.tabla.datosFiltrados,
-			
-			'assets/logos/logo-greensaas.png',
-
-			'assets/logos/logo-jbrempresa.png'
-
-	    );
-
-	}
 	
 	// Comprueba que los campos obligatorios están informados
 	private validarObligatorios(): boolean {

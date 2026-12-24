@@ -25,7 +25,6 @@ import { FormsModule } from '@angular/forms';
 
 import { PersonaService } from '../../../services/persona.service';
 import { DomicilioService } from '../../../services/domicilio.service';
-import { PdfService } from '../../../services/pdf.service';
 
 import { ViewChild } from '@angular/core';
 
@@ -138,8 +137,6 @@ export class Personas {
 	  private readonly route: ActivatedRoute,
 	  private personaService: PersonaService,
 	  private domicilioService: DomicilioService,
-	  private pdfService: PdfService
-	  
 	) {}
 
 	mapa() { this.vistaActiva = 'mapa'; }
@@ -456,31 +453,6 @@ export class Personas {
 
 	}
 	
-	// Exporta los datos visibles de la tabla a un PDF.
-	exportar() {
-
-	    // Llama al servicio PDF.
-	    this.pdfService.exportar(
-
-	        // Nombre del fichero.
-	        'personas.pdf',
-			
-			// Título del documento.
-			'Listado de personas',
-
-	        // Columnas de la tabla.
-	        this.columnas,
-
-	        // Registros filtrados actualmente visibles.
-	        this.tabla.datosFiltrados,
-			
-			'assets/logos/logo-greensaas.png',
-
-			'assets/logos/logo-jbrempresa.png'
-
-	    );
-
-	}
 	
 	// Comprueba que los campos obligatorios están informados
 	private validarObligatorios(): boolean {

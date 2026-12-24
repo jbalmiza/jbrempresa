@@ -255,7 +255,6 @@
       <tabla
         [titulo]="registroEmpleado ? (modoGestion ? 'TABLA DE GESTIÓN DE VENTAS' : 'TABLA DE REGISTRO DE VENTAS') : 'TABLA DE ' + (modoGestion ? 'GESTIÓN' : 'REGISTRO') + ' DE ' + nombre + (filtroResumen==='pendientes'?' POR TRAMITAR':filtroResumen==='activos'?' ACTIVOS':'')"
         [permitirImportar]="!registroEmpleado"
-        [permitirExportar]="true"
         [columnas]="columnas"
         [titulosColumnas]="titulos"
         [columnasOcultasPorDefecto]="esCompra ? ['proveedorEmpresaId','pedidoVentaId','version'] : []"

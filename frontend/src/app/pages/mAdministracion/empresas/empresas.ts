@@ -28,7 +28,6 @@ import { FormsModule } from '@angular/forms';
 
 import { EmpresaService, MovimientoEmpresa } from '../../../services/empresa.service';
 import { DomicilioService } from '../../../services/domicilio.service';
-import { PdfService } from '../../../services/pdf.service';
 
 import { ViewChild } from '@angular/core';
 
@@ -105,7 +104,6 @@ export class Empresas {
 		private readonly router: Router, 
 		route: ActivatedRoute,
 		private empresaService: EmpresaService,
-		private pdfService: PdfService,
 		private domicilioService: DomicilioService
 		
 	) { this.gestion = !!route.snapshot.data['gestion']; this.domicilioService.obtenerDomicilios().subscribe({next: datos => {this.domicilios = datos; this.datos = this.enriquecerEmpresas(this.datos);}}); }
@@ -302,31 +300,6 @@ export class Empresas {
 
 	}
 	
-	// Exporta los datos visibles de la tabla a un PDF.
-	exportar() {
-
-	    // Llama al servicio PDF.
-	    this.pdfService.exportar(
-
-	        // Nombre del fichero.
-	        'empresas.pdf',
-			
-			// Título del documento.
-			'Listado de empresas',
-
-	        // Columnas de la tabla.
-	        this.columnas,
-
-	        // Registros filtrados actualmente visibles.
-	        this.tabla.datosFiltrados,
-			
-			'assets/logos/logo-greensaas.png',
-			
-			'assets/logos/logo-jbrempresa.png'
-
-	    );
-
-	}
 	
 	// Comprueba que los campos obligatorios están informados
 	private validarObligatorios(): boolean {

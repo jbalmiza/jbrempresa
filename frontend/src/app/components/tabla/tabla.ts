@@ -37,7 +37,8 @@ export class Tabla implements OnChanges {
   @Input() claveConfiguracion = '';
   @Input() titulo = '';
   @Input() permitirImportar = false;
-  @Input() permitirExportar = false;
+  // Exportar genera siempre una hoja de cálculo con las columnas visibles, sus títulos y los registros filtrados (FE-DIR-075).
+  @Input() permitirExportar = true;
   /** Muestra también movimientos B. Se usa en las vistas de histórico. */
   @Input() incluirBajas = false;
   /** Permite consultar movimientos de baja mediante el filtro B en pantallas de Gestión. */
@@ -47,7 +48,6 @@ export class Tabla implements OnChanges {
   /** Mantiene visible la empresa en pantallas multempresa, incluso con configuraciones anteriores. */
   @Input() mostrarEmpresa = false;
   @Output() importarSolicitado = new EventEmitter<void>();
-  @Output() exportarSolicitado = new EventEmitter<void>();
   
   // Relación campo → título mostrado en la cabecera de la tabla
   @Input() titulosColumnas: { [key: string]: string } = {};
@@ -418,7 +418,6 @@ export class Tabla implements OnChanges {
   terminarRedimension(){this.redimensionando=null;}
 
   exportarTabla(){
-    if(this.exportarSolicitado.observed){this.exportarSolicitado.emit();return;}
     const columnas=this.columnasVisibles;
     const escapar=(valor:any)=>`"${String(valor??'').replace(/"/g,'""')}"`;
     const lineas=[columnas.map(c=>escapar(this.tituloColumna(c))).join(';'),...this.datosFiltrados.map(f=>columnas.map(c=>escapar(this.valorCelda(f,c))).join(';'))];

@@ -1,5 +1,33 @@
 # Cambios del frontend
 
+## 2026-12-17 — Exportar a hoja de cálculo en todas las tablas
+
+- Decisión del usuario: exportar una tabla genera una hoja de cálculo con títulos de columna, en todas las tablas.
+- El componente común `tabla` activa `Exportar` por defecto y exporta siempre en CSV con las columnas visibles, sus títulos y los registros filtrados. Se retira la salida `exportarSolicitado`.
+- Las nueve pantallas que exportaban a PDF pasan a la exportación común y pierden sus métodos `exportar()`: Empresas, Perfiles, Usuarios, Personas, Registro y Gestión de Productos, Servicios, y Registro y Gestión de Domicilios. Su PDF ponía como cabecera los nombres técnicos de los campos. Se elimina de `PdfService` la exportación de tablas, que queda sin uso; se conserva `generarDocumento` para documentos comerciales.
+- Directiva FE-DIR-075. Actualizados Tablas configurables y el generador del manual, que describe Exportar en todas las tablas.
+- Verificaciones:
+  - Compilación Angular de desarrollo.
+  - Generación y verificación del manual: 270 apartados.
+  - Comprobación documental.
+  - No se ha revisado visualmente en el navegador.
+
+## 2026-12-17 — Stock visible en Gestión de Inventario
+
+- Stock Actual, Unidad Medida, Stock Mínimo y Estado pasan junto al Nombre en las tablas de productos y componentes. En Movimientos se adelantan Cantidad, Stock resultante y Causa.
+- Los botones de tabla seleccionados usan un naranja suave algo más marcado y el texto en negrita, sin colores intensos.
+
+## 2026-12-17 — Un botón de vista por tabla
+
+- Por decisión del usuario, las ventanas con tablas alternativas dejan de usar un único botón que alterna entre ellas. Gestión de Inventario ofrece Productos, Componentes y Movimientos; Gestión de Recursos, Empleados y Maquinaria. Los botones usan el estilo común `accion-tabla` (naranja suave con icono de tabla; la tabla visible se marca con un naranja suave algo más marcado y texto en negrita). Cada botón consulta su tabla al pulsarlo y Consultar la refresca. Contactos sin identificar conserva sus dos filtros de consulta en morado.
+- Revisadas las demás ventanas: no quedan botones que cambien de tabla alternando su texto.
+- FE-DIR-011 actualizada. También se actualizan Gestión de Inventario, Recursos y el generador del manual.
+- Verificaciones:
+  - Compilación Angular de desarrollo.
+  - Generación y verificación del manual: 270 apartados.
+  - Comprobación documental.
+  - No se ha revisado visualmente en el navegador.
+
 ## 2026-12-17 — Gestión de Inventario
 
 - Nueva pantalla Productos › Gestión de Productos › **Gestión de Inventario** (`productos/inventario`).

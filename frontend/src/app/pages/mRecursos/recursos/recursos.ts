@@ -31,7 +31,7 @@ export class Recursos implements OnInit{
  get empleados(){return this.datos.filter(recurso=>recurso.reoTip==='EMPLEADO');}
  get maquinaria(){return this.datos.filter(recurso=>recurso.reoTip==='MAQUINARIA');}
  get datosGestion(){const rs=this.todosTipos?this.datos:this.tipoTablaGestion==='EMPLEADO'?this.empleados:this.maquinaria;return rs.filter(r=>this.filtroResumen==='BAJA'?r.reoTipMov==='B':this.filtroResumen==='ACTIVO'?r.reoTipMov!=='B':this.filtroResumen==='OPERATIVO'?r.reoTipMov!=='B'&&r.reoOpe:true);}
- alternarTablaGestion(){this.todosTipos=false;this.tipoTablaGestion=this.tipoTablaGestion==='EMPLEADO'?'MAQUINARIA':'EMPLEADO';this.seleccion=null;}
+ mostrarTablaGestion(tipo:'EMPLEADO'|'MAQUINARIA'){this.todosTipos=false;this.tipoTablaGestion=tipo;this.seleccion=null;if(!this.datos.length)this.cargar();}
  cargar(){this.vista='tabla';this.seleccion=null;this.api.consultar().subscribe({next:x=>this.datos=this.enriquecer(x),error:e=>this.error(e)});}
  insertar(){this.modo='insertar';this.recurso=this.vacio();this.vista='registro';}
  ver(){if(!this.seleccion)return;this.modo='ver';this.recurso={...this.seleccion};this.vista='registro';}

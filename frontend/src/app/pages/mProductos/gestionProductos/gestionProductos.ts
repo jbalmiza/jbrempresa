@@ -35,7 +35,6 @@ import { FormsModule } from '@angular/forms';
 import { ProductoService } from '../../../services/producto.service';
 import { TipoArticulo, TipoArticuloService } from '../../../services/tipo-articulo.service';
 import { MallaService } from '../../../services/malla.service';
-import { PdfService } from '../../../services/pdf.service';
 import { EmpresaRelacionService } from '../../../services/empresa-relacion.service';
 import { OpcionEmpresa } from '../../../interfaces/empresa-relacion.interface';
 
@@ -153,7 +152,6 @@ export class GestionProductos {
 	  private readonly router: Router,
 	  private productoService: ProductoService,
 	  private mallaService: MallaService,
-	  private pdfService: PdfService,
 	  private tipoArticuloService: TipoArticuloService,
 	  private relacionesEmpresa: EmpresaRelacionService,
 	  private parametros: ParametroService,
@@ -512,31 +510,6 @@ export class GestionProductos {
 
 	}
 	
-	// Exporta los datos visibles de la tabla a un PDF.
-	exportar() {
-
-	    // Llama al servicio PDF.
-	    this.pdfService.exportar(
-
-	        // Nombre del fichero.
-	        'productos.pdf',
-			
-			// Título del documento.
-			'Listado de productos',
-
-	        // Columnas de la tabla.
-	        this.columnas,
-
-	        // Registros filtrados actualmente visibles.
-	        this.tabla.datosFiltrados,
-			
-			'assets/logos/logo-greensaas.png',
-
-			'assets/logos/logo-jbrempresa.png'
-
-	    );
-
-	}
 
 	// Este método guarda el contenido del formulario en base de datos
 	guardar() {

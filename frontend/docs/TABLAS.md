@@ -17,6 +17,10 @@ Las tablas principales identifican el contexto en su título: `TABLA DE REGISTRO
 
 El aviso para consultar movimientos de baja no aparece por la mera presencia de `Tipo Movimiento`: cada pantalla de Gestión que lo necesita lo activa con `mostrarAvisoBajas`. La tabla permite desactivar la consulta de bajas por filtro con `consultarBajas="false"`, como hace Registro de Avisos y Alertas; de este modo un filtro por `B` tampoco muestra bajas en Registro.
 
+## Exportar
+
+Todas las tablas de la aplicación muestran el botón `Exportar` en su barra. Descarga una hoja de cálculo CSV (separador `;`, UTF-8 con BOM, que Excel abre directamente) con las columnas visibles en el orden configurado, sus títulos de cabecera y los registros que superan los filtros actuales. El fichero toma el nombre del título de la tabla. Una tabla concreta solo puede ocultar el botón con `[permitirExportar]="false"`; las pantallas no definen exportaciones propias. Directiva FE-DIR-075.
+
 ## Visibilidad predeterminada
 
 Las siguientes columnas técnicas comienzan ocultas en todas las tablas:
