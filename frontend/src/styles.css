@@ -22,3 +22,24 @@ supbar:has(avisosVentana .avisos-ventana article:not([hidden])) + .menu > .pagin
 supbar:has(avisosVentana .avisos-ventana article:not([hidden])) + .layout > .content {
   margin-top: 26px;
 }
+
+/* Campos obligatorios pendientes (FE-DIR-058). Sin textos bajo el campo: el control toma un rojo suave hasta que se rellena y
+   el aviso se presenta en el sistema común de diálogos. Es global para alcanzar a los controles internos de componentes
+   compuestos (selector de búsqueda, Datos Persona) y a pantallas con hoja de estilos propia. */
+.validacion-activa [aria-invalid="true"]:not(:disabled),
+.validacion-activa input.ng-invalid:not(:disabled),
+.validacion-activa select.ng-invalid:not(:disabled),
+.validacion-activa textarea.ng-invalid:not(:disabled),
+.validacion-activa input:invalid:not(:disabled),
+input.campo-obligatorio-pendiente:not(:disabled),
+select.campo-obligatorio-pendiente:not(:disabled),
+textarea.campo-obligatorio-pendiente:not(:disabled),
+.campo-obligatorio-pendiente input:not(:disabled):not([type="checkbox"]),
+.campo-obligatorio-pendiente select:not(:disabled),
+.campo-obligatorio-pendiente textarea:not(:disabled) {
+  background-color: #fff1f2 !important;
+  border-color: #e8a1aa !important;
+  outline: 2px solid #f4c7cd;
+  outline-offset: 1px;
+}
+.obligatorio { color: #dc2626; font-weight: bold; }

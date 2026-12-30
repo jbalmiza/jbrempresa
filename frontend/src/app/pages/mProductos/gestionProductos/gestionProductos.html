@@ -84,14 +84,12 @@
 		
   			<div class="form-campo-200"> 
   				<label class="label"> Tipo Producto <span class="obligatorio">*</span> </label> 
-				<select [(ngModel)]="producto.proTipPro" name="proTipPro"><option value="">Seleccione</option><option *ngFor="let tipo of tiposProducto" [value]="tipo.nombre">{{tipo.nombre}}</option></select>
-  				<div class="mensaje-obligatorio" *ngIf="mostrarObligatorios && !producto.proTipPro"> Valor Obligatorio </div>
+				<select [class.campo-obligatorio-pendiente]="mostrarObligatorios && !producto.proTipPro" [(ngModel)]="producto.proTipPro" name="proTipPro"><option value="">Seleccione</option><option *ngFor="let tipo of tiposProducto" [value]="tipo.nombre">{{tipo.nombre}}</option></select>
   			</div>
 
   			<div class="form-campo-200"> 
   				<label class="label"> Nombre <span class="obligatorio">*</span> </label> 
-  				<input type="text" maxlength="50" [(ngModel)]="producto.proNom" name="proNom">
-  				<div class="mensaje-obligatorio" *ngIf="mostrarObligatorios && !producto.proNom"> Valor Obligatorio </div>
+  				<input [class.campo-obligatorio-pendiente]="mostrarObligatorios && !producto.proNom" type="text" maxlength="50" [(ngModel)]="producto.proNom" name="proNom">
   			</div>
   			
   			<div class="form-campo-500"> 
@@ -111,8 +109,7 @@
 		
   			<div class="form-campo-200"> 
   				<label class="label"> Categoría <span class="obligatorio">*</span> </label> 
-  				<input type="text" maxlength="50" [(ngModel)]="producto.proCat" name="proCat">
-  				<div class="mensaje-obligatorio" *ngIf="mostrarObligatorios && !producto.proCat"> Valor Obligatorio </div>
+  				<input [class.campo-obligatorio-pendiente]="mostrarObligatorios && !producto.proCat" type="text" maxlength="50" [(ngModel)]="producto.proCat" name="proCat">
   			</div>
 
   			<div class="form-campo-200"> 
@@ -122,8 +119,7 @@
   			
   			<div class="form-campo-200"> 
   				<label class="label"> Marca <span class="obligatorio">*</span> </label> 
-  				<input type="text" maxlength="50" [(ngModel)]="producto.proMar" name="proMar">
-  				<div class="mensaje-obligatorio" *ngIf="mostrarObligatorios && !producto.proMar"> Valor Obligatorio </div>
+  				<input [class.campo-obligatorio-pendiente]="mostrarObligatorios && !producto.proMar" type="text" maxlength="50" [(ngModel)]="producto.proMar" name="proMar">
   			</div>
   			
   			<div class="form-campo-200"> 
@@ -146,8 +142,7 @@
 		
   			<div class="form-campo-200"> 
 	  				<label class="label"> Precio Compra sin IVA <span class="obligatorio">*</span> </label> 
-	  				<input type="number" min="0" step="0.01" [(ngModel)]="producto.proPreCom" name="proPreCom" (ngModelChange)="precioCompraCambiado()">
-	  				<div class="mensaje-obligatorio" *ngIf="mostrarObligatorios && !producto.proPreCom"> Valor Obligatorio </div>
+	  				<input [class.campo-obligatorio-pendiente]="mostrarObligatorios && !producto.proPreCom" type="number" min="0" step="0.01" [(ngModel)]="producto.proPreCom" name="proPreCom" (ngModelChange)="precioCompraCambiado()">
   			</div>
 			<div class="form-campo-200">
 				<label class="label">Descuento Compra (%)</label>
@@ -172,8 +167,7 @@
 		<div class="form-fila">
 	  			<div class="form-campo-200"> 
 	  				<label class="label"> Precio Venta sin IVA <span class="obligatorio">*</span> </label> 
-	  				<input type="number" min="0" step="0.01" [(ngModel)]="producto.proPreVen" name="proPreVen" (ngModelChange)="precioVentaCambiado()">
-	  				<div class="mensaje-obligatorio" *ngIf="mostrarObligatorios && !producto.proPreVen"> Valor Obligatorio </div>
+	  				<input [class.campo-obligatorio-pendiente]="mostrarObligatorios && !producto.proPreVen" type="number" min="0" step="0.01" [(ngModel)]="producto.proPreVen" name="proPreVen" (ngModelChange)="precioVentaCambiado()">
   			</div>
   			
 	  			<div class="form-campo-200"> 

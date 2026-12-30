@@ -48,16 +48,14 @@
 		<div class="form-fila">
 			<div class="form-campo-200">
 				<label class="label">{{ operacion === 'RECUENTO' ? 'Stock contado' : 'Cantidad' }} <span class="obligatorio">*</span></label>
-				<input type="number" [min]="operacion === 'RECUENTO' ? 0 : (esEntero ? 1 : 0.0001)" [step]="esEntero ? 1 : 0.0001" [(ngModel)]="cantidad" name="cantidad" required>
-				<div class="mensaje-obligatorio" *ngIf="mostrarObligatorios && (cantidad === null || cantidad === undefined)">Valor Obligatorio</div>
+				<input [class.campo-obligatorio-pendiente]="mostrarObligatorios && (cantidad === null || cantidad === undefined)" type="number" [min]="operacion === 'RECUENTO' ? 0 : (esEntero ? 1 : 0.0001)" [step]="esEntero ? 1 : 0.0001" [(ngModel)]="cantidad" name="cantidad" required>
 			</div>
 			<div *ngIf="operacion !== 'RECUENTO'" class="form-campo-200">
 				<label class="label">Causa <span class="obligatorio">*</span></label>
-				<select [(ngModel)]="causa" name="causa" required>
+				<select [class.campo-obligatorio-pendiente]="mostrarObligatorios && !causa" [(ngModel)]="causa" name="causa" required>
 					<option value="">Seleccione una causa</option>
 					<option *ngFor="let c of causasOperacion" [value]="c">{{ causaTexto(c) }}</option>
 				</select>
-				<div class="mensaje-obligatorio" *ngIf="mostrarObligatorios && !causa">Valor Obligatorio</div>
 			</div>
 			<div class="form-campo-200"><label class="label">Stock resultante</label><input [value]="stockResultante ?? ''" disabled></div>
 		</div>

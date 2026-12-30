@@ -28,8 +28,8 @@
         <label class="titulo">Datos Asignación</label>
         <div class="form-fila">
           <div class="form-campo-500">
-            <label class="label">Área *</label>
-            <select [(ngModel)]="asignacion.areId"><option [ngValue]="0" hidden>Seleccione...</option><option *ngFor="let area of areas" [ngValue]="area.areId">{{ area.areNom }}</option></select>
+            <label class="label">Área <span class="obligatorio">*</span></label>
+            <select [class.campo-obligatorio-pendiente]="mostrarObligatorios&&!asignacion.areId" [(ngModel)]="asignacion.areId"><option [ngValue]="0" hidden>Seleccione...</option><option *ngFor="let area of areas" [ngValue]="area.areId">{{ area.areNom }}</option></select>
           </div>
           <div class="form-campo-200"><label class="label">Cargo</label><input maxlength="100" [(ngModel)]="asignacion.peaCar"></div>
         </div>
@@ -40,7 +40,7 @@
           <div class="form-campo-200"><label class="label">Hasta</label><input type="date" [(ngModel)]="asignacion.peaFecHas"></div>
         </div>
       </div>
-      <div class="form-grupo"><label class="titulo">Datos Persona</label><datosPersonaRelacion [personas]="personas" [personaId]="asignacion.perId" (personaIdChange)="asignacion.perId=$event"></datosPersonaRelacion></div>
+      <div class="form-grupo"><label class="titulo">Datos Persona</label><datosPersonaRelacion [class.campo-obligatorio-pendiente]="mostrarObligatorios&&!asignacion.perId" [obligatorio]="true" [personas]="personas" [personaId]="asignacion.perId" (personaIdChange)="asignacion.perId=$event"></datosPersonaRelacion></div>
       <datosMovimiento [mostrarTipo]="false" [mostrarCausa]="false" [usuario]="asignacion.peaUsuMov||''" [fecha]="asignacion.peaFecMov" [activo]="asignacion.peaAct"></datosMovimiento>
 <div barraAcciones class="toolbar"><button class="boton boton-accion accion-guardar" (click)="guardar()">Guardar</button><button class="boton boton-accion accion-cancelar" (click)="cancelar()">Cancelar</button></div>
     </div>

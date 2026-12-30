@@ -88,7 +88,7 @@
 
   			<div class="form-campo-200"> 
   				<label class="label"> Tipo Documento <span class="obligatorio">*</span> </label> 
-				<select [(ngModel)]="persona.perTipDoc" name="perTipDoc" [disabled]="persona.perTipPer === 'JURIDICA' || modoFormulario === 'ver'"> 
+				<select [class.campo-obligatorio-pendiente]="mostrarObligatorios && !persona.perTipDoc" [(ngModel)]="persona.perTipDoc" name="perTipDoc" [disabled]="persona.perTipPer === 'JURIDICA' || modoFormulario === 'ver'"> 
   					<option value="" selected hidden>Seleccione...</option>
 					<option value="D.N.I.">D.N.I.</option>
 					<option value="C.I.F.">C.I.F.</option>
@@ -96,13 +96,11 @@
 					<option value="Tarjeta Residencia">Tarjeta Residencia</option>
 					<option value="Otro">Otro</option>
 				</select>
-				<div class="mensaje-obligatorio" *ngIf="mostrarObligatorios && !persona.perTipDoc"> Valor Obligatorio </div>
 			</div>
 
   			<div class="form-campo-200"> 
   				<label class="label"> Documento <span class="obligatorio">*</span> </label> 
-				<input type="text" maxlength="50" [(ngModel)]="persona.perDoc" name="perDoc" [disabled]="modoFormulario === 'ver'" (ngModelChange)="actualizarNombreCompleto()"> 
-  				<div class="mensaje-obligatorio" *ngIf="mostrarObligatorios && !persona.perDoc"> Valor Obligatorio </div>
+				<input [class.campo-obligatorio-pendiente]="mostrarObligatorios && !persona.perDoc" type="text" maxlength="50" [(ngModel)]="persona.perDoc" name="perDoc" [disabled]="modoFormulario === 'ver'" (ngModelChange)="actualizarNombreCompleto()"> 
   			</div>
   			
   		</div>	
@@ -111,14 +109,12 @@
 
   			<div class="form-campo-200"> 
   				<label class="label"> Nombre <span class="obligatorio">*</span> </label> 
-				<input type="text" maxlength="50" [(ngModel)]="persona.perNom" name="perNom" [disabled]="persona.perTipPer === 'JURIDICA' || modoFormulario === 'ver'" (ngModelChange)="actualizarNombreCompleto()"> 
-  				<div class="mensaje-obligatorio" *ngIf="mostrarObligatorios && !persona.perNom"> Valor Obligatorio </div>
+				<input [class.campo-obligatorio-pendiente]="mostrarObligatorios && !persona.perNom" type="text" maxlength="50" [(ngModel)]="persona.perNom" name="perNom" [disabled]="persona.perTipPer === 'JURIDICA' || modoFormulario === 'ver'" (ngModelChange)="actualizarNombreCompleto()"> 
   			</div>
 
   			<div class="form-campo-200"> 
   				<label class="label"> Apellido 1 <span class="obligatorio">*</span> </label> 
-				<input type="text" maxlength="50" [(ngModel)]="persona.perApe1" name="perApe1" [disabled]="persona.perTipPer === 'JURIDICA' || modoFormulario === 'ver'" (ngModelChange)="actualizarNombreCompleto()"> 
-  				<div class="mensaje-obligatorio" *ngIf="mostrarObligatorios && !persona.perApe1"> Valor Obligatorio </div>
+				<input [class.campo-obligatorio-pendiente]="mostrarObligatorios && !persona.perApe1" type="text" maxlength="50" [(ngModel)]="persona.perApe1" name="perApe1" [disabled]="persona.perTipPer === 'JURIDICA' || modoFormulario === 'ver'" (ngModelChange)="actualizarNombreCompleto()"> 
   			</div>
   			
   			<div class="form-campo-200"> 
@@ -129,7 +125,7 @@
   		</div>	
 
 		<div class="form-fila">
-			<div class="form-campo-200"><label class="label">Razón Social Corta <span class="obligatorio">*</span></label><input type="text" maxlength="100" [(ngModel)]="persona.perRazSocCor" name="perRazSocCor" [disabled]="persona.perTipPer !== 'JURIDICA' || modoFormulario === 'ver'" (ngModelChange)="actualizarNombreCompleto()"><div class="mensaje-obligatorio" *ngIf="mostrarObligatorios && persona.perTipPer === 'JURIDICA' && !persona.perRazSocCor"> Valor Obligatorio </div></div>
+			<div class="form-campo-200"><label class="label">Razón Social Corta <span class="obligatorio">*</span></label><input [class.campo-obligatorio-pendiente]="mostrarObligatorios && persona.perTipPer === 'JURIDICA' && !persona.perRazSocCor" type="text" maxlength="100" [(ngModel)]="persona.perRazSocCor" name="perRazSocCor" [disabled]="persona.perTipPer !== 'JURIDICA' || modoFormulario === 'ver'" (ngModelChange)="actualizarNombreCompleto()"></div>
 			<div class="form-campo-500"><label class="label">Razón Social Larga</label><input type="text" maxlength="250" [(ngModel)]="persona.perRazSocLar" name="perRazSocLar" [disabled]="persona.perTipPer !== 'JURIDICA' || modoFormulario === 'ver'"></div>
 		</div>
   		
@@ -161,14 +157,13 @@
  		
   			<div class="form-campo-500">
   				<label class="label"> Selector Domicilio <span class="obligatorio">*</span> </label> 
-				    <selectorBusqueda
+				    <selectorBusqueda [class.campo-obligatorio-pendiente]="mostrarObligatorios && !persona.domId"
 				        [datos]="domiciliosLista"
 				        [idSeleccionado]="persona.domId"
 				        [campoDescripcion]="'domDir'"
 				        [campoId]="'domId'"
 				        (valorSeleccionado)="seleccionarDomicilio($event)">
 				    </selectorBusqueda>
-				<div class="mensaje-obligatorio" *ngIf="mostrarObligatorios && !persona.domId"> Valor Obligatorio </div>
 			</div>
   			
   		</div>
@@ -208,8 +203,7 @@
 
  			<div class="form-campo-200"> 
 				<label class="label"> Teléfono <span class="obligatorio">*</span> </label>
-				<input type="number" maxlength="30" [(ngModel)]="persona.perTel" name="perTel">
-				<div class="mensaje-obligatorio" *ngIf="mostrarObligatorios && !persona.perTel"> Valor Obligatorio </div>
+				<input [class.campo-obligatorio-pendiente]="mostrarObligatorios && !persona.perTel" type="number" maxlength="30" [(ngModel)]="persona.perTel" name="perTel">
   			</div>
   			
   			<div class="form-campo-200"> 

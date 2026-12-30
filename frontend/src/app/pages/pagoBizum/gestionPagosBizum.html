@@ -13,8 +13,8 @@
     </div>
     <div class="form-grupo" *ngIf="puedeSolicitar">
       <label class="titulo">Preparar devolución</label>
-      <div class="form-fila"><div class="form-campo-250"><label class="label" for="importeDevolucion">Importe (€) *</label><input #campoImporte id="importeDevolucion" type="number" min="0.01" step="0.01" [max]="resumen.disponible" [(ngModel)]="importe" [attr.aria-invalid]="validacion && (importe===null || importe<=0 || importe>resumen.disponible)"></div>
-      <div class="form-campo-500"><label class="label" for="motivoDevolucion">Motivo *</label><input #campoMotivo id="motivoDevolucion" type="text" maxlength="300" [(ngModel)]="motivo" [attr.aria-invalid]="validacion && !motivo.trim()"></div>
+      <div class="form-fila"><div class="form-campo-250"><label class="label" for="importeDevolucion">Importe (€) <span class="obligatorio">*</span></label><input #campoImporte id="importeDevolucion" type="number" min="0.01" step="0.01" [max]="resumen.disponible" [(ngModel)]="importe" [attr.aria-invalid]="validacion && (importe===null || importe<=0 || importe>resumen.disponible)"></div>
+      <div class="form-campo-500"><label class="label" for="motivoDevolucion">Motivo <span class="obligatorio">*</span></label><input #campoMotivo id="motivoDevolucion" type="text" maxlength="300" [(ngModel)]="motivo" [attr.aria-invalid]="validacion && !motivo.trim()"></div>
       <button class="boton boton-accion accion-insertar" [disabled]="operando" (click)="solicitar()">Preparar devolución</button></div>
     </div>
     <div class="tabla-contenedor"><tabla titulo="DEVOLUCIONES" [columnas]="columnasDevolucion" [titulosColumnas]="titulosDevolucion" [columnasOcultasPorDefecto]="['id','empresa','pago','referencia','fecha','respuesta','estado']" [datos]="devolucionesDatos" (filaSeleccionada)="devolucionSeleccionada=$event"></tabla></div>

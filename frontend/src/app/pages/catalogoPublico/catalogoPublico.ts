@@ -1,4 +1,5 @@
 import { inject } from '@angular/core';
+import { avisarCamposObligatorios } from '../../shared/utils/validacion-formulario.util';
 import { PagoBizumService } from '../../services/pago-bizum.service';
 import { TamanoPrecio } from '../../shared/utils/tamanos-producto.util';
 import { ImagenHttp } from '../../directives/imagenHttp/imagenHttp';
@@ -15,6 +16,7 @@ import { abrirManualUso } from '../../shared/utils/manual-uso-navigation.util';
 interface LineaCesta { producto:CatalogoProducto; tamano:TamanoPrecio|null; cantidad:number; observaciones:string; componentes:number[]; resumenComponentes:string; }
 @Component({selector:'catalogo-publico',standalone:true,imports:[CommonModule,FormsModule,ImagenHttp,AvisosVentana],templateUrl:'./catalogoPublico.html',styleUrl:'./catalogoPublico.css'})
 export class CatalogoPublico implements OnInit, OnChanges, OnDestroy {
+  mostrarObligatorios = false;
   readonly CATEGORIA_PROMOCIONES='__PROMOCIONES__';
   @Input() proveedorId=0;
   @Output() cerrado=new EventEmitter<void>();
@@ -121,7 +123,7 @@ export class CatalogoPublico implements OnInit, OnChanges, OnDestroy {
   restablecerComponentes(){if(this.lineaPersonalizada)this.componentesTemporales=new Set(this.lineaPersonalizada.producto.componentes||[]);}
   aplicarComponentes(){if(!this.lineaPersonalizada)return;let linea=this.lineaPersonalizada;const elegidos=[...this.componentesTemporales];if(linea.cantidad>1&&!this.mismosComponentes(linea.componentes,elegidos)){linea.cantidad--;linea={...linea,cantidad:1,componentes:[...linea.componentes]};this.cesta.splice(this.cesta.indexOf(this.lineaPersonalizada)+1,0,linea);}if(linea.resumenComponentes)linea.observaciones=linea.observaciones.replace(linea.resumenComponentes,'').replace(/^\s*[|·]\s*|\s*[|·]\s*$/g,'').trim();linea.componentes=elegidos;const sin=this.componentesEliminados(linea).map(c=>c.nombre),con=this.componentesAnadidos(linea).map(c=>c.nombre);linea.resumenComponentes=[sin.length?'Sin: '+sin.join(', '):'',con.length?'Añadir: '+con.join(', '):''].filter(Boolean).join(' · ');linea.observaciones=[linea.observaciones,linea.resumenComponentes].filter(Boolean).join(' | ');this.lineaPersonalizada=null;}
   private mismosComponentes(a:number[],b:number[]){return a.length===b.length&&a.every(id=>b.includes(id));}
-  enviar(){if(this.confirmando)return;if(!this.proveedorId&&(!this.pagoCargado||(this.bizumObligatorio&&!this.bizumDisponible))){this.dialogos.avisar('El pago no está disponible. Inténtalo más tarde.');return;}if(!this.nombre.trim()||!this.telefono.trim()){this.dialogos.avisar('Indica tu nombre y teléfono.');return;}if(this.catalogo?.modalidad==='DOMICILIO'&&!this.direccion.trim()){this.dialogos.avisar('Indica la dirección de envío.');return;}this.error='';this.confirmando=true;const entrada={nombre:this.nombre,telefono:this.telefono,correo:this.correo,modalidad:this.catalogo?.modalidad,direccionEnvio:this.direccion,observaciones:this.observaciones,lineas:this.cesta.map(l=>({tipo:l.producto.tipo,productoId:l.producto.id,tamano:l.tamano?.codigo??null,cantidad:l.cantidad,observaciones:l.observaciones,componentes:l.producto.tipo==='PRODUCTO'?l.componentes:[]}))};if(!this.proveedorId&&(this.pagarBizum||this.bizumObligatorio)){
+  enviar(){if(this.confirmando)return;if(!this.proveedorId&&(!this.pagoCargado||(this.bizumObligatorio&&!this.bizumDisponible))){this.dialogos.avisar('El pago no está disponible. Inténtalo más tarde.');return;}this.mostrarObligatorios=true;if(!this.nombre.trim()||!this.telefono.trim()||(this.catalogo?.modalidad==='DOMICILIO'&&!this.direccion.trim())){avisarCamposObligatorios();return;}this.mostrarObligatorios=false;this.error='';this.confirmando=true;const entrada={nombre:this.nombre,telefono:this.telefono,correo:this.correo,modalidad:this.catalogo?.modalidad,direccionEnvio:this.direccion,observaciones:this.observaciones,lineas:this.cesta.map(l=>({tipo:l.producto.tipo,productoId:l.producto.id,tamano:l.tamano?.codigo??null,cantidad:l.cantidad,observaciones:l.observaciones,componentes:l.producto.tipo==='PRODUCTO'?l.componentes:[]}))};if(!this.proveedorId&&(this.pagarBizum||this.bizumObligatorio)){
       const contenido=JSON.stringify(entrada);
       if(!this.intentoBizum||this.intentoBizum.contenido!==contenido)this.intentoBizum={clave:crypto.randomUUID(),contenido};
       this.pedido=(this.esRegistroEmpleado?this.pagosBizum.iniciarEmpleado(this.token,this.intentoBizum.clave,entrada):this.pagosBizum.iniciar(this.token,this.intentoBizum.clave,entrada)).subscribe({next:r=>{

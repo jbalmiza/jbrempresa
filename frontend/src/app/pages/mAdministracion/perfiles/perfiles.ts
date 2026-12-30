@@ -1,4 +1,5 @@
 import {BarraAcciones} from '../../../directives/barraAcciones/barraAcciones';
+import { avisarCamposObligatorios } from '../../../shared/utils/validacion-formulario.util';
 import {avisarAplicacion,confirmarAplicacion} from '../../../core/interaccion/dialogos.service';
 import { DatosMovimiento } from '../../../components/datosMovimiento/datosMovimiento';
 import { DatosIdentificacion } from '../../../components/datosIdentificacion/datosIdentificacion';
@@ -271,7 +272,7 @@ export class Perfiles {
 		) {
 
 			// Muestra el mensaje
-			avisarAplicacion('Debe rellenar todos los campos obligatorios.');
+			avisarCamposObligatorios();
 
 			// Indica que el formulario no es válido
 			return false;

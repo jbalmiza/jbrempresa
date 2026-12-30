@@ -1,4 +1,5 @@
 import {BarraAcciones} from '../../../directives/barraAcciones/barraAcciones';
+import { avisarCamposObligatorios } from '../../../shared/utils/validacion-formulario.util';
 import {avisarAplicacion,confirmarAplicacion} from '../../../core/interaccion/dialogos.service';
 import { DatosMovimiento } from '../../../components/datosMovimiento/datosMovimiento';
 import { DatosIdentificacion } from '../../../components/datosIdentificacion/datosIdentificacion';
@@ -378,10 +379,8 @@ export class GestionDomicilios {
 	
 	// Comprueba que los campos obligatorios están informados
 	private validarObligatorios(): boolean {
-/*
-		// Comprueba los campos obligatorios
+		// Comprueba los campos obligatorios; C.I.V. es opcional
 		if (
-			!this.domicilio.domCiv ||
 			!this.domicilio.domTipVia ||
 			!this.domicilio.domVia ||
 			!this.domicilio.domNum ||
@@ -390,14 +389,14 @@ export class GestionDomicilios {
 			!this.domicilio.domPro
 		) {
 
-			// Muestra el mensaje
-			avisarAplicacion('Debe rellenar todos los campos obligatorios.');
+			// Resalta los campos pendientes y muestra el aviso común
+			avisarCamposObligatorios();
 
 			// Indica que el formulario no es válido
 			return false;
 
 		}
-*/
+
 		// Indica que el formulario es válido
 		return true;
 

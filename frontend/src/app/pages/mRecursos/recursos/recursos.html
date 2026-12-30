@@ -20,11 +20,11 @@
  <p *ngIf="modo==='ver'" class="modo-ver-aviso">Vista de consulta. Los campos no se pueden modificar.</p>
  <datosIdentificacion [campos]="gestion ? [{etiqueta:'Id Empresa',valor:recurso.empId},{etiqueta:'Id Recurso',valor:recurso.reoId},{etiqueta:'Id Histórico',valor:recurso.reoIdHis}] : [{etiqueta:'Id Empresa',valor:recurso.empId},{etiqueta:'Id Recurso',valor:recurso.reoId}]"></datosIdentificacion>
  <div class="form-grupo"><label class="titulo">Datos Recurso</label><div class="form-fila">
-  <div class="form-campo-200"><label class="label">Tipo *</label><select [(ngModel)]="recurso.reoTip"><option value="EMPLEADO">Empleado</option><option value="MAQUINARIA">Maquinaria</option></select></div>
-  <div class="form-campo-500"><label class="label">Nombre *</label><input [(ngModel)]="recurso.reoNom" maxlength="100"></div>
+  <div class="form-campo-200"><label class="label">Tipo <span class="obligatorio">*</span></label><select [(ngModel)]="recurso.reoTip"><option value="EMPLEADO">Empleado</option><option value="MAQUINARIA">Maquinaria</option></select></div>
+  <div class="form-campo-500"><label class="label">Nombre <span class="obligatorio">*</span></label><input [class.campo-obligatorio-pendiente]="mostrarObligatorios&&!recurso.reoNom.trim()" [(ngModel)]="recurso.reoNom" maxlength="100"></div>
   <div class="form-campo-500"><label class="label">Descripción</label><input [(ngModel)]="recurso.reoDes" maxlength="500"></div>
  </div></div>
- <div *ngIf="recurso.reoTip==='EMPLEADO'" class="form-grupo"><label class="titulo">Datos Persona</label><datosPersonaRelacion [personas]="personas" [personaId]="recurso.perId" (personaIdChange)="recurso.perId=$event||null"></datosPersonaRelacion></div>
+ <div *ngIf="recurso.reoTip==='EMPLEADO'" class="form-grupo"><label class="titulo">Datos Persona</label><datosPersonaRelacion [class.campo-obligatorio-pendiente]="mostrarObligatorios&&recurso.reoTip==='EMPLEADO'&&!recurso.perId" [obligatorio]="recurso.reoTip==='EMPLEADO'" [personas]="personas" [personaId]="recurso.perId" (personaIdChange)="recurso.perId=$event||null"></datosPersonaRelacion></div>
  <datosMovimiento [mostrarTipo]="gestion" [mostrarCausa]="gestion" [tipo]="recurso.reoTipMov" [causa]="recurso.reoCauMov" [usuario]="recurso.reoUsuMov||''" [fecha]="recurso.reoFecMov" [activo]="recurso.reoAct">
   <div class="form-campo"><label class="label">Operativo</label><input type="checkbox" [(ngModel)]="recurso.reoOpe" disabled></div>
  </datosMovimiento>

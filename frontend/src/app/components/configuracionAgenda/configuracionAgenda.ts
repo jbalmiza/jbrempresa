@@ -1,4 +1,5 @@
 import { CommonModule } from '@angular/common';
+import { avisarCamposObligatorios } from '../../shared/utils/validacion-formulario.util';
 import { Component, EventEmitter, Input, OnChanges, Output } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { forkJoin } from 'rxjs';
@@ -21,7 +22,7 @@ export class ConfiguracionAgenda implements OnChanges {
 
   readonly intervalos = INTERVALOS_AGENDA;
   horaVisual = '08:00'; intervaloVisual: IntervaloAgenda = 30; preparacion = 0; limpieza = 0; capacidad = 1;
-  cargando = false; mensaje = '';
+  cargando = false; mensaje = ''; mostrarObligatorios = false;
   dias: DiaConfig[] = this.diasVacios();
 
   constructor(private service: AgendaService) {}
@@ -76,7 +77,8 @@ export class ConfiguracionAgenda implements OnChanges {
   }
 
   private validar(): boolean {
-    if (!this.horaVisual) { this.mensaje = 'Informe la hora inicial de visualización.'; avisarAplicacion(this.mensaje); return false; }
+    this.mostrarObligatorios = true;
+    if (!this.horaVisual) { avisarCamposObligatorios(); return false; }
     if (this.preparacion < 0 || this.limpieza < 0 || this.capacidad < 1) { this.mensaje = 'Los valores de configuración no son válidos.'; avisarAplicacion(this.mensaje); return false; }
     const incorrecta = this.dias.some(d => d.activo && d.franjas.some(f => !f.inicio || !f.fin || f.inicio >= f.fin));
     if (incorrecta) { this.mensaje = 'Revise las franjas: la hora de inicio debe ser anterior a la de fin.'; avisarAplicacion(this.mensaje); return false; }

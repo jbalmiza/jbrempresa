@@ -246,31 +246,7 @@
 
 }
 
-/* Validación común: los mensajes se presentan en el sistema de diálogos. */
-.form-contenedor.validacion-activa [aria-invalid="true"]:not(:disabled),
-.form-contenedor.validacion-activa input.ng-invalid:not(:disabled),
-.form-contenedor.validacion-activa select.ng-invalid:not(:disabled),
-.form-contenedor.validacion-activa textarea.ng-invalid:not(:disabled),
-.form-contenedor.validacion-activa input:invalid:not(:disabled) {
-    background-color: #fff1f2;
-    border-color: #e8a1aa;
-    outline: 2px solid #f4c7cd;
-    outline-offset: 1px;
-}
-
-.mensaje-obligatorio {
-
-    font-family: Calibri;
-
-  	font-size: 14px;
-    
-    color: red;
-
-    font-size: 12px;
-
-    margin: 3px;
-
-}
+/* El resaltado de campos obligatorios pendientes está en src/styles.css (global) para alcanzar también a los componentes compuestos. */
 
 /* ==========================================================
    ACABADO VISUAL
@@ -477,8 +453,7 @@
     box-shadow: 0 0 0 3px rgba(37, 99, 235, .12);
 }
 
-.obligatorio,
-.mensaje-obligatorio {
+.obligatorio {
     color: #dc2626;
 }
 

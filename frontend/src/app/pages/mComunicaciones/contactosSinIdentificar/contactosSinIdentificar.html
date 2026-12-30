@@ -24,8 +24,9 @@
       >
       <div class="form-fila alinear-final">
         <div class="form-campo-500">
-          <label class="label">Añadir Persona</label
+          <label class="label">Añadir Persona <span class="obligatorio">*</span></label
           ><selectorBusqueda
+            [class.campo-obligatorio-pendiente]="mostrarObligatorios && !personaId"
             [datos]="personas"
             [idSeleccionado]="personaId"
             [campoDescripcion]="'perNomCom'"
@@ -33,7 +34,7 @@
             (valorSeleccionado)="personaId = $event"
           ></selectorBusqueda>
         </div>
-        <button class="boton boton-accion accion-guardar" (click)="identificar()" [disabled]="!personaId">
+        <button class="boton boton-accion accion-guardar"  (click)="identificar()">
           Confirmar relación
         </button>
       </div>

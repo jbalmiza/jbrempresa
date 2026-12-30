@@ -18,25 +18,22 @@
         <div class="form-fila">
           <div class="form-campo-200">
             <label class="label">Módulo <span class="obligatorio">*</span></label>
-            <select [(ngModel)]="parametro.parMod" [disabled]="!!moduloContexto">
+            <select [class.campo-obligatorio-pendiente]="mostrarObligatorios && !parametro.parMod" [(ngModel)]="parametro.parMod" [disabled]="!!moduloContexto">
               <option value="" hidden>Seleccione...</option>
               <option *ngFor="let modulo of modulos" [value]="modulo">{{ modulo }}</option>
             </select>
-            <div class="mensaje-obligatorio" *ngIf="mostrarObligatorios && !parametro.parMod">Valor obligatorio</div>
           </div>
         </div>
         <div class="form-fila">
           <div class="form-campo-500">
             <label class="label">Código <span class="obligatorio">*</span></label>
-            <input type="text" maxlength="100" [(ngModel)]="parametro.parCod">
-            <div class="mensaje-obligatorio" *ngIf="mostrarObligatorios && !parametro.parCod.trim()">Valor obligatorio</div>
+            <input [class.campo-obligatorio-pendiente]="mostrarObligatorios && !parametro.parCod.trim()" type="text" maxlength="100" [(ngModel)]="parametro.parCod">
           </div>
         </div>
         <div class="form-fila">
           <div class="form-campo-500">
             <label class="label">Descripción <span class="obligatorio">*</span></label>
-            <input type="text" maxlength="150" [(ngModel)]="parametro.parDes">
-            <div class="mensaje-obligatorio" *ngIf="mostrarObligatorios && !parametro.parDes.trim()">Valor obligatorio</div>
+            <input [class.campo-obligatorio-pendiente]="mostrarObligatorios && !parametro.parDes.trim()" type="text" maxlength="150" [(ngModel)]="parametro.parDes">
           </div>
         </div>
         <div class="form-fila">
@@ -46,8 +43,7 @@
               <option value="TIPO">Imagen principal del tipo</option>
               <option value="REGISTRO">Adjunto principal del registro</option>
             </select>
-            <ng-template #valorLibre><input [type]="esParametroSensible() ? 'password' : 'text'" maxlength="2000" [(ngModel)]="parametro.parVal" [placeholder]="esParametroSensible() ? 'Introduzca una nueva clave para sustituirla' : ''"></ng-template>
-            <div class="mensaje-obligatorio" *ngIf="mostrarObligatorios && !esParametroSensible() && !parametro.parVal.trim()">Valor obligatorio</div>
+            <ng-template #valorLibre><input [class.campo-obligatorio-pendiente]="mostrarObligatorios && !esParametroSensible() && !parametro.parVal.trim()" [type]="esParametroSensible() ? 'password' : 'text'" maxlength="2000" [(ngModel)]="parametro.parVal" [placeholder]="esParametroSensible() ? 'Introduzca una nueva clave para sustituirla' : ''"></ng-template>
           </div>
         </div>
       </div>

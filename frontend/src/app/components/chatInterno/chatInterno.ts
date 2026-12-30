@@ -1,4 +1,5 @@
 import { CommonModule } from '@angular/common';
+import { avisarCamposObligatorios } from '../../shared/utils/validacion-formulario.util';
 import { firstValueFrom } from 'rxjs';
 import { Component, ElementRef, EventEmitter, Input, OnDestroy, OnInit, Output, ViewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
@@ -12,6 +13,8 @@ interface OpcionDestinatario { valor: string; etiqueta: string; }
 
 @Component({ selector: 'chatInterno', standalone: true, imports: [CommonModule, FormsModule], templateUrl: './chatInterno.html', styleUrl: './chatInterno.css' })
 export class ChatInterno implements OnInit, OnDestroy {
+  mostrarObligatorios = false;
+  respuestaPendiente = false;
   @ViewChild('hilo') private hilo?: ElementRef<HTMLElement>;
   @Input() compacto = false;
   @Input() modo: 'CHAT' | 'REGISTRO' | 'GESTION' = 'CHAT';
@@ -62,7 +65,7 @@ export class ChatInterno implements OnInit, OnDestroy {
     evento.stopPropagation();
     this.api.lectura(c.id, false).subscribe({ next: r => { Object.assign(c, r); this.emitirContador(); }, error: e => this.dialogos.error(e) });
   }
-  nueva() { this.vista = 'NUEVO'; this.seleccion = null; this.asunto = ''; this.contenido = ''; this.clasificacion = 'NORMAL'; this.destinoSeleccionado = ''; }
+  nueva() { this.mostrarObligatorios = false; this.vista = 'NUEVO'; this.seleccion = null; this.asunto = ''; this.contenido = ''; this.clasificacion = 'NORMAL'; this.destinoSeleccionado = ''; }
   get opcionesDestinatario(): OpcionDestinatario[] {
     const rol = (localStorage.getItem('perfil') || '').trim().toUpperCase();
     const empleados = this.destinatarios.filter(d => d.perfil === 'EMPLEADO');
@@ -83,13 +86,17 @@ export class ChatInterno implements OnInit, OnDestroy {
   }
   enviar() {
     const destinos = this.resolverDestinos();
-    if (!this.asunto.trim() || !destinos.length) { this.dialogos.avisar('Informe destinatario y asunto.'); return; }
+    this.mostrarObligatorios = true;
+    if (!this.asunto.trim() || !destinos.length) { avisarCamposObligatorios(); return; }
+    this.mostrarObligatorios = false;
     this.api.crear(this.asunto, this.contenido, destinos, this.clasificacion).subscribe({
       next: c => { this.cargar(); this.abrir(c); this.dialogos.exito('Mensaje enviado.'); }, error: e => this.dialogos.error(e)
     });
   }
   responder() {
-    if (!this.seleccion || !this.contenido.trim()) return;
+    if (!this.seleccion) return;
+    this.respuestaPendiente = !this.contenido.trim();
+    if (this.respuestaPendiente) { avisarCamposObligatorios(); return; }
     this.api.responder(this.seleccion.id, this.contenido, this.clasificacion).subscribe({
       next: () => { this.contenido = ''; this.clasificacion = 'NORMAL'; this.abrir(this.seleccion!); this.cargar(); }, error: e => this.dialogos.error(e)
     });

@@ -41,19 +41,17 @@
   			
   			<div class="form-campo-200"> 
   				<label class="label"> Nombre <span class="obligatorio">*</span> </label> 
-  				<input type="text" maxlength="50" [(ngModel)]="perfil.perNom" name="perNom"> 
-  				<div class="mensaje-obligatorio" *ngIf="mostrarObligatorios && !perfil.perNom"> Valor Obligatorio </div>
+  				<input [class.campo-obligatorio-pendiente]="mostrarObligatorios && !perfil.perNom" type="text" maxlength="50" [(ngModel)]="perfil.perNom" name="perNom"> 
   			</div>
   			
   			<div class="form-campo-200">
   				<label class="label"> Tipo Perfil <span class="obligatorio">*</span> </label> 
-  				<select [(ngModel)]="perfil.perTipPer" name="perTipPer"> 
+  				<select [class.campo-obligatorio-pendiente]="mostrarObligatorios && !perfil.perTipPer" [(ngModel)]="perfil.perTipPer" name="perTipPer"> 
   					<option value="" selected hidden>Seleccione...</option>
 					<option value="Página">Página</option>
 					<option value="Módulo">Módulo</option>
 					<option value="Administrador">Administrador</option>
 				</select>
-				<div class="mensaje-obligatorio" *ngIf="mostrarObligatorios && !perfil.perTipPer"> Valor Obligatorio </div>
 			</div>
   			
   		</div>

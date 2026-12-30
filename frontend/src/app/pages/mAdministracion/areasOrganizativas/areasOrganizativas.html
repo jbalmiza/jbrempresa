@@ -27,8 +27,8 @@
       <div class="form-grupo">
         <label class="titulo">Datos Área</label>
         <div class="form-fila">
-          <div class="form-campo-200"><label class="label">Código *</label><input maxlength="30" [(ngModel)]="area.areCod"></div>
-          <div class="form-campo-500"><label class="label">Nombre *</label><input maxlength="100" [(ngModel)]="area.areNom"></div>
+          <div class="form-campo-200"><label class="label">Código <span class="obligatorio">*</span></label><input [class.campo-obligatorio-pendiente]="mostrarObligatorios&&!area.areCod.trim()" maxlength="30" [(ngModel)]="area.areCod"></div>
+          <div class="form-campo-500"><label class="label">Nombre <span class="obligatorio">*</span></label><input [class.campo-obligatorio-pendiente]="mostrarObligatorios&&!area.areNom.trim()" maxlength="100" [(ngModel)]="area.areNom"></div>
           <div class="form-campo-500">
             <label class="label">Área superior</label>
             <select [(ngModel)]="area.areIdPad">

@@ -1,4 +1,5 @@
 import {BarraAcciones} from '../../../directives/barraAcciones/barraAcciones';
+import { avisarCamposObligatorios } from '../../../shared/utils/validacion-formulario.util';
 import {avisarAplicacion,confirmarAplicacion} from '../../../core/interaccion/dialogos.service';
 import { Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
@@ -79,7 +80,7 @@ export class Parametros {
 
   guardar() {
     this.mostrarObligatorios = true;
-    if (!this.esValido()) return;
+    if (!this.esValido()) { avisarCamposObligatorios(); return; }
     this.parametroService.guardar(this.parametro).subscribe({
       next: () => { avisarAplicacion('Parámetro guardado correctamente.'); this.consultar(); },
       error: error => this.mostrarError(error, 'Error al guardar el parámetro.')
@@ -88,7 +89,7 @@ export class Parametros {
 
   actualizar() {
     this.mostrarObligatorios = true;
-    if (!this.esValido()) return;
+    if (!this.esValido()) { avisarCamposObligatorios(); return; }
     this.parametroService.actualizar(this.parametro).subscribe({
       next: () => { avisarAplicacion('Parámetro actualizado correctamente.'); this.consultar(); },
       error: error => this.mostrarError(error, 'Error al actualizar el parámetro.')

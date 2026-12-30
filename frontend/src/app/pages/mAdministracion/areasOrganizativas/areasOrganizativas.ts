@@ -13,6 +13,7 @@ import { DatosMovimiento } from '../../../components/datosMovimiento/datosMovimi
 import { ContextoSesionService } from '../../../core/session/contexto-sesion.service';
 import { AreaOrganizativa } from '../../../interfaces/area-organizativa.interface';
 import { AreaOrganizativaService } from '../../../services/area-organizativa.service';
+import { avisarCamposObligatorios } from '../../../shared/utils/validacion-formulario.util';
 
 @Component({
   selector: 'AreasOrganizativas',
@@ -22,6 +23,7 @@ import { AreaOrganizativaService } from '../../../services/area-organizativa.ser
   styleUrl: '../../../styles/estiloGeneral.css'
 })
 export class AreasOrganizativas {
+  mostrarObligatorios = false;
   vistaActiva: 'arbol' | 'tabla' | 'registro' = 'arbol';
   private vistaRetorno: 'arbol' | 'tabla' = 'arbol';
   modo: 'insertar' | 'modificar' = 'insertar';
@@ -62,6 +64,7 @@ export class AreasOrganizativas {
   }
 
   insertar(): void {
+    this.mostrarObligatorios = false;
     this.vistaRetorno = this.vistaActiva === 'tabla' ? 'tabla' : 'arbol';
     this.modo = 'insertar';
     this.area = this.vacia();
@@ -70,6 +73,7 @@ export class AreasOrganizativas {
   }
 
   modificar(): void {
+    this.mostrarObligatorios = false;
     if (!this.seleccionada) return;
     this.vistaRetorno = this.vistaActiva === 'tabla' ? 'tabla' : 'arbol';
     this.modo = 'modificar';
@@ -78,8 +82,9 @@ export class AreasOrganizativas {
   }
 
   guardar(): void {
+    this.mostrarObligatorios = true;
     if (!this.area.areCod.trim() || !this.area.areNom.trim()) {
-      avisarAplicacion('Código y nombre son obligatorios.');
+      avisarCamposObligatorios();
       return;
     }
     const operacion = this.modo === 'insertar'

@@ -28,9 +28,9 @@
       <div class="form-grupo">
         <label class="titulo">Datos Posición</label>
         <div class="form-fila alinear-final">
-          <div class="form-campo-500"><label class="label">Ubicación</label><input maxlength="100" [(ngModel)]="posicion.capUbi" placeholder="Zona principal 12"></div>
-          <div class="form-campo"><label class="label">Fila</label><input type="number" min="1" [(ngModel)]="posicion.capFil"></div>
-          <div class="form-campo"><label class="label">Columna</label><input type="number" min="1" [(ngModel)]="posicion.capCol"></div>
+          <div class="form-campo-500"><label class="label">Ubicación <span class="obligatorio">*</span></label><input [class.campo-obligatorio-pendiente]="mostrarObligatorios&&!posicion.capUbi.trim()" maxlength="100" [(ngModel)]="posicion.capUbi" placeholder="Zona principal 12"></div>
+          <div class="form-campo"><label class="label">Fila <span class="obligatorio">*</span></label><input [class.campo-obligatorio-pendiente]="mostrarObligatorios&&!(posicion.capFil>=1)" type="number" min="1" [(ngModel)]="posicion.capFil"></div>
+          <div class="form-campo"><label class="label">Columna <span class="obligatorio">*</span></label><input [class.campo-obligatorio-pendiente]="mostrarObligatorios&&!(posicion.capCol>=1)" type="number" min="1" [(ngModel)]="posicion.capCol"></div>
           <button class="boton boton-accion accion-guardar" (click)="guardarPosicion()">{{posicion.capId?'Actualizar':'Añadir'}}</button>
         </div>
       </div>

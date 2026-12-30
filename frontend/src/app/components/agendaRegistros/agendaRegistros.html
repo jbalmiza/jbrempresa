@@ -10,7 +10,7 @@
     <div class="acciones">
       <button *ngIf="permitirGestion" (click)="panel = 'calendario'" [class.activo]="panel === 'calendario'">
         Calendario</button
-      ><button *ngIf="permitirGestion" (click)="panel = 'reserva'" [class.activo]="panel === 'reserva'">
+      ><button *ngIf="permitirGestion" (click)="panel = 'reserva'; reservaValidada = false" [class.activo]="panel === 'reserva'">
         Nueva reserva</button
       ><button *ngIf="permitirGestion" (click)="panel = 'configuracion'" [class.activo]="panel === 'configuracion'">
         Configurar
@@ -221,14 +221,14 @@
       </article>
     </aside>
   </ng-container>
-  <form *ngIf="panel === 'reserva'" class="panel-form" (ngSubmit)="crearReserva()">
+  <form *ngIf="panel === 'reserva'" class="panel-form" [class.validacion-activa]="reservaValidada" (ngSubmit)="crearReserva()">
     <h3>Nueva reserva</h3>
     <div class="rejilla-form">
-      <label>Fecha<input type="date" name="fecha" [(ngModel)]="nueva.fecha" required /></label
-      ><label>Inicio<input type="time" name="inicio" [(ngModel)]="nueva.inicio" required /></label
-      ><label>Fin<input type="time" name="fin" [(ngModel)]="nueva.fin" required /></label
+      <label>Fecha <span class="obligatorio">*</span><input type="date" name="fecha" [(ngModel)]="nueva.fecha" required /></label
+      ><label>Inicio <span class="obligatorio">*</span><input type="time" name="inicio" [(ngModel)]="nueva.inicio" required /></label
+      ><label>Fin <span class="obligatorio">*</span><input type="time" name="fin" [(ngModel)]="nueva.fin" required /></label
       ><label class="ancho"
-        >Título<input name="titulo" maxlength="200" [(ngModel)]="nueva.titulo" required /></label
+        >Título <span class="obligatorio">*</span><input name="titulo" maxlength="200" [(ngModel)]="nueva.titulo" required /></label
       ><label class="ancho"
         >Observaciones<textarea
           name="obs"

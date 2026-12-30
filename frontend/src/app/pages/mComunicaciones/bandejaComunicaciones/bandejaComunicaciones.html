@@ -72,8 +72,8 @@
         </div>
         <div class="form-fila">
           <div class="form-campo-500">
-            <label class="label">Contenido original *</label
-            ><textarea rows="6" [(ngModel)]="nueva.menCon"></textarea>
+            <label class="label">Contenido original <span class="obligatorio">*</span></label
+            ><textarea [class.campo-obligatorio-pendiente]="mostrarObligatorios&&!nueva.menCon.trim()" rows="6" [(ngModel)]="nueva.menCon"></textarea>
           </div>
         </div>
       </div>
@@ -141,8 +141,8 @@
         <div *ngIf="mostrarAltaPersona" class="alta-persona">
           <div class="form-fila">
             <div class="form-campo-200">
-              <label class="label">Tipo documento *</label
-              ><select [(ngModel)]="altaPersona.perTipDoc">
+              <label class="label">Tipo documento <span class="obligatorio">*</span></label
+              ><select [class.campo-obligatorio-pendiente]="mostrarObligatorios&&!altaPersona.perTipDoc" [(ngModel)]="altaPersona.perTipDoc">
                 <option value="DNI">DNI</option>
                 <option value="NIE">NIE</option>
                 <option value="CIF">CIF</option>
@@ -150,14 +150,14 @@
               </select>
             </div>
             <div class="form-campo-200">
-              <label class="label">Documento *</label><input [(ngModel)]="altaPersona.perDoc" />
+              <label class="label">Documento <span class="obligatorio">*</span></label><input [class.campo-obligatorio-pendiente]="mostrarObligatorios&&!altaPersona.perDoc?.trim()" [(ngModel)]="altaPersona.perDoc" />
             </div>
             <div class="form-campo-200">
-              <label class="label">Nombre *</label><input [(ngModel)]="altaPersona.perNom" />
+              <label class="label">Nombre <span class="obligatorio">*</span></label><input [class.campo-obligatorio-pendiente]="mostrarObligatorios&&!altaPersona.perNom?.trim()" [(ngModel)]="altaPersona.perNom" />
             </div>
             <div class="form-campo-200">
-              <label class="label">Primer apellido *</label
-              ><input [(ngModel)]="altaPersona.perApe1" />
+              <label class="label">Primer apellido <span class="obligatorio">*</span></label
+              ><input [class.campo-obligatorio-pendiente]="mostrarObligatorios&&!altaPersona.perApe1?.trim()" [(ngModel)]="altaPersona.perApe1" />
             </div>
             <div class="form-campo-200">
               <label class="label">Segundo apellido</label
@@ -224,8 +224,8 @@
             </select>
           </div>
           <div class="form-campo-500">
-            <label class="label">Asunto de la conversación *</label
-            ><input [(ngModel)]="clasificacion.comAsu" />
+            <label class="label">Asunto de la conversación <span class="obligatorio">*</span></label
+            ><input [class.campo-obligatorio-pendiente]="mostrarObligatorios&&!clasificacion.comAsu.trim()" [(ngModel)]="clasificacion.comAsu" />
           </div>
           <button
             class="boton boton-accion accion-insertar"

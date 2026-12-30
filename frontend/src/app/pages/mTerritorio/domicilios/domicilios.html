@@ -40,9 +40,8 @@
 		<div class="form-fila">
 		
 		  	<div class="form-campo-200"> 
-  				<label class="label"> C.I.V. <span class="obligatorio">*</span> </label> 
+  				<label class="label"> C.I.V. </label> 
   				<input type="text" maxlength="100" [(ngModel)]="domicilio.domCiv" name="domDir"> 
-  				<div class="mensaje-obligatorio" *ngIf="mostrarObligatorios && !domicilio.domCiv"> Valor Obligatorio </div>
   			</div>
   			
   		</div>
@@ -51,20 +50,17 @@
 
   			<div class="form-campo"> 
   				<label class="label"> Tipo Vía <span class="obligatorio">*</span> </label> 
-				<input type="text" [(ngModel)]="domicilio.domTipVia" name="domTipVia" disabled>
-  				<div class="mensaje-obligatorio" *ngIf="mostrarObligatorios && !domicilio.domTipVia"> Valor Obligatorio </div>
+				<input [class.campo-obligatorio-pendiente]="mostrarObligatorios && !domicilio.domTipVia" type="text" [(ngModel)]="domicilio.domTipVia" name="domTipVia" disabled>
   			</div>
 
   			<div class="form-campo-200"> 
   				<label class="label"> Vía <span class="obligatorio">*</span> </label> 
-				<select [(ngModel)]="domicilio.domViaId" name="domViaId" (ngModelChange)="seleccionarVia()"><option [ngValue]="null" hidden>Seleccione...</option><option *ngFor="let via of vias" [ngValue]="via.viaId">{{via.viaTip}} {{via.viaNom}}</option></select>
-  				<div class="mensaje-obligatorio" *ngIf="mostrarObligatorios && !domicilio.domVia"> Valor Obligatorio </div>
+				<select [class.campo-obligatorio-pendiente]="mostrarObligatorios && !domicilio.domVia" [(ngModel)]="domicilio.domViaId" name="domViaId" (ngModelChange)="seleccionarVia()"><option [ngValue]="null" hidden>Seleccione...</option><option *ngFor="let via of vias" [ngValue]="via.viaId">{{via.viaTip}} {{via.viaNom}}</option></select>
   			</div>
 		
   			<div class="form-campo"> 
   				<label class="label"> Número <span class="obligatorio">*</span> </label> 
-  				<input type="number" maxlength="10" [(ngModel)]="domicilio.domNum" name="domNum" (ngModelChange)="actualizarDireccion()"> 
-  				<div class="mensaje-obligatorio" *ngIf="mostrarObligatorios && !domicilio.domNum"> Valor Obligatorio </div>
+  				<input [class.campo-obligatorio-pendiente]="mostrarObligatorios && !domicilio.domNum" type="number" maxlength="10" [(ngModel)]="domicilio.domNum" name="domNum" (ngModelChange)="actualizarDireccion()"> 
   			</div>
   			
   		</div>
@@ -112,20 +108,17 @@
   			  			
   			<div class="form-campo"> 
   				<label class="label"> C.P. <span class="obligatorio">*</span> </label> 
-				<input type="text" [(ngModel)]="domicilio.domCp" name="domCp" disabled>
-  				<div class="mensaje-obligatorio" *ngIf="mostrarObligatorios && !domicilio.domCp"> Valor Obligatorio </div>
+				<input [class.campo-obligatorio-pendiente]="mostrarObligatorios && !domicilio.domCp" type="text" [(ngModel)]="domicilio.domCp" name="domCp" disabled>
   			</div>
   			
   			<div class="form-campo-200"> 
   				<label class="label"> Municipio <span class="obligatorio">*</span> </label> 
-				<input type="text" [(ngModel)]="domicilio.domMun" name="domMun" disabled>
-  				<div class="mensaje-obligatorio" *ngIf="mostrarObligatorios && !domicilio.domMun"> Valor Obligatorio </div>
+				<input [class.campo-obligatorio-pendiente]="mostrarObligatorios && !domicilio.domMun" type="text" [(ngModel)]="domicilio.domMun" name="domMun" disabled>
   			</div>
   			  			
   			<div class="form-campo-200"> 
   				<label class="label"> Provincia <span class="obligatorio">*</span> </label> 
-				<input type="text" [(ngModel)]="domicilio.domPro" name="domPro" disabled>
-  				<div class="mensaje-obligatorio" *ngIf="mostrarObligatorios && !domicilio.domPro"> Valor Obligatorio </div>
+				<input [class.campo-obligatorio-pendiente]="mostrarObligatorios && !domicilio.domPro" type="text" [(ngModel)]="domicilio.domPro" name="domPro" disabled>
   			</div>
   			
   		</div>

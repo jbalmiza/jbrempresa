@@ -1,4 +1,5 @@
 import { PreciosTamanosProducto } from '../../../components/preciosTamanosProducto/preciosTamanosProducto';
+import { avisarCamposObligatorios } from '../../../shared/utils/validacion-formulario.util';
 import { TITULOS_PRECIOS_TAMANO, CAMPOS_PRECIOS_TAMANO } from '../../../shared/utils/tamanos-producto.util';
 import {BarraAcciones} from '../../../directives/barraAcciones/barraAcciones';
 import {avisarAplicacion,confirmarAplicacion} from '../../../core/interaccion/dialogos.service';
@@ -528,7 +529,7 @@ export class GestionProductos {
 			!this.producto.proPreIva 
 		) {
 
-		  avisarAplicacion('Debe rellenar todos los campos obligatorios');
+		  avisarCamposObligatorios();
 
 		  return;
 
@@ -634,7 +635,7 @@ export class GestionProductos {
 			!this.producto.proPreIva
 		) {
 
-			avisarAplicacion('Debe rellenar todos los campos obligatorios');
+			avisarCamposObligatorios();
 
 			return;
 

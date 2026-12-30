@@ -1,4 +1,5 @@
 import {CommonModule} from '@angular/common';
+import { avisarCamposObligatorios } from '../../shared/utils/validacion-formulario.util';
 import {Component,OnInit,ViewChild} from '@angular/core';
 import {FormsModule} from '@angular/forms';
 import {ActivatedRoute,Router} from '@angular/router';
@@ -15,7 +16,7 @@ export class TiposArticulo implements OnInit {
  insertar(){this.tipo=this.vacio();this.mostrarObligatorios=false;this.modoFormulario='insertar';this.vistaActiva='registro'}
  abrir(modo:'ver'|'modificar'){if(!this.seleccionado){avisarAplicacion('Debe seleccionar un registro.');return}this.tipo={...this.seleccionado};this.modoFormulario=modo;this.vistaActiva='registro'}
  adjuntos(){if(!this.seleccionado){avisarAplicacion('Debe seleccionar un registro.');return}this.vistaActiva='adjuntos'}
- guardar(){this.mostrarObligatorios=true;if(!this.tipo.nombre.trim())return;this.api.guardar(this.clase,this.tipo).subscribe({next:()=>this.finalizar(),error:e=>avisarAplicacion(e.error?.mensaje||'No se pudo guardar el tipo.')})}
+ guardar(){this.mostrarObligatorios=true;if(!this.tipo.nombre.trim()){avisarCamposObligatorios();return;}this.api.guardar(this.clase,this.tipo).subscribe({next:()=>this.finalizar(),error:e=>avisarAplicacion(e.error?.mensaje||'No se pudo guardar el tipo.')})}
  private finalizar(){avisarAplicacion(this.modoFormulario==='insertar'?'Tipo insertado correctamente.':'Tipo actualizado correctamente.');this.consultar()}
  async eliminar(){const t=this.seleccionado;if(!t?.id){avisarAplicacion('Debe seleccionar un registro.');return}const detalle=this.clase==='PRODUCTO'?' y su producto Base':'';if(!await confirmarAplicacion(`¿Eliminar el tipo ${t.nombre}${detalle}?`,true))return;this.api.eliminar(this.clase,t.id).subscribe({next:()=>{avisarAplicacion('Tipo eliminado correctamente.');this.consultar()},error:e=>avisarAplicacion(e.error?.mensaje||'No se pudo eliminar el tipo.')})} volver(){this.router.navigate(['/'+this.modulo])}
 }

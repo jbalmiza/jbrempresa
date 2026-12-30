@@ -1,4 +1,5 @@
 import { DatosEmpresa } from '../../../components/datosEmpresa/datosEmpresa';
+import { avisarCamposObligatorios } from '../../../shared/utils/validacion-formulario.util';
 import { puedeModificarEmpresas, puedeAdministrarEmpresas } from '../../../shared/utils/permisos-empresa.util';
 import {BarraAcciones} from '../../../directives/barraAcciones/barraAcciones';
 import {avisarAplicacion,confirmarAplicacion} from '../../../core/interaccion/dialogos.service';
@@ -150,12 +151,13 @@ export class Empresas {
 	prepararMovimiento(tipo: 'B' | 'R') {
         if(!this.puedeEditar)return;
 		if (!this.empresaSeleccionado) return;
-		this.tipoMovimiento = tipo; this.causaMovimiento = ''; this.vistaActiva = 'movimiento';
+		this.tipoMovimiento = tipo; this.causaMovimiento = ''; this.mostrarObligatorios = false; this.vistaActiva = 'movimiento';
 	}
 
 	guardarMovimiento() {
         if(!this.puedeEditar)return;
-		if (!this.empresaSeleccionado || !this.causaMovimiento.trim()) { avisarAplicacion('Debe informar la causa del movimiento.'); return; }
+		this.mostrarObligatorios = true;
+		if (!this.empresaSeleccionado || !this.causaMovimiento.trim()) { avisarCamposObligatorios(); return; }
 		const peticion = this.tipoMovimiento === 'B'
 			? this.empresaService.baja(this.empresaSeleccionado.empId, this.causaMovimiento)
 			: this.empresaService.reactivar(this.empresaSeleccionado.empId, this.causaMovimiento);
@@ -310,7 +312,7 @@ export class Empresas {
 		) {
 
 			// Muestra el mensaje
-			avisarAplicacion('Debe rellenar todos los campos obligatorios.');
+			avisarCamposObligatorios();
 
 			// Indica que el formulario no es válido
 			return false;

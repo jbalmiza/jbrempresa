@@ -19,6 +19,7 @@ import { PersonalArea } from '../../../interfaces/personal-area.interface';
 import { AreaOrganizativaService } from '../../../services/area-organizativa.service';
 import { PersonaService } from '../../../services/persona.service';
 import { PersonalAreaService } from '../../../services/personal-area.service';
+import { avisarCamposObligatorios } from '../../../shared/utils/validacion-formulario.util';
 
 @Component({
   selector: 'PersonalArea',
@@ -28,6 +29,7 @@ import { PersonalAreaService } from '../../../services/personal-area.service';
   styleUrl: '../../../styles/estiloGeneral.css'
 })
 export class PersonalAreaPage {
+  mostrarObligatorios = false;
   vistaActiva: 'arbol' | 'tabla' | 'registro' = 'arbol';
   private vistaRetorno: 'arbol' | 'tabla' = 'arbol';
   modo: 'insertar' | 'modificar' = 'insertar';
@@ -79,6 +81,7 @@ export class PersonalAreaPage {
   }
 
   insertar(): void {
+    this.mostrarObligatorios = false;
     this.vistaRetorno = this.vistaActiva === 'tabla' ? 'tabla' : 'arbol';
     this.modo = 'insertar';
     this.asignacion = this.vacia();
@@ -87,6 +90,7 @@ export class PersonalAreaPage {
   }
 
   modificar(): void {
+    this.mostrarObligatorios = false;
     if (!this.seleccionada) return;
     this.vistaRetorno = this.vistaActiva === 'tabla' ? 'tabla' : 'arbol';
     this.modo = 'modificar';
@@ -95,8 +99,9 @@ export class PersonalAreaPage {
   }
 
   guardar(): void {
+    this.mostrarObligatorios = true;
     if (!this.asignacion.areId || !this.asignacion.perId) {
-      avisarAplicacion('Área y persona son obligatorias.');
+      avisarCamposObligatorios();
       return;
     }
     const operacion = this.modo === 'insertar'

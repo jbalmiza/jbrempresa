@@ -1,4 +1,5 @@
 import {BarraAcciones} from '../../../directives/barraAcciones/barraAcciones';
+import { avisarCamposObligatorios } from '../../../shared/utils/validacion-formulario.util';
 import {avisarAplicacion,confirmarAplicacion} from '../../../core/interaccion/dialogos.service';
 import { DatosMovimiento } from '../../../components/datosMovimiento/datosMovimiento';
 import { DatosIdentificacion } from '../../../components/datosIdentificacion/datosIdentificacion';
@@ -124,8 +125,8 @@ export class Usuarios {
 	) {this.gestion=!!route.snapshot.data['gestion'];}
 
 	esActivo(usuario: Usuario | null): boolean { return !!usuario && ['true','s','a','1'].includes(String(usuario.usuAct).toLowerCase()); }
-	prepararMovimiento(tipo:'B'|'R'){if(!this.usuarioSeleccionado)return;this.tipoMovimiento=tipo;this.causaMovimiento='';this.vistaActiva='movimiento';}
-	guardarMovimiento(){if(!this.usuarioSeleccionado||!this.causaMovimiento.trim()){avisarAplicacion('Debe informar la causa del movimiento.');return;}const pet=this.tipoMovimiento==='B'?this.usuarioService.baja(this.usuarioSeleccionado.usuId!,this.causaMovimiento):this.usuarioService.reactivar(this.usuarioSeleccionado.usuId!,this.causaMovimiento);pet.subscribe({next:()=>{avisarAplicacion(this.tipoMovimiento==='B'?'Usuario dado de baja.':'Usuario reactivado.');this.consultar();},error:e=>avisarAplicacion(e?.error?.detail||e?.error?.message||'No se pudo realizar la operación.')});}
+	prepararMovimiento(tipo:'B'|'R'){if(!this.usuarioSeleccionado)return;this.tipoMovimiento=tipo;this.causaMovimiento='';this.mostrarObligatorios=false;this.vistaActiva='movimiento';}
+	guardarMovimiento(){this.mostrarObligatorios=true;if(!this.usuarioSeleccionado||!this.causaMovimiento.trim()){avisarCamposObligatorios();return;}const pet=this.tipoMovimiento==='B'?this.usuarioService.baja(this.usuarioSeleccionado.usuId!,this.causaMovimiento):this.usuarioService.reactivar(this.usuarioSeleccionado.usuId!,this.causaMovimiento);pet.subscribe({next:()=>{avisarAplicacion(this.tipoMovimiento==='B'?'Usuario dado de baja.':'Usuario reactivado.');this.consultar();},error:e=>avisarAplicacion(e?.error?.detail||e?.error?.message||'No se pudo realizar la operación.')});}
 	verHistorico(){if(!this.usuarioSeleccionado)return;this.usuarioService.historico(this.usuarioSeleccionado.usuId!).subscribe({next:d=>{this.historicoDatos=d;this.vistaActiva='historico'},error:()=>avisarAplicacion('No se pudo consultar el histórico.')});}
 
 	seleccionarPersona(perId: number): void {
@@ -379,7 +380,7 @@ export class Usuarios {
 		) {
 
 			// Muestra el mensaje
-			avisarAplicacion('Debe rellenar todos los campos obligatorios.');
+			avisarCamposObligatorios();
 
 			// Indica que el formulario no es válido
 			return false;

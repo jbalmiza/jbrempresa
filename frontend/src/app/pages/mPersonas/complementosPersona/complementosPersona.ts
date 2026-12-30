@@ -15,6 +15,7 @@ import { PersonaService } from '../../../services/persona.service';
 import { DomicilioService } from '../../../services/domicilio.service';
 import { Persona } from '../../../interfaces/persona.interface';
 import { Domicilio } from '../../../interfaces/domicilio.interface';
+import { avisarCamposObligatorios } from '../../../shared/utils/validacion-formulario.util';
 @Component({
   selector: 'complementos-persona',
   standalone: true,
@@ -33,6 +34,7 @@ import { Domicilio } from '../../../interfaces/domicilio.interface';
   styleUrl: './complementosPersona.css',
 })
 export class ComplementosPersona implements OnInit {
+  mostrarObligatorios = false;
   tipo = 'representantes';
   titulo = 'REPRESENTANTES';
   vista: 'tabla' | 'registro' = 'tabla';
@@ -161,12 +163,14 @@ export class ComplementosPersona implements OnInit {
     });
   }
   insertar() {
+    this.mostrarObligatorios = false;
     this.modo = 'insertar';
     this.registro = this.nuevo();
     this.vista = 'registro';
   }
   modificar() {
     if (!this.seleccionado) return;
+    this.mostrarObligatorios = false;
     this.modo = 'modificar';
     this.registro = { ...this.seleccionado };
     this.vista = 'registro';
@@ -241,26 +245,13 @@ export class ComplementosPersona implements OnInit {
         : v.dobId;
   }
   private validar() {
-    if (!this.registro.perId) {
-      avisarAplicacion('Debe seleccionar una Persona.');
-      return false;
-    }
-    if (this.tipo === 'representantes' && !this.registro.repPerId) {
-      avisarAplicacion('Debe seleccionar el representante.');
-      return false;
-    }
-    if (this.tipo === 'domicilios-notificacion' && !this.registro.domId) {
-      avisarAplicacion('Debe seleccionar el domicilio.');
-      return false;
-    }
-    if (
-      this.tipo === 'domiciliaciones-bancarias' &&
-      (!this.registro.dobTit?.trim() || !this.registro.dobIban?.trim())
-    ) {
-      avisarAplicacion('Titular e IBAN son obligatorios.');
-      return false;
-    }
-    return true;
+    this.mostrarObligatorios = true;
+    const pendiente = !this.registro.perId
+      || (this.tipo === 'representantes' && (!this.registro.repPerId || !this.registro.repTip))
+      || (this.tipo === 'domicilios-notificacion' && (!this.registro.domId || !this.registro.donTip))
+      || (this.tipo === 'domiciliaciones-bancarias' && (!this.registro.dobTip || !this.registro.dobTit?.trim() || !this.registro.dobIban?.trim()));
+    if (pendiente) avisarCamposObligatorios();
+    return !pendiente;
   }
   private enriquecer() {
     this.datos = this.datos.map((v) => ({

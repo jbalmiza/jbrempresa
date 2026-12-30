@@ -16,9 +16,10 @@ import {Persona} from '../../../interfaces/persona.interface';
 import {RecursoService} from '../../../services/recurso.service';
 import {PersonaService} from '../../../services/persona.service';
 import {DialogosService} from '../../../core/interaccion/dialogos.service';
+import { avisarCamposObligatorios } from '../../../shared/utils/validacion-formulario.util';
 
 @Component({selector:'Recursos',standalone:true,imports:[CommonModule,FormsModule,Sidebar,Supbar,Tabla,AgendaRegistros,DatosPersonaRelacion,DatosIdentificacion,DatosMovimiento,BarraAcciones],templateUrl:'./recursos.html',styleUrl:'../../../styles/estiloGeneral.css'})
-export class Recursos implements OnInit{
+export class Recursos implements OnInit{mostrarObligatorios=false;
  filtroResumen='';todosTipos=false;
  ngOnInit(){if(!this.gestion)return;const p=this.route.snapshot.queryParamMap;const tipo=p.get('tipo');const estado=p.get('estado');if(tipo==='MAQUINARIA')this.tipoTablaGestion=tipo;this.filtroResumen=['ACTIVO','OPERATIVO','BAJA'].includes(estado||'')?estado!: '';this.todosTipos=!!this.filtroResumen&&!tipo;if(tipo||this.filtroResumen)this.cargar();}
  limpiarResumen(){this.filtroResumen='';this.todosTipos=false;this.seleccion=null;}
@@ -33,10 +34,10 @@ export class Recursos implements OnInit{
  get datosGestion(){const rs=this.todosTipos?this.datos:this.tipoTablaGestion==='EMPLEADO'?this.empleados:this.maquinaria;return rs.filter(r=>this.filtroResumen==='BAJA'?r.reoTipMov==='B':this.filtroResumen==='ACTIVO'?r.reoTipMov!=='B':this.filtroResumen==='OPERATIVO'?r.reoTipMov!=='B'&&r.reoOpe:true);}
  mostrarTablaGestion(tipo:'EMPLEADO'|'MAQUINARIA'){this.todosTipos=false;this.tipoTablaGestion=tipo;this.seleccion=null;if(!this.datos.length)this.cargar();}
  cargar(){this.vista='tabla';this.seleccion=null;this.api.consultar().subscribe({next:x=>this.datos=this.enriquecer(x),error:e=>this.error(e)});}
- insertar(){this.modo='insertar';this.recurso=this.vacio();this.vista='registro';}
+ insertar(){this.mostrarObligatorios=false;this.modo='insertar';this.recurso=this.vacio();this.vista='registro';}
  ver(){if(!this.seleccion)return;this.modo='ver';this.recurso={...this.seleccion};this.vista='registro';}
  modificar(){if(!this.seleccion||this.seleccion.reoTipMov==='B')return;this.modo='modificar';this.recurso={...this.seleccion,reoTipMov:'M',reoCauMov:'Modificación del registro'};this.vista='registro';}
- guardar(){if(!this.recurso.reoNom.trim()||(this.recurso.reoTip==='EMPLEADO'&&!this.recurso.perId)){this.dialogos.avisar('Nombre y Persona para empleados son obligatorios.');return;}const op=this.modo==='insertar'?this.api.crear(this.recurso):this.api.actualizar(this.recurso);op.subscribe({next:()=>this.cargar(),error:e=>this.error(e)});}
+ guardar(){this.mostrarObligatorios=true;if(!this.recurso.reoNom.trim()||(this.recurso.reoTip==='EMPLEADO'&&!this.recurso.perId)){avisarCamposObligatorios();return;}const op=this.modo==='insertar'?this.api.crear(this.recurso):this.api.actualizar(this.recurso);op.subscribe({next:()=>this.cargar(),error:e=>this.error(e)});}
  async baja(){if(!this.seleccion||this.seleccion.reoTipMov==='B'||!await confirmarAplicacion('¿Desea dar de baja el recurso seleccionado? El movimiento quedará en el histórico.',true))return;this.api.baja(this.seleccion.reoId!).subscribe({next:()=>this.cargar(),error:e=>this.error(e)});}
  async eliminar(){if(!this.seleccion||!await confirmarAplicacion('¿Desea eliminar definitivamente el recurso?',true))return;this.api.eliminar(this.seleccion.reoId!).subscribe({next:()=>this.cargar(),error:e=>this.error(e)});}
  async reactivar(){if(!this.seleccion||this.seleccion.reoTipMov!=='B'||!await confirmarAplicacion('¿Desea reactivar el recurso seleccionado?'))return;this.api.deshacer(this.seleccion.reoId!).subscribe({next:()=>this.cargar(),error:e=>this.error(e)});}

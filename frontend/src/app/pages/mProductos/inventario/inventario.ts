@@ -10,7 +10,7 @@ import { DatosIdentificacion } from '../../../components/datosIdentificacion/dat
 import { DatosMovimiento } from '../../../components/datosMovimiento/datosMovimiento';
 import { BarraAcciones } from '../../../directives/barraAcciones/barraAcciones';
 import { avisarAplicacion, confirmarAplicacion } from '../../../core/interaccion/dialogos.service';
-import { enfocarPrimerCampoInvalido } from '../../../shared/utils/validacion-formulario.util';
+import { avisarCamposObligatorios } from '../../../shared/utils/validacion-formulario.util';
 import { InventarioService } from '../../../services/inventario.service';
 import { ArticuloInventario, ClaseInventario, MovimientoInventario } from '../../../interfaces/inventario.interface';
 
@@ -121,8 +121,7 @@ export class Inventario {
     this.mostrarObligatorios = true;
     const cantidadValida = this.cantidad !== null && this.cantidad !== undefined && (this.operacion === 'RECUENTO' ? this.cantidad >= 0 : this.cantidad > 0);
     if (!cantidadValida || (this.operacion !== 'RECUENTO' && !this.causa)) {
-      enfocarPrimerCampoInvalido(this.formulario?.nativeElement);
-      avisarAplicacion('Debe rellenar todos los campos obligatorios');
+      avisarCamposObligatorios(this.formulario?.nativeElement);
       return;
     }
     if (this.esEntero && !Number.isInteger(Number(this.cantidad))) { avisarAplicacion('El stock de los productos se expresa en unidades enteras.'); return; }
