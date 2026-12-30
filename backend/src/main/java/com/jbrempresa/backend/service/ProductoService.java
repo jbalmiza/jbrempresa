@@ -50,7 +50,7 @@ public class ProductoService {
         producto.setProAct(true);
         producto.setProUsuMov(usuario);
         producto.setProFecMov(LocalDateTime.now());
-        Producto guardado = repository.save(producto);
+        Producto guardado = guardarVersion(producto);
         guardarComponentes(guardado);
         mallaService.guardarDesdeProducto(guardado);
         inventario.registrarStockInicial(empId, InventarioService.PRODUCTO, guardado.getProId(), usuario);
@@ -78,7 +78,7 @@ public class ProductoService {
         producto.setProAct(true);
         producto.setProUsuMov(usuario);
         producto.setProFecMov(LocalDateTime.now());
-        Producto guardado = repository.save(producto);
+        Producto guardado = guardarVersion(producto);
         guardarComponentes(guardado);
         mallaService.actualizarDesdeProducto(guardado);
         return guardado;
@@ -129,7 +129,7 @@ public class ProductoService {
         baja.setProUsuMov(usuario);
         baja.setProFecMov(LocalDateTime.now());
         mallaService.eliminarDesdeProducto(empId, id);
-        Producto guardado = repository.save(baja);
+        Producto guardado = guardarVersion(baja);
         guardarComponentes(guardado);
         return guardado;
     }
@@ -150,6 +150,15 @@ public class ProductoService {
         if ("B".equals(actual.getProTipMov())) mallaService.guardarDesdeProducto(restaurado);
         else mallaService.actualizarDesdeProducto(restaurado);
         return cargarComponentes(restaurado);
+    }
+
+    // La receta es transitoria y el identificador compuesto ya viene asignado: save() hace merge y devuelve una copia sin
+    // componentes, por lo que se conservan los recibidos para guardarlos a continuación.
+    private Producto guardarVersion(Producto producto) {
+        List<ProductoComponente> receta = producto.getComponentes();
+        Producto guardado = repository.save(producto);
+        guardado.setComponentes(receta);
+        return guardado;
     }
 
     private Producto vigente(Long empId, Long id) { return cargarComponentes(repository.findByEmpIdAndProIdAndProActTrue(empId, id).orElseThrow(() -> new RuntimeException("Producto no encontrado."))); }

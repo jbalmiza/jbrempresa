@@ -34,6 +34,7 @@ Estado: índice vigente. Revisión estructural: 2026-09-24. Entrada general: [Do
 - [Ficheros, adjuntos e imágenes](FICHEROS_IMAGENES.md)
 - [Pruebas](PRUEBAS.md)
 - [Limitaciones conocidas](LIMITACIONES.md)
+- [Datos de demostración](DATOS_DEMO.md)
 
 ## Historial
 

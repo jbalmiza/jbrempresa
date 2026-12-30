@@ -62,6 +62,7 @@ Los registros `CAMBIOS.md` son históricos. Sirven para saber qué se modificó,
 
 - [Arranque, mantenimiento y recuperación](../backend/docs/OPERACION.md)
 - [Configuración y variables](../backend/docs/CONFIGURACION.md)
+- [Datos de demostración](../backend/docs/DATOS_DEMO.md)
 - [Secretos locales](../SECRETOS.md) — inventario local no versionado; nunca contiene valores en documentación pública.
 - [Integraciones](../backend/docs/INTEGRACIONES.md)
 - [Comunicaciones externas](../backend/docs/COMUNICACIONES.md)
