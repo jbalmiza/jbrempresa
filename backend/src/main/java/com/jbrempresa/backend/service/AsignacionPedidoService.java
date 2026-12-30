@@ -44,14 +44,25 @@ public class AsignacionPedidoService {
     @Transactional
     public void asignar(DocumentoVenta pedido, List<DocumentoVentaDetalle> lineas,
                        LocalDateTime desde, LocalDateTime hasta) {
-        int orden=1;
-        for (DocumentoVentaDetalle linea : lineas) {
-            if (tareas.existsByEmpIdAndDvdIdAndTarActTrue(pedido.getEmpId(),linea.getDvdId())) { orden++; continue; }
+        // Se fabrican primero los productos; cada servicio (instalación, montaje…) empieza como pronto cuando termina
+        // la última fabricación del pedido. El orden de cada tarea conserva la posición de su línea.
+        LocalDateTime finFabricacion=tareas.findActivasByPedido(pedido.getEmpId(),pedido.getDovId()).stream()
+                .filter(t->"PRODUCTO".equalsIgnoreCase(t.getTarTip())).map(TareaReserva::getTarFinPre).filter(Objects::nonNull)
+                .max(Comparator.naturalOrder()).orElse(null);
+        List<Integer> posiciones=new ArrayList<>();
+        for (int i=0;i<lineas.size();i++) if (!"S".equalsIgnoreCase(lineas.get(i).getDvdTipLin())) posiciones.add(i);
+        for (int i=0;i<lineas.size();i++) if ("S".equalsIgnoreCase(lineas.get(i).getDvdTipLin())) posiciones.add(i);
+        for (int posicion : posiciones) {
+            DocumentoVentaDetalle linea=lineas.get(posicion);
+            if (tareas.existsByEmpIdAndDvdIdAndTarActTrue(pedido.getEmpId(),linea.getDvdId())) continue;
             DatosLinea datos=datos(pedido.getEmpId(),linea);
             int duracion=Math.max(1,Optional.ofNullable(linea.getDvdDurTot()).orElse(datos.duracionUnitaria()*linea.getDvdCan()));
-            Hueco hueco=primerHueco(pedido.getEmpId(),datos.tipo(),datos.habilidad(),duracion,desde,hasta);
+            LocalDateTime inicio=desde;
+            if ("SERVICIO".equals(datos.tipo())&&finFabricacion!=null&&(inicio==null||finFabricacion.isAfter(inicio))) inicio=finFabricacion;
+            Hueco hueco=primerHueco(pedido.getEmpId(),datos.tipo(),datos.habilidad(),duracion,inicio,hasta);
             if (hueco==null) throw new ReglaNegocioException("PEDIDOS","No hay un empleado disponible con la habilidad "+datos.habilidad()+(desde==null?" en los próximos "+DIAS_BUSQUEDA+" días.":" en la franja solicitada."));
-            guardar(pedido,linea,datos,hueco,duracion,orden++);
+            guardar(pedido,linea,datos,hueco,duracion,posicion+1);
+            if ("PRODUCTO".equals(datos.tipo())&&(finFabricacion==null||hueco.fin().isAfter(finFabricacion))) finFabricacion=hueco.fin();
         }
     }
 

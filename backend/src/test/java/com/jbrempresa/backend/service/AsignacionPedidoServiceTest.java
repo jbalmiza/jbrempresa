@@ -82,6 +82,44 @@ class AsignacionPedidoServiceTest {
         when(tareas.findActivasByPedido(1L,2L)).thenReturn(List.of(reparto));assertSame(reparto,servicio.generarReparto(pedido));verify(reservas,times(1)).save(any());verify(tareas,times(1)).save(any());
     }
 
+    @Test void elServicioSePlanificaDespuesDeLaFabricacionDelPedido() {
+        LocalDate dia=LocalDate.now().plusDays(2);
+        DocumentoVenta pedido=pedido();
+        DocumentoVentaDetalle instalacion=new DocumentoVentaDetalle();instalacion.setDvdId(7L);instalacion.setDvdTipLin("S");instalacion.setSerId(5L);instalacion.setDvdCan(1);instalacion.setDvdDurUni(60);instalacion.setDvdDurTot(60);
+        DocumentoVentaDetalle ventana=linea(1,120);
+        Producto producto=new Producto();producto.setProTipPro("VENTANAS");producto.setProDurMin(120);
+        Servicio servicioInstalacion=new Servicio();servicioInstalacion.setSerTipSer("INSTALACIÓN");servicioInstalacion.setSerDurMin(60);
+        RecursoOperativo taller=empleado(7L),montador=empleado(8L);
+        RecursoCapacidad fabricar=new RecursoCapacidad();fabricar.setRecOri("PRODUCTO");fabricar.setRecTip("VENTANAS");fabricar.setRecAct(true);
+        RecursoCapacidad instalar=new RecursoCapacidad();instalar.setRecOri("SERVICIO");instalar.setRecTip("INSTALACIÓN");instalar.setRecAct(true);
+        RecursoAgendable agendaTaller=agenda(9L),agendaMontador=agenda(10L);
+        HorarioRecurso horario=new HorarioRecurso();horario.setHorDia(dia.getDayOfWeek().getValue());horario.setHorIni(LocalTime.of(8,0));horario.setHorFin(LocalTime.of(16,0));
+        when(productos.findByEmpIdAndProIdAndProActTrue(1L,3L)).thenReturn(Optional.of(producto));
+        when(servicios.findByEmpIdAndSerIdAndSerActTrue(1L,5L)).thenReturn(Optional.of(servicioInstalacion));
+        when(operativos.findByEmpIdAndReoActTrueOrderByReoNom(1L)).thenReturn(List.of(taller,montador));
+        when(capacidades.findByEmpIdAndReoIdOrderByRecOriAscRecTipAsc(1L,7L)).thenReturn(List.of(fabricar));
+        when(capacidades.findByEmpIdAndReoIdOrderByRecOriAscRecTipAsc(1L,8L)).thenReturn(List.of(instalar));
+        when(agendas.findByEmpIdAndRagTipAndRagRefIdAndRagActTrue(1L,"EMPLEADO",7L)).thenReturn(Optional.of(agendaTaller));
+        when(agendas.findByEmpIdAndRagTipAndRagRefIdAndRagActTrue(1L,"EMPLEADO",8L)).thenReturn(Optional.of(agendaMontador));
+        when(horarios.findByEmpIdAndRagIdAndHorActTrueOrderByHorDiaAscHorIniAsc(eq(1L),anyLong())).thenReturn(List.of(horario));
+        when(excepciones.findByEmpIdAndRagIdAndExrFecBetweenAndExrActTrueOrderByExrFecAscExrIniAsc(eq(1L),anyLong(),any(),any())).thenReturn(List.of());
+        when(asignaciones.contarSolapamientos(eq(1L),anyLong(),any(),any(),isNull())).thenReturn(0L);
+        when(tareas.findActivasByPedido(1L,2L)).thenReturn(List.of());
+        AtomicLong ids=new AtomicLong(1);when(reservas.save(any())).thenAnswer(i->{Reserva r=i.getArgument(0);r.setResId(ids.getAndIncrement());return r;});
+
+        // La instalación figura antes que la ventana en el pedido, pero se planifica al terminar su fabricación.
+        servicio.asignar(pedido,List.of(instalacion,ventana),dia.atTime(8,0),null);
+
+        ArgumentCaptor<TareaReserva> tarea=ArgumentCaptor.forClass(TareaReserva.class);
+        verify(tareas,times(2)).save(tarea.capture());
+        TareaReserva fabricacion=tarea.getAllValues().get(0),montaje=tarea.getAllValues().get(1);
+        assertEquals("PRODUCTO",fabricacion.getTarTip());assertEquals(dia.atTime(8,0),fabricacion.getTarIniPre());assertEquals(2,fabricacion.getTarOrd());
+        assertEquals("SERVICIO",montaje.getTarTip());assertEquals(dia.atTime(10,0),montaje.getTarIniPre());assertEquals(1,montaje.getTarOrd());
+    }
+
+    private RecursoOperativo empleado(Long id){RecursoOperativo r=new RecursoOperativo();r.setReoId(id);r.setReoTip("EMPLEADO");r.setReoTipMov("A");r.setReoOpe(true);return r;}
+    private RecursoAgendable agenda(Long id){RecursoAgendable a=new RecursoAgendable();a.setRagId(id);a.setRagCap(1);a.setRagMarPre(0);a.setRagMarPos(0);return a;}
+
     private DocumentoVenta pedido(){DocumentoVenta p=new DocumentoVenta();p.setEmpId(1L);p.setDovId(2L);p.setDovNum("PED-1");p.setPerId(4L);return p;}
     private DocumentoVentaDetalle linea(int cantidad,int duracion){DocumentoVentaDetalle l=new DocumentoVentaDetalle();l.setDvdId(6L);l.setDvdTipLin("P");l.setProId(3L);l.setDvdNom("Bocadillo");l.setDvdCan(cantidad);l.setDvdDurUni(duracion);l.setDvdDurTot(cantidad*duracion);return l;}
 }

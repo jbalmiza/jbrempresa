@@ -37,14 +37,14 @@ Este documento es el catálogo maestro de directivas permanentes del backend. Lo
 ## Ventas y facturación
 
 19. **BE-DIR-019 — Parámetros documentales.** Cada empresa configura independientemente si habilita Presupuestos y Albaranes; ambos permanecen desactivados por defecto en las empresas iniciales.
-20. **BE-DIR-020 — Factura automática.** Cada pedido registrado crea automáticamente su factura.
+20. **BE-DIR-020 — Documentos automáticos del pedido.** Cada pedido registrado crea automáticamente su factura. Si la empresa tiene los albaranes habilitados, crea antes su albarán y la cadena es PED → ALB → FAC, cada documento sucesor del anterior; sin albaranes, PED → FAC. No se duplican documentos ya generados. Compras no tiene equivalente: su albarán nace de cada recepción y la factura recibida agrupa albaranes del proveedor.
 21. **BE-DIR-021 — Tipo de factura.** Cada empresa configura factura normal o simplificada. Pizzería y restaurante usan simplificada por defecto y taller usa normal.
 22. **BE-DIR-022 — Modelo único de factura.** Un mismo registro gestiona facturas normales y simplificadas mediante un campo Tipo. Una simplificada puede convertirse en normal completando previamente la Persona vinculada.
 23. **BE-DIR-023 — Modificación encadenada.** Una modificación de Pedido debe propagarse a los documentos asociados. Si el parámetro exige clave, se valida el texto configurado sin almacenar una contraseña reversible; rechazar la propagación cancela la modificación completa.
 
 ## Pedidos, tareas y agenda
 
-24. **BE-DIR-024 — Unidad de asignación.** Las líneas iguales de un pedido forman una única tarea y no se reparten entre empleados. Se asignan a un recurso con la habilidad requerida y agenda disponible.
+24. **BE-DIR-024 — Unidad de asignación.** Las líneas iguales de un pedido forman una única tarea y no se reparten entre empleados. Se asignan a un recurso con la habilidad requerida y agenda disponible. En un pedido con productos y servicios se planifican primero los productos y cada servicio (instalación, montaje…) empieza como pronto al terminar la última fabricación del pedido; si la franja solicitada no permite ese orden, el pedido no se registra.
 25. **BE-DIR-025 — Estados de trabajo.** Productos y servicios avanzan de Pendiente a En curso y Finalizado, conservando la distinción Tipo + Estado.
 26. **BE-DIR-026 — Reparto como servicio.** Reparto es una habilidad y un servicio planificable. Recibe pedidos finalizados, puede recoger uno o varios y completa la entrega mediante su tarea.
 27. **BE-DIR-027 — Pago independiente.** Pagado es una marca, no un estado del flujo, y puede registrarse antes de elaborar, tras finalizar o después de entregar.

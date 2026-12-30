@@ -12,7 +12,7 @@ Revisión: 2026-09-15. Fuentes: [inventario REST](API_INVENTARIO.md), [rutas Ang
 | Territorio | Países, provincias, municipios, códigos postales, vías y domicilios; dependencias y selección territorial. |
 | Productos | CRUD/versiones, tipos, precios, visibilidad, origen de imagen, malla, gestión de catálogo e inventario de productos y componentes por movimientos (entradas, salidas, recuentos, consumo de pedidos y recepciones). Véase [Inventario](INVENTARIO.md). |
 | Servicios | CRUD/versiones, tipos, duración, precios, visibilidad y catálogo común. |
-| Ventas | PRE/PED/ALB/FAC, detalles mixtos, movimientos, numeración, cadena y factura automática según parámetros. El alta directa de PED asigna automáticamente sus líneas a agendas capacitadas; admite una franja futura opcional. |
+| Ventas | PRE/PED/ALB/FAC, detalles mixtos, movimientos, numeración, cadena automática PED → ALB → FAC (o PED → FAC sin albaranes). El alta directa de PED asigna automáticamente sus líneas a agendas capacitadas, los servicios después de la fabricación; admite una franja futura opcional. |
 | Compras | Presupuestos, pedidos, recepciones parciales, albaranes, facturas recibidas agrupadas e histórico. |
 | Recursos | Empleado/Maquinaria, capacidades y operatividad. Agenda de empleados, reservas y tareas; maquinaria sin agenda equivalente completa. El intervalo visual se guarda en el recurso agendable de cada empleado y la configuración global puede aplicarlo a todos. |
 | Caja | Maestro de cajas, sesiones de apertura/cierre, importes y movimientos. Registro interno no equivale a cargo bancario. |

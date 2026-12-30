@@ -107,7 +107,7 @@ Caja administra apertura/cierre y movimientos internos; no cobra por una pasarel
 
 En la ventana Módulos, el botón Documentación abre una pestaña independiente. La columna izquierda organiza los documentos en General, Frontend y Backend; al elegir uno, su contenido aparece a la derecha. Los enlaces entre documentos incluidos también navegan dentro del visor. Volver cierra la pestaña y recupera la ventana de Módulos.
 
-En Registro de Pedidos de Ventas, «Preparación desde» y «Preparación hasta» permiten pedir una fecha y franja horaria futura. Si se dejan vacías, se asigna el primer hueco disponible. Cada línea se planifica automáticamente en la agenda de un empleado capacitado; si no caben todas en la franja y horario laboral, el pedido no se guarda. Estas fechas son independientes de la fecha documental. Compras no usa agendas internas para los pedidos a proveedores.
+En Registro de Pedidos de Ventas, «Preparación desde» y «Preparación hasta» permiten pedir una fecha y franja horaria futura. Si se dejan vacías, se asigna el primer hueco disponible. Cada línea se planifica automáticamente en la agenda de un empleado capacitado; los servicios, como la instalación, se planifican al terminar la fabricación de los productos del pedido. Si no caben todas en la franja y horario laboral, el pedido no se guarda. Al registrar el pedido se generan también su albarán (si la empresa usa albaranes) y su factura. Estas fechas son independientes de la fecha documental. Compras no usa agendas internas para los pedidos a proveedores.
 
 ## Equiparación de Compras con Ventas
 

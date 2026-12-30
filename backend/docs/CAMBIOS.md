@@ -1,5 +1,50 @@
 # Cambios del backend
 
+## 2026-12-30 — Albarán automático y servicios después de la fabricación
+
+- Decisiones confirmadas por el usuario:
+  - Si un pedido genera factura automática y la empresa usa albaranes, se genera también el albarán, con la cadena PED → ALB → FAC.
+  - Los servicios de un pedido se planifican después de fabricar sus productos.
+  - En Compras no hay equivalente razonable: el albarán nace de cada recepción y la factura recibida agrupa albaranes del proveedor.
+- `FacturacionPedidoService.generar`:
+  - Con albaranes habilitados crea el albarán como sucesor del pedido y la factura como sucesora del albarán; sin albaranes, la factura sucede al pedido.
+  - Reutiliza un albarán ya existente de la cadena y no genera nada si la cadena ya tiene factura.
+  - Las copias de línea conservan el tamaño y la selección de componentes.
+  - Resuelve LIM-13.
+- `AsignacionPedidoService.asignar` planifica primero las líneas de producto. Cada servicio empieza como pronto al terminar la última fabricación del pedido, contando también las tareas que ya existían. El número de orden de cada tarea conserva la posición de su línea. Si la franja solicitada no permite ese orden, el pedido no se registra.
+- LIM-14 conserva solo la decisión pendiente sobre las líneas sin duración. BE-DIR-020 y BE-DIR-024 actualizadas; actualizados Módulos y Datos de demostración.
+- Demo de Rogovent regenerada:
+  - Los albaranes manuales del script se sustituyen por los automáticos.
+  - El pedido con franja del 11/01 pasa a 4 hojas de cortina para que fabricación y montaje quepan en ella.
+  - El ajuste de fechas sitúa también los servicios después de la fabricación.
+- Verificaciones:
+  - Batería completa: 131 pruebas correctas, incluidas `FacturacionPedidoServiceTest` (cadena con y sin albaranes, sin duplicados) y la nueva prueba de orden fabricación → servicio en `AsignacionPedidoServiceTest`.
+  - En la demo, los 10 pedidos tienen albarán y factura sucesora del albarán, y en todos el primer servicio empieza al terminar la fabricación.
+  - Login de los 6 usuarios de Rogovent.
+  - Comprobación documental.
+
+## 2026-12-24 — Empresa de demostración Rogovent y receta de productos
+
+- Petición del usuario: empresa de demostración de fabricación de puertas, ventanas y cerramientos de aluminio y PVC, llamada Rogovent, con usuarios como el resto de empresas y datos en todas las tablas. Decisión confirmada: imágenes de enfoque vectorial.
+- Migración `20261224_empresa_rogovent.sql` (empresa 5, 9 domicilios, parámetros y módulos). Scripts en `backend/database/demo`:
+  - carga mediante la API;
+  - generación de imágenes vectoriales;
+  - ajuste de fechas de las tareas terminadas o en curso;
+  - limpieza para repetir la carga.
+  
+  Contenido y procedimiento en [Datos de demostración](DATOS_DEMO.md).
+- **Corrección:** la receta de un producto no se guardaba al darlo de alta, al modificarlo ni al darlo de baja. Afectaba también a la pantalla de Registro. `Producto.componentes` es transitorio y, como el identificador compuesto viene asignado, `repository.save()` hace *merge* y devuelve una copia sin la receta. `ProductoService.guardarVersion` conserva la receta recibida antes de guardar sus líneas. Prueba de regresión `ProductoRecetaPersistenciaTest`, que falla sin la corrección.
+- Sincronizadas las secuencias de identificadores con su valor máximo: la de `tipos_articulo` estaba desfasada por inserciones con id explícito de migraciones anteriores.
+- Hallazgos registrados en Limitaciones:
+  - LIM-13: con factura automática, un pedido no puede convertirse en albarán.
+  - LIM-14: no hay dependencias entre fabricación e instalación de un mismo pedido, y un producto sin duración genera una tarea de 1 minuto.
+- Verificaciones:
+  - Carga completa repetida tras la corrección: 14 productos con receta, 50 movimientos de venta de productos y componentes, 23 tareas asignadas.
+  - Login correcto de los 6 usuarios de la empresa.
+  - Imágenes servidas por la API y catálogo público `rogovent` disponible.
+  - Pruebas de recetas e inventario.
+  - Comprobación documental.
+
 ## 2026-12-17 — Inventario de productos y componentes
 
 - Decisiones confirmadas por el usuario:

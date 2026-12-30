@@ -30,7 +30,7 @@
       </button>
       <button
         *ngIf="
-          modoGestion && !registroEmpleado && (!esCompra || tipo === 'PRE') && tipo !== 'FAC' && (tipo !== 'PED' || albaranesHabilitados) &&
+          modoGestion && !registroEmpleado && (!esCompra || tipo === 'PRE') && tipo !== 'FAC' && tipo !== 'PED' &&
           vista === 'tabla' &&
           seleccionado &&
           seleccionado.dovEst !== 'CONVERTIDO'
@@ -39,11 +39,7 @@
         (click)="convertir()"
       >
         {{
-          tipo === 'PRE'
-            ? 'Convertir a pedido'
-            : tipo === 'PED'
-              ? 'Convertir a albarán'
-              : 'Convertir a factura'
+          tipo === 'PRE' ? 'Convertir a pedido' : 'Convertir a factura'
         }}</button>
       <button *ngIf="!esCompra && modoGestion && tipo === 'FAC' && vista === 'tabla' && seleccionado?.dovTipFac === 'SIMPLIFICADA'" class="boton boton-accion accion-modificar" (click)="convertirFacturaNormal()">Convertir a normal</button>
       <button *ngIf="esCompra && modoGestion && tipo === 'PED' && seleccionado?.dovAct" class="boton boton-accion accion-guardar" (click)="prepararRecepcion()">Recibir</button>
@@ -84,7 +80,7 @@
     <div *ngIf="vista === 'registro'" class="form-contenedor" #formularioDocumento [class.validacion-activa]="validacionActiva" [class.solo-lectura]="modo === 'ver'">
       <p *ngIf="modo === 'ver'" class="modo-ver-aviso">Consulta en modo de solo lectura.</p>
       <datosIdentificacion [campos]="camposIdentificacion"></datosIdentificacion>
-      <div *ngIf="esCompra" class="form-grupo"><label class="titulo">Datos Proveedor del documento</label><div class="form-fila"><div class="form-campo-300"><label class="label">Número del proveedor {{tipo === 'FAC' ? '*' : ''}}</label><input [(ngModel)]="documento.numeroProveedor" [required]="tipo === 'FAC'" maxlength="100" /></div><div *ngIf="documento.proveedorEmpresaId" class="form-campo-300"><label class="label">Proveedor</label><input [value]="documento.personaNomCom" disabled /></div></div></div>
+      <div *ngIf="esCompra" class="form-grupo"><label class="titulo">Datos Proveedor del documento</label><div class="form-fila"><div class="form-campo-300"><label class="label">Número del proveedor <span *ngIf="tipo === 'FAC'" class="obligatorio">*</span></label><input [(ngModel)]="documento.numeroProveedor" [required]="tipo === 'FAC'" maxlength="100" /></div><div *ngIf="documento.proveedorEmpresaId" class="form-campo-300"><label class="label">Proveedor</label><input [value]="documento.personaNomCom" disabled /></div></div></div>
       <div class="form-grupo">
         <label class="titulo">Datos {{ esCompra ? 'Compra' : 'Venta' }}</label>
         <div class="form-fila">
@@ -93,7 +89,7 @@
             ><input [(ngModel)]="documento.dovNum" placeholder="Automático" disabled />
           </div>
           <div class="form-campo-200">
-            <label class="label">Fecha *</label><input type="date" required [(ngModel)]="documento.dovFec" />
+            <label class="label">Fecha <span class="obligatorio">*</span></label><input type="date" required [(ngModel)]="documento.dovFec" />
           </div>
           <div class="form-campo-200">
             <label class="label">Estado</label
@@ -113,7 +109,7 @@
           <div *ngIf="esCompra" class="form-campo-200">
             <label class="label">Importe pendiente</label><input [value]="importe(documento.importePendiente || 0)" disabled />
           </div>
-          <div *ngIf="!esCompra && tipo === 'FAC'" class="form-campo-200"><label class="label">Tipo factura *</label><select [(ngModel)]="documento.dovTipFac"><option value="SIMPLIFICADA">Simplificada</option><option value="NORMAL">Normal</option></select></div>
+          <div *ngIf="!esCompra && tipo === 'FAC'" class="form-campo-200"><label class="label">Tipo factura <span class="obligatorio">*</span></label><select [(ngModel)]="documento.dovTipFac"><option value="SIMPLIFICADA">Simplificada</option><option value="NORMAL">Normal</option></select></div>
         </div>
       </div>
       <div class="form-grupo" *ngIf="!esCompra && tipo === 'PED'">
@@ -245,7 +241,7 @@
       </div>
     </div>
     <div *ngIf="esCompra && operacionCompra" class="form-contenedor" #formularioOperacion [class.validacion-activa]="validacionActiva">
-      <div class="form-grupo" *ngIf="operacionCompra !== 'cambios'"><label class="titulo">Datos {{operacionCompra === 'recepcion' ? 'Recepción' : 'Factura recibida'}}</label><div class="form-fila"><div class="form-campo-200"><label class="label">Fecha *</label><input type="date" [(ngModel)]="fechaOperacion" required /></div><div class="form-campo-300"><label class="label">Número del proveedor {{operacionCompra === 'factura' ? '*' : ''}}</label><input [(ngModel)]="numeroProveedorOperacion" [required]="operacionCompra === 'factura'" maxlength="100" /></div></div></div>
+      <div class="form-grupo" *ngIf="operacionCompra !== 'cambios'"><label class="titulo">Datos {{operacionCompra === 'recepcion' ? 'Recepción' : 'Factura recibida'}}</label><div class="form-fila"><div class="form-campo-200"><label class="label">Fecha <span class="obligatorio">*</span></label><input type="date" [(ngModel)]="fechaOperacion" required /></div><div class="form-campo-300"><label class="label">Número del proveedor <span *ngIf="operacionCompra === 'factura'" class="obligatorio">*</span></label><input [(ngModel)]="numeroProveedorOperacion" [required]="operacionCompra === 'factura'" maxlength="100" /></div></div></div>
       <tabla *ngIf="operacionCompra === 'recepcion'" [columnas]="['dvdNom','dvdCan','pendiente','cantidad','destinoStock']" [titulosColumnas]="{dvdNom:'Artículo',dvdCan:'Pedido',pendiente:'Pendiente',cantidad:'Recibir',destinoStock:'Entrada en stock propio'}" [datos]="recepcionLineas"><ng-template tablaColumna="destinoStock" let-f><select *ngIf="f.proId" [(ngModel)]="f.destinoStock"><option [ngValue]="null">Sin entrada en stock</option><optgroup label="Productos"><option *ngFor="let p of productos" [ngValue]="'P:'+p.proId">{{p.proNom}}</option></optgroup><optgroup label="Componentes"><option *ngFor="let c of componentesDestino" [ngValue]="'C:'+c.cmpId">{{c.cmpNom}}{{c.cmpUniMed?' ('+c.cmpUniMed+')':''}}</option></optgroup></select></ng-template><ng-template tablaColumna="cantidad" let-f><input type="number" min="0" [max]="f.pendiente" step="1" [(ngModel)]="f.cantidad" /></ng-template></tabla>
       <tabla *ngIf="operacionCompra === 'factura'" [columnas]="['incluir','dovNum','personaNomCom','numeroProveedor','dovFec','dovImpTot']" [titulosColumnas]="{incluir:'Incluir',dovNum:'Albarán',personaNomCom:'Proveedor',numeroProveedor:'Número proveedor',dovFec:'Fecha',dovImpTot:'Total'}" [datos]="albaranesFactura"><ng-template tablaColumna="incluir" let-f><input type="checkbox" [(ngModel)]="f.incluir" /></ng-template></tabla>
       <div *ngIf="operacionCompra === 'cambios'"><label class="titulo">Datos actuales de la compra</label><tabla [columnas]="['nombre','comDetCan','comDetPre','comDetDes','comDetIva']" [titulosColumnas]="{nombre:'Artículo',comDetCan:'Cantidad',comDetPre:'Precio',comDetDes:'Descuento',comDetIva:'IVA'}" [datos]="propuestaCompra.actuales"></tabla><label class="titulo">Datos propuestos por el proveedor</label><tabla [columnas]="['nombre','comDetCan','comDetPre','comDetDes','comDetIva']" [titulosColumnas]="{nombre:'Artículo',comDetCan:'Cantidad',comDetPre:'Precio',comDetDes:'Descuento',comDetIva:'IVA'}" [datos]="propuestaCompra.propuestos"></tabla></div>

@@ -1,5 +1,43 @@
 # Cambios del frontend
 
+## 2026-12-30 — Pedidos sin conversión manual
+
+- Como el albarán (si la empresa usa albaranes) y la factura se generan al registrar el pedido, Gestión de Pedidos deja de ofrecer «Convertir a albarán». Albaranes conserva «Convertir a factura» para los albaranes registrados manualmente.
+- FE-DIR-032 y FE-DIR-033 actualizadas; la Guía de uso explica la cadena automática y la planificación de servicios después de la fabricación. Contrato y reglas en el registro del backend.
+- Verificaciones: compilación Angular y comprobación documental.
+
+## 2026-12-30 — Campos obligatorios resaltados en todos los formularios
+
+- Petición del usuario: en toda la aplicación, el campo obligatorio pendiente se marca con un rojo suave en lugar de mostrar un texto, en todos los formularios con obligatorios al insertar o al guardar una modificación.
+- Eliminados los 47 textos «Valor Obligatorio» de 13 formularios. Su misma condición pasa al propio control como `campo-obligatorio-pendiente`.
+- Aplicado el patrón común (asterisco, resaltado, foco en el primer pendiente y aviso común) en:
+  - Administración: Empresas y su baja/reactivación con causa, Usuarios y su baja/reactivación con causa, Perfiles, Parámetros, Áreas organizativas, Personal de área, Módulos y Relaciones entre empresas.
+  - Personas: Personas y Complementos de Persona.
+  - Territorio: Domicilios (Registro y Gestión) y Catálogo territorial.
+  - Productos: Productos, Componentes, Promociones, Tipos de artículo, Inventario y posiciones de Gestión de Catálogo.
+  - Servicios y Recursos.
+  - Cajas: caja, apertura, movimiento y cierre.
+  - Comunicaciones: Avisos y alertas, Bandeja de comunicaciones (entrada, alta de persona y conversación) y Contactos sin identificar.
+  - Mensajería interna: nueva conversación y respuesta.
+  - Agenda: nueva reserva y configuración.
+  - Ventas y Compras, devoluciones Bizum y datos del cliente en el catálogo público.
+- Correcciones encontradas durante la revisión:
+  - Domicilios tenía la validación desactivada desde la versión 3.0 y se podía guardar sin los campos marcados. Restaurada por decisión del usuario con Tipo vía, Vía, Número, C.P., Municipio y Provincia; C.I.V. pasa a opcional.
+  - Promociones, Tipos de artículo y Parámetros no guardaban sin avisar cuando faltaba un obligatorio.
+  - La nueva reserva de la agenda se enviaba sin fecha, horas ni título.
+  - Identificar contacto quedaba deshabilitado sin explicación; ahora resalta la persona pendiente.
+- Nuevas piezas comunes:
+  - `avisarCamposObligatorios()` en `validacion-formulario.util`.
+  - `enfocarPrimerCampoInvalido` reconoce la nueva clase.
+  - El estilo de resaltado y el asterisco pasan a `src/styles.css` (global), para que alcancen a los controles internos de componentes compuestos y a pantallas con hoja propia. Se retira la regla `.mensaje-obligatorio`.
+- FE-DIR-058 actualizada. Actualizado Componentes.
+- Verificaciones:
+  - Compilación Angular sin errores ni avisos.
+  - Pruebas unitarias: 108 correctas. Se ajustó `permisos-empresa.spec.ts` tras retirar `PdfService` de Empresas. Persiste el fallo previo de `app.spec.ts` («should render title»), que espera un `<h1>` de la plantilla inicial de Angular que la aplicación no tiene.
+  - Comprobación de que cada condición de resaltado corresponde al campo de su control.
+  - Manual regenerado y comprobación documental.
+  - No se ha revisado visualmente en el navegador.
+
 ## 2026-12-17 — Exportar a hoja de cálculo en todas las tablas
 
 - Decisión del usuario: exportar una tabla genera una hoja de cálculo con títulos de columna, en todas las tablas.

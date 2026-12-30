@@ -19,21 +19,35 @@ public class FacturacionPedidoService {
             NumeradorDocumentoVentaService numerador, ConfiguracionDocumentosVentaService configuracion) {
         this.documentos=documentos; this.detalles=detalles; this.numerador=numerador; this.configuracion=configuracion;
     }
+    /**
+     * Genera los documentos automáticos de un pedido. Con albaranes habilitados la cadena es PED → ALB → FAC
+     * (cada documento es el sucesor del anterior); sin albaranes, PED → FAC. No duplica documentos ya generados.
+     */
     public DocumentoVenta generar(DocumentoVenta pedido, List<DocumentoVentaDetalle> lineas, String usuario) {
-        if (!"PED".equals(pedido.getDovTip())
-                || documentos.existsByEmpIdAndDovIdOriAndDovTip(pedido.getEmpId(), pedido.getDovId(), "FAC")) return null;
-        DocumentoVenta factura=new DocumentoVenta(); factura.setEmpId(pedido.getEmpId()); factura.setDovTip("FAC");
-        factura.setDovTipFac(configuracion.tipoFactura(pedido.getEmpId()));
-        factura.setDovNum(numerador.siguiente(pedido.getEmpId(),"FAC")); factura.setPerId(pedido.getPerId());
-        factura.setDovFec(LocalDate.now()); factura.setDovEst("SIMPLIFICADA".equals(factura.getDovTipFac())?"EMITIDO":"BORRADOR");
-        factura.setDovIdOri(pedido.getDovId()); factura.setDovIdRai(pedido.getDovIdRai()); factura.setDovOri(pedido.getDovOri());
-        factura.setDovMod(pedido.getDovMod()); factura.setDovUbi(pedido.getDovUbi()); factura.setDovDirEnv(pedido.getDovDirEnv());
-        factura.setDovFilMal(pedido.getDovFilMal()); factura.setDovColMal(pedido.getDovColMal());
-        factura.setDovImpSub(pedido.getDovImpSub()); factura.setDovImpDes(pedido.getDovImpDes());
-        factura.setDovImpIva(pedido.getDovImpIva()); factura.setDovImpTot(pedido.getDovImpTot()); factura.setDovObs(pedido.getDovObs());
-        factura.setDovPag(Boolean.TRUE.equals(pedido.getDovPag())); factura.setDovUsuMov(usuario);
-        factura.setDovFecMov(LocalDateTime.now()); factura.setDovAct(true); factura=documentos.save(factura);
-        for(DocumentoVentaDetalle origen:lineas){DocumentoVentaDetalle copia=new DocumentoVentaDetalle();copia.setEmpId(factura.getEmpId());copia.setDovId(factura.getDovId());copia.setDvdTipLin(origen.getDvdTipLin());copia.setProId(origen.getProId());copia.setSerId(origen.getSerId());copia.setDvdNom(origen.getDvdNom());copia.setDvdObs(origen.getDvdObs());copia.setDvdCan(origen.getDvdCan());copia.setDvdPre(origen.getDvdPre());copia.setDvdDes(origen.getDvdDes());copia.setDvdIva(origen.getDvdIva());copia.setDvdImp(origen.getDvdImp());copia.setDvdDurUni(origen.getDvdDurUni());copia.setDvdDurTot(origen.getDvdDurTot());copia.setDvdUsuMov(usuario);copia.setDvdFecMov(LocalDateTime.now());copia.setDvdAct(true);detalles.save(copia);}
-        return factura;
+        if (!"PED".equals(pedido.getDovTip())) return null;
+        Long raiz = pedido.getDovIdRai() == null ? pedido.getDovId() : pedido.getDovIdRai();
+        List<DocumentoVenta> cadena = documentos.findByEmpIdAndDovIdRai(pedido.getEmpId(), raiz);
+        if (cadena.stream().anyMatch(d -> "FAC".equals(d.getDovTip()))) return null;
+        DocumentoVenta origen = pedido;
+        if (configuracion.obtener(pedido.getEmpId()).mostrarAlbaranes())
+            origen = cadena.stream().filter(d -> "ALB".equals(d.getDovTip()) && pedido.getDovId().equals(d.getDovIdOri())).findFirst()
+                    .orElseGet(() -> crear("ALB", pedido, lineas, usuario));
+        return crear("FAC", origen, lineas, usuario);
+    }
+
+    private DocumentoVenta crear(String tipo, DocumentoVenta origen, List<DocumentoVentaDetalle> lineas, String usuario) {
+        DocumentoVenta documento=new DocumentoVenta(); documento.setEmpId(origen.getEmpId()); documento.setDovTip(tipo);
+        if ("FAC".equals(tipo)) documento.setDovTipFac(configuracion.tipoFactura(origen.getEmpId()));
+        documento.setDovNum(numerador.siguiente(origen.getEmpId(),tipo)); documento.setPerId(origen.getPerId());
+        documento.setDovFec(LocalDate.now()); documento.setDovEst("SIMPLIFICADA".equals(documento.getDovTipFac())?"EMITIDO":"BORRADOR");
+        documento.setDovIdOri(origen.getDovId()); documento.setDovIdRai(origen.getDovIdRai()); documento.setDovOri(origen.getDovOri());
+        documento.setDovMod(origen.getDovMod()); documento.setDovUbi(origen.getDovUbi()); documento.setDovDirEnv(origen.getDovDirEnv());
+        documento.setDovFilMal(origen.getDovFilMal()); documento.setDovColMal(origen.getDovColMal());
+        documento.setDovImpSub(origen.getDovImpSub()); documento.setDovImpDes(origen.getDovImpDes());
+        documento.setDovImpIva(origen.getDovImpIva()); documento.setDovImpTot(origen.getDovImpTot()); documento.setDovObs(origen.getDovObs());
+        documento.setDovPag(Boolean.TRUE.equals(origen.getDovPag())); documento.setDovUsuMov(usuario);
+        documento.setDovFecMov(LocalDateTime.now()); documento.setDovAct(true); documento=documentos.save(documento);
+        for(DocumentoVentaDetalle linea:lineas){DocumentoVentaDetalle copia=new DocumentoVentaDetalle();copia.setEmpId(documento.getEmpId());copia.setDovId(documento.getDovId());copia.setDvdTipLin(linea.getDvdTipLin());copia.setProId(linea.getProId());copia.setSerId(linea.getSerId());copia.setDvdNom(linea.getDvdNom());copia.setDvdObs(linea.getDvdObs());copia.setDvdCan(linea.getDvdCan());copia.setDvdPre(linea.getDvdPre());copia.setDvdDes(linea.getDvdDes());copia.setDvdIva(linea.getDvdIva());copia.setDvdImp(linea.getDvdImp());copia.setDvdDurUni(linea.getDvdDurUni());copia.setDvdDurTot(linea.getDvdDurTot());copia.setDvdTam(linea.getDvdTam());copia.setDvdCmpSel(linea.getDvdCmpSel());copia.setDvdUsuMov(usuario);copia.setDvdFecMov(LocalDateTime.now());copia.setDvdAct(true);detalles.save(copia);}
+        return documento;
     }
 }
