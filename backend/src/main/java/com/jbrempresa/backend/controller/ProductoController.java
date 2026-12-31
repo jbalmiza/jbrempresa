@@ -25,6 +25,7 @@ import com.jbrempresa.backend.entity.Producto;
 
 // Importa JwtUser.
 import com.jbrempresa.backend.security.JwtUser;
+import com.jbrempresa.backend.security.PermisoModuloService;
 
 // Importa ProductoService.
 import com.jbrempresa.backend.service.ProductoService;
@@ -45,11 +46,16 @@ public class ProductoController {
     private final ProductoService productoService;
     private final ImagenService imagenService;
     private final ContextoOperacion contexto;
+    private final PermisoModuloService permisos;
+    // Módulos que consultan el catálogo de productos; la escritura queda reservada a PRODUCTOS.
+    // EMPLEADOS consulta productos y servicios desde su Registro de ventas.
+    static final String[] LECTURA = {"PRODUCTOS", "SERVICIOS", "VENTAS", "COMPRAS", "RECURSOS", "CAJA", "EMPLEADOS"};
 
-    public ProductoController(ProductoService productoService, ImagenService imagenService, ContextoOperacion contexto) {
+    public ProductoController(ProductoService productoService, ImagenService imagenService, ContextoOperacion contexto, PermisoModuloService permisos) {
         this.productoService = productoService;
         this.imagenService = imagenService;
         this.contexto = contexto;
+        this.permisos = permisos;
     }
 
     // Obtiene el cliente autenticado.
@@ -129,7 +135,7 @@ public class ProductoController {
     // Guarda un producto.
     @PostMapping
     public Producto guardar(
-            @RequestBody Producto producto) {
+            @RequestBody Producto producto) {permisos.exigirAlguno("PRODUCTOS");
 
         // Obtiene el cliente.
         Long empId = obtenerEmpresa();
@@ -162,7 +168,7 @@ public class ProductoController {
     @PutMapping("/{id}")
     public Producto actualizar(
             @PathVariable Long id,
-            @RequestBody Producto producto) {
+            @RequestBody Producto producto) {permisos.exigirAlguno("PRODUCTOS");
 
         // Obtiene el cliente.
         Long empId = obtenerEmpresa();
@@ -189,7 +195,7 @@ public class ProductoController {
 
     // Obtiene los productos.
     @GetMapping
-    public List<Producto> obtenerProductos() {
+    public List<Producto> obtenerProductos() {permisos.exigirAlguno(LECTURA);
 
         // Obtiene el cliente.
         Long empId = obtenerEmpresa();
@@ -204,7 +210,7 @@ public class ProductoController {
 
     // Obtiene el siguiente ID.
     @GetMapping("/siguiente-id")
-    public Long obtenerSiguienteId() {
+    public Long obtenerSiguienteId() {permisos.exigirAlguno(LECTURA);
 
         // Devuelve el identificador.
         return productoService.obtenerSiguienteId(obtenerEmpresa());
@@ -214,7 +220,7 @@ public class ProductoController {
     // Elimina un producto.
     @DeleteMapping("/{id}")
     public void eliminar(
-            @PathVariable Long id) {
+            @PathVariable Long id) {permisos.exigirAlguno("PRODUCTOS");
 
         // Obtiene el cliente.
         Long empId = obtenerEmpresa();
@@ -225,29 +231,29 @@ public class ProductoController {
     }
 
     @PostMapping("/{id}/baja")
-    public Producto baja(@PathVariable Long id) {
+    public Producto baja(@PathVariable Long id) {permisos.exigirAlguno("PRODUCTOS");
         return productoService.baja(obtenerEmpresa(), id, obtenerUsuario());
 
     }
 
     @GetMapping("/{id}/historico")
-    public List<Producto> historico(@PathVariable Long id) {
+    public List<Producto> historico(@PathVariable Long id) {permisos.exigirAlguno(LECTURA);
         return productoService.historico(obtenerEmpresa(), id);
     }
 
     @PostMapping("/{id}/deshacer")
-    public Producto deshacer(@PathVariable Long id) {
+    public Producto deshacer(@PathVariable Long id) {permisos.exigirAlguno("PRODUCTOS");
         return productoService.deshacer(obtenerEmpresa(), id);
     }
 
     @PostMapping("/{id}/imagen")
-    public Producto subirImagen(@PathVariable Long id, @RequestParam("archivo") MultipartFile archivo) {
+    public Producto subirImagen(@PathVariable Long id, @RequestParam("archivo") MultipartFile archivo) {permisos.exigirAlguno("PRODUCTOS");
         String ruta = imagenService.guardar(obtenerEmpresa(), "PRODUCTOS", "productos", "producto-" + id, archivo);
         return productoService.asociarImagen(obtenerEmpresa(), id, ruta);
     }
 
     @GetMapping("/{id}/imagen")
-    public ResponseEntity<Resource> obtenerImagen(@PathVariable Long id) {
+    public ResponseEntity<Resource> obtenerImagen(@PathVariable Long id) {permisos.exigirAlguno(LECTURA);
         Producto producto = productoService.obtener(obtenerEmpresa(), id);
         return imagen(imagenService.cargar(obtenerEmpresa(), "PRODUCTOS", "productos", producto.getProIma()));
     }

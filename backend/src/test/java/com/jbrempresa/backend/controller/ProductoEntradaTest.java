@@ -14,6 +14,7 @@ import com.jbrempresa.backend.core.context.ContextoOperacion;
 import com.jbrempresa.backend.core.security.ProteccionEntidadEntradaAdvice;
 import com.jbrempresa.backend.entity.Producto;
 import com.jbrempresa.backend.security.JwtUser;
+import com.jbrempresa.backend.security.PermisoModuloService;
 import com.jbrempresa.backend.service.ProductoService;
 import com.jbrempresa.backend.exception.GlobalExceptionHandler;
 
@@ -25,7 +26,7 @@ class ProductoEntradaTest {
         when(contexto.empresaId()).thenReturn(3L);
         when(validator.validate(any(Producto.class))).thenReturn(Set.of());
         when(servicio.actualizar(eq(3L),eq("operador"),any())).thenAnswer(i->i.getArgument(2));
-        var mvc=MockMvcBuilders.standaloneSetup(new ProductoController(servicio,null,contexto))
+        var mvc=MockMvcBuilders.standaloneSetup(new ProductoController(servicio,null,contexto,mock(PermisoModuloService.class)))
                 .setControllerAdvice(new ProteccionEntidadEntradaAdvice(validator),new GlobalExceptionHandler()).build();
         SecurityContextHolder.getContext().setAuthentication(new UsernamePasswordAuthenticationToken(
                 new JwtUser("operador","",1L,1L,1L),null,java.util.List.of()));
