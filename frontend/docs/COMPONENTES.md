@@ -6,6 +6,8 @@ Angular usa componentes standalone, páginas en pages, piezas comunes en compone
 
 La sesión usa JWT de 30 minutos. `SesionActividadService` envía señales de actividad tras interacción real y comprueba periódicamente la fecha `exp` para cerrar la interfaz aunque no haya nuevas peticiones. Las consultas automáticas de mensajes no renuevan el token; el backend solo lo renueva en `/usuarios/actividad`.
 
+Cada componente importa en su hoja de estilos `styles/estiloGeneral.css`, que incluye `responsive.css` (unos 13,5 kB en total), porque los estilos están encapsulados por componente. Por eso el límite de tamaño de estilo por componente de la compilación de producción (`angular.json`, `anyComponentStyle`) es de 16 kB para el aviso y 20 kB para el error. Las librerías pesadas que solo se usan en una acción concreta se cargan bajo demanda: `PdfService` importa jsPDF y jspdf-autotable al generar el documento, fuera del paquete inicial.
+
 ## Piezas compartidas
 
 | Pieza | Responsabilidad |

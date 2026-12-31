@@ -3,12 +3,9 @@ import {DocumentoImprimible} from '../interfaces/documento-imprimible.interface'
 // desde cualquier componente Angular.
 import { Injectable } from '@angular/core';
 
-// Librería para generar documentos PDF.
-import jsPDF from 'jspdf';
-
-// Librería para generar tablas automáticamente
-// dentro del PDF.
-import autoTable from 'jspdf-autotable';
+// jsPDF y jspdf-autotable se cargan bajo demanda al generar el primer documento
+// para que no formen parte del paquete inicial de la aplicación.
+import type jsPDF from 'jspdf';
 
 // Indica que este servicio estará disponible
 // en toda la aplicación.
@@ -20,8 +17,9 @@ import autoTable from 'jspdf-autotable';
 export class PdfService {
 	
  /** Genera un documento para visualizarlo en PDF, con paginación automática. */
- generarDocumento(datos:DocumentoImprimible):Blob {
-  const doc=new jsPDF({orientation:'portrait',unit:'mm',format:'a4'});
+ async generarDocumento(datos:DocumentoImprimible):Promise<Blob> {
+  const [{default:JsPDF},{default:autoTable}]=await Promise.all([import('jspdf'),import('jspdf-autotable')]);
+  const doc=new JsPDF({orientation:'portrait',unit:'mm',format:'a4'});
   doc.setProperties({title:datos.titulo+' '+datos.numero,subject:datos.pie,creator:'JBR Empresa'});
   const estilos={font:'helvetica',fontSize:9,cellPadding:2.5,overflow:'linebreak' as const};
   const posicion=()=>((doc as jsPDF & {lastAutoTable?:{finalY:number}}).lastAutoTable?.finalY||20)+5;

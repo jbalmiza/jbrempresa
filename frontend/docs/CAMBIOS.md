@@ -1,5 +1,14 @@
 # Cambios del frontend
 
+## 2026-12-31 — Compilación de producción
+
+- La compilación de producción fallaba porque la hoja de estilos de la Bandeja de comunicaciones medía 17,01 kB, por encima del límite de 16 kB por componente. El error existía desde antes de estos cambios. La causa es que cada componente importa los estilos comunes (unos 13,5 kB).
+- Petición del usuario: corregirlo. El límite `anyComponentStyle` de `angular.json` pasa de 12/16 kB a 16/20 kB (aviso/error). Explicación en [Componentes](COMPONENTES.md).
+- Tras ese ajuste apareció un segundo error que el primero ocultaba: el paquete inicial medía 3,27 MB y el límite es 3 MB.
+  - `PdfService` pasa a cargar jsPDF y jspdf-autotable bajo demanda, y `generarDocumento` devuelve ahora una promesa. Su único consumidor (`DocumentoRegistroPdfService`) ya era asíncrono.
+  - El paquete inicial baja a 2,82 MB. Siguen los avisos de 2 MB de paquete inicial y de 16 kB en la Bandeja, que no impiden compilar.
+- Verificaciones: compilación de producción sin errores, 107 pruebas unitarias correctas (incluidas las de `PdfService`) y comprobación documental.
+
 ## 2026-12-31 — Revisión de pendientes
 
 - Decisiones confirmadas por el usuario (contrato en el registro del backend):
