@@ -25,12 +25,14 @@ public class AsignacionPedidoService {
     private final ReservaRepository reservas;
     private final ReservaRecursoRepository asignaciones;
     private final TareaReservaRepository tareas;
+    private final DocumentoVentaRepository pedidos;
 
     public AsignacionPedidoService(ProductoRepository productos, ServicioRepository servicios,
             RecursoOperativoRepository recursosOperativos, RecursoCapacidadRepository capacidades,
             RecursoAgendableRepository agendas, HorarioRecursoRepository horarios,
             ExcepcionRecursoRepository excepciones, ReservaRepository reservas,
-            ReservaRecursoRepository asignaciones, TareaReservaRepository tareas) {
+            ReservaRecursoRepository asignaciones, TareaReservaRepository tareas, DocumentoVentaRepository pedidos) {
+        this.pedidos=pedidos;
         this.productos=productos;this.servicios=servicios;this.recursosOperativos=recursosOperativos;
         this.capacidades=capacidades;this.agendas=agendas;this.horarios=horarios;this.excepciones=excepciones;
         this.reservas=reservas;this.asignaciones=asignaciones;this.tareas=tareas;
@@ -52,17 +54,27 @@ public class AsignacionPedidoService {
         List<Integer> posiciones=new ArrayList<>();
         for (int i=0;i<lineas.size();i++) if (!"S".equalsIgnoreCase(lineas.get(i).getDvdTipLin())) posiciones.add(i);
         for (int i=0;i<lineas.size();i++) if ("S".equalsIgnoreCase(lineas.get(i).getDvdTipLin())) posiciones.add(i);
+        int creadas=0;
         for (int posicion : posiciones) {
             DocumentoVentaDetalle linea=lineas.get(posicion);
             if (tareas.existsByEmpIdAndDvdIdAndTarActTrue(pedido.getEmpId(),linea.getDvdId())) continue;
             DatosLinea datos=datos(pedido.getEmpId(),linea);
-            int duracion=Math.max(1,Optional.ofNullable(linea.getDvdDurTot()).orElse(datos.duracionUnitaria()*linea.getDvdCan()));
+            // Una línea sin duración (bebida, recambio…) no requiere trabajo y no genera tarea.
+            int duracion=Optional.ofNullable(linea.getDvdDurTot()).orElse(datos.duracionUnitaria()*linea.getDvdCan());
+            if (duracion<=0) continue;
             LocalDateTime inicio=desde;
             if ("SERVICIO".equals(datos.tipo())&&finFabricacion!=null&&(inicio==null||finFabricacion.isAfter(inicio))) inicio=finFabricacion;
             Hueco hueco=primerHueco(pedido.getEmpId(),datos.tipo(),datos.habilidad(),duracion,inicio,hasta);
             if (hueco==null) throw new ReglaNegocioException("PEDIDOS","No hay un empleado disponible con la habilidad "+datos.habilidad()+(desde==null?" en los próximos "+DIAS_BUSQUEDA+" días.":" en la franja solicitada."));
             guardar(pedido,linea,datos,hueco,duracion,posicion+1);
+            creadas++;
             if ("PRODUCTO".equals(datos.tipo())&&(finFabricacion==null||hueco.fin().isAfter(finFabricacion))) finFabricacion=hueco.fin();
+        }
+        // Un pedido sin ninguna línea con trabajo queda terminado al registrarse; si va a domicilio se planifica su reparto.
+        boolean conTrabajo=creadas>0||tareas.findActivasByPedido(pedido.getEmpId(),pedido.getDovId()).stream().anyMatch(t->!esReparto(t));
+        if (!conTrabajo&&("EMITIDO".equals(pedido.getDovEst())||pedido.getDovEst()==null)) {
+            pedido.setDovEst("FINALIZADO");pedidos.save(pedido);
+            if ("DOMICILIO".equalsIgnoreCase(pedido.getDovMod())) generarReparto(pedido);
         }
     }
 
@@ -84,7 +96,7 @@ public class AsignacionPedidoService {
             return new DatosLinea("SERVICIO",normalizar(s.getSerTipSer()),Math.max(1,Optional.ofNullable(s.getSerDurMin()).orElse(1)));
         }
         Producto p=productos.findByEmpIdAndProIdAndProActTrue(empresaId,linea.getProId()).orElseThrow(()->negocio("Producto no disponible para planificar."));
-        return new DatosLinea("PRODUCTO",normalizar(p.getProTipPro()),Math.max(1,Optional.ofNullable(p.getProDurMin()).orElse(1)));
+        return new DatosLinea("PRODUCTO",normalizar(p.getProTipPro()),Optional.ofNullable(p.getProDurMin()).orElse(0));
     }
 
     private Hueco primerHueco(Long empresaId,String tipo,String habilidad,int duracion) {

@@ -17,8 +17,8 @@ class AsignacionPedidoServiceTest {
     RecursoOperativoRepository operativos=mock(RecursoOperativoRepository.class); RecursoCapacidadRepository capacidades=mock(RecursoCapacidadRepository.class);
     RecursoAgendableRepository agendas=mock(RecursoAgendableRepository.class); HorarioRecursoRepository horarios=mock(HorarioRecursoRepository.class);
     ExcepcionRecursoRepository excepciones=mock(ExcepcionRecursoRepository.class); ReservaRepository reservas=mock(ReservaRepository.class);
-    ReservaRecursoRepository asignaciones=mock(ReservaRecursoRepository.class); TareaReservaRepository tareas=mock(TareaReservaRepository.class);
-    AsignacionPedidoService servicio=new AsignacionPedidoService(productos,servicios,operativos,capacidades,agendas,horarios,excepciones,reservas,asignaciones,tareas);
+    ReservaRecursoRepository asignaciones=mock(ReservaRecursoRepository.class); TareaReservaRepository tareas=mock(TareaReservaRepository.class); DocumentoVentaRepository pedidosRepo=mock(DocumentoVentaRepository.class);
+    AsignacionPedidoService servicio=new AsignacionPedidoService(productos,servicios,operativos,capacidades,agendas,horarios,excepciones,reservas,asignaciones,tareas,pedidosRepo);
 
     @Test void pedidoFuturoRespetaLaFranjaSolicitadaYElHorarioDelEmpleado() {
         LocalDate dia=LocalDate.now().plusDays(3);
@@ -115,6 +115,19 @@ class AsignacionPedidoServiceTest {
         TareaReserva fabricacion=tarea.getAllValues().get(0),montaje=tarea.getAllValues().get(1);
         assertEquals("PRODUCTO",fabricacion.getTarTip());assertEquals(dia.atTime(8,0),fabricacion.getTarIniPre());assertEquals(2,fabricacion.getTarOrd());
         assertEquals("SERVICIO",montaje.getTarTip());assertEquals(dia.atTime(10,0),montaje.getTarIniPre());assertEquals(1,montaje.getTarOrd());
+    }
+
+    @Test void lineaSinDuracionNoGeneraTareaYElPedidoQuedaTerminado() {
+        DocumentoVenta pedido=pedido();pedido.setDovEst("EMITIDO");
+        DocumentoVentaDetalle bebida=linea(2,0);
+        Producto producto=new Producto();producto.setProTipPro("BEBIDAS");producto.setProDurMin(0);
+        when(productos.findByEmpIdAndProIdAndProActTrue(1L,3L)).thenReturn(Optional.of(producto));
+        when(tareas.findActivasByPedido(1L,2L)).thenReturn(List.of());
+
+        servicio.asignar(pedido,List.of(bebida));
+
+        verify(reservas,never()).save(any());verify(tareas,never()).save(any());
+        assertEquals("FINALIZADO",pedido.getDovEst());verify(pedidosRepo).save(pedido);
     }
 
     private RecursoOperativo empleado(Long id){RecursoOperativo r=new RecursoOperativo();r.setReoId(id);r.setReoTip("EMPLEADO");r.setReoTipMov("A");r.setReoOpe(true);return r;}

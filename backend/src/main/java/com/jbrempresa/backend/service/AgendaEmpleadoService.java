@@ -23,10 +23,13 @@ public class AgendaEmpleadoService {
     private final ReservaRepository reservas;
     private final DocumentoVentaRepository pedidos;
     private final AsignacionPedidoService asignacionPedidos;
+    private final FacturacionPedidoService documentosPedido;
 
     public AgendaEmpleadoService(ContextoOperacion contexto, AccesoPerfilService accesos, UsuarioRepository usuarios,
             RecursoOperativoRepository recursos, RecursoAgendableRepository agendas, TareaReservaRepository tareas,
-            ReservaRepository reservas, DocumentoVentaRepository pedidos, AsignacionPedidoService asignacionPedidos) {
+            ReservaRepository reservas, DocumentoVentaRepository pedidos, AsignacionPedidoService asignacionPedidos,
+            FacturacionPedidoService documentosPedido) {
+        this.documentosPedido = documentosPedido;
         this.contexto = contexto; this.accesos = accesos; this.usuarios = usuarios;
         this.recursos = recursos; this.agendas = agendas; this.tareas = tareas;
         this.reservas=reservas;this.pedidos=pedidos;this.asignacionPedidos=asignacionPedidos;
@@ -99,16 +102,18 @@ public class AgendaEmpleadoService {
         if(reserva.getDovId()==null)return;
         DocumentoVenta pedido=pedidos.findByEmpIdAndDovId(contexto.empresaId(),reserva.getDovId()).orElseThrow(()->negocio("No se encontró el pedido de la tarea."));
         if(esReparto(tarea)){
-            pedido.setDovEst("FINALIZADO".equals(tarea.getTarEst())?"ENTREGADO":"PENDIENTE".equals(tarea.getTarEst())?"FINALIZADO":"EN_REPARTO");auditar(pedido);pedidos.save(pedido);return;
+            pedido.setDovEst("FINALIZADO".equals(tarea.getTarEst())?"ENTREGADO":"PENDIENTE".equals(tarea.getTarEst())?"FINALIZADO":"EN_REPARTO");auditar(pedido);guardarPedido(pedido);return;
         }
-        if("PENDIENTE".equals(tarea.getTarEst())){List<TareaReserva> tareasPedido=tareas.findActivasByPedido(contexto.empresaId(),pedido.getDovId());boolean algunaEnCurso=tareasPedido.stream().filter(t->!esReparto(t)).anyMatch(t->"EN_CURSO".equals(t.getTarEst()));pedido.setDovEst(algunaEnCurso?"EN_CURSO":"EMITIDO");auditar(pedido);pedidos.save(pedido);return;}
-        if("EN_CURSO".equals(tarea.getTarEst())&&"EMITIDO".equals(pedido.getDovEst())){pedido.setDovEst("EN_CURSO");auditar(pedido);pedidos.save(pedido);return;}
+        if("PENDIENTE".equals(tarea.getTarEst())){List<TareaReserva> tareasPedido=tareas.findActivasByPedido(contexto.empresaId(),pedido.getDovId());boolean algunaEnCurso=tareasPedido.stream().filter(t->!esReparto(t)).anyMatch(t->"EN_CURSO".equals(t.getTarEst()));pedido.setDovEst(algunaEnCurso?"EN_CURSO":"EMITIDO");auditar(pedido);guardarPedido(pedido);return;}
+        if("EN_CURSO".equals(tarea.getTarEst())&&"EMITIDO".equals(pedido.getDovEst())){pedido.setDovEst("EN_CURSO");auditar(pedido);guardarPedido(pedido);return;}
         if("FINALIZADO".equals(tarea.getTarEst())){
             List<TareaReserva> tareasPedido=tareas.findActivasByPedido(contexto.empresaId(),pedido.getDovId());
             boolean elaboracionTerminada=tareasPedido.stream().filter(t->!esReparto(t)).allMatch(t->"FINALIZADO".equals(t.getTarEst()));
-            if(elaboracionTerminada){pedido.setDovEst("FINALIZADO");auditar(pedido);pedidos.save(pedido);if("DOMICILIO".equalsIgnoreCase(pedido.getDovMod()))asignacionPedidos.generarReparto(pedido);}
+            if(elaboracionTerminada){pedido.setDovEst("FINALIZADO");auditar(pedido);guardarPedido(pedido);if("DOMICILIO".equalsIgnoreCase(pedido.getDovMod()))asignacionPedidos.generarReparto(pedido);}
         }
     }
+    // Guarda el pedido y refleja su estado en el albarán sucesor (ENTREGADO al terminar o entregarse).
+    private void guardarPedido(DocumentoVenta pedido){pedidos.save(pedido);documentosPedido.sincronizarAlbaran(pedido,contexto.nombreUsuario());}
     private boolean esReparto(TareaReserva tarea){return "SERVICIO".equalsIgnoreCase(tarea.getTarTip())&&"REPARTO".equalsIgnoreCase(tarea.getTarHab());}
     private void auditar(DocumentoVenta pedido){pedido.setDovUsuMov(contexto.nombreUsuario());pedido.setDovFecMov(contexto.fechaActual());}
 

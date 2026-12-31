@@ -67,6 +67,25 @@ class FacturacionPedidoServiceTest {
         assertThat(servicio.generar(pedido(), List.of(linea()), "jefe5")).isNull();
     }
 
+    @Test
+    void elAlbaranPasaAEntregadoCuandoTerminaElPedido() {
+        DocumentoVenta albaran = new DocumentoVenta(); albaran.setDovId(41L); albaran.setDovTip("ALB"); albaran.setDovIdOri(40L); albaran.setDovEst("BORRADOR");
+        when(documentos.findByEmpIdAndDovIdRai(5L, 40L)).thenReturn(List.of(albaran));
+        DocumentoVenta pedido = pedido();
+        pedido.setDovEst("FINALIZADO"); pedido.setDovMod("DOMICILIO");
+        servicio.sincronizarAlbaran(pedido, "jefe5");
+        assertThat(albaran.getDovEst()).isEqualTo("BORRADOR");
+        pedido.setDovEst("ENTREGADO");
+        servicio.sincronizarAlbaran(pedido, "jefe5");
+        assertThat(albaran.getDovEst()).isEqualTo("ENTREGADO");
+        pedido.setDovEst("EN_CURSO"); pedido.setDovMod(null);
+        servicio.sincronizarAlbaran(pedido, "jefe5");
+        assertThat(albaran.getDovEst()).isEqualTo("BORRADOR");
+        pedido.setDovEst("FINALIZADO");
+        servicio.sincronizarAlbaran(pedido, "jefe5");
+        assertThat(albaran.getDovEst()).isEqualTo("ENTREGADO");
+    }
+
     private void albaranes(boolean activos) {
         when(configuracion.obtener(5L)).thenReturn(new ConfiguracionDocumentosVentaService.Configuracion(false, activos, "NORMAL", false));
     }

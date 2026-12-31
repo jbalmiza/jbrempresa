@@ -35,11 +35,25 @@ public class FacturacionPedidoService {
         return crear("FAC", origen, lineas, usuario);
     }
 
+    /** El albarán sucesor del pedido refleja su entrega: ENTREGADO cuando el pedido termina (o se entrega si va a domicilio). */
+    public void sincronizarAlbaran(DocumentoVenta pedido, String usuario) {
+        if (!"PED".equals(pedido.getDovTip())) return;
+        String estado = entregado(pedido) ? "ENTREGADO" : "BORRADOR";
+        Long raiz = pedido.getDovIdRai() == null ? pedido.getDovId() : pedido.getDovIdRai();
+        documentos.findByEmpIdAndDovIdRai(pedido.getEmpId(), raiz).stream()
+                .filter(d -> "ALB".equals(d.getDovTip()) && pedido.getDovId().equals(d.getDovIdOri()) && !estado.equals(d.getDovEst()))
+                .forEach(albaran -> { albaran.setDovEst(estado); albaran.setDovUsuMov(usuario); albaran.setDovFecMov(LocalDateTime.now()); documentos.save(albaran); });
+    }
+
+    private static boolean entregado(DocumentoVenta pedido) {
+        return "ENTREGADO".equals(pedido.getDovEst()) || "FINALIZADO".equals(pedido.getDovEst()) && !"DOMICILIO".equalsIgnoreCase(pedido.getDovMod());
+    }
+
     private DocumentoVenta crear(String tipo, DocumentoVenta origen, List<DocumentoVentaDetalle> lineas, String usuario) {
         DocumentoVenta documento=new DocumentoVenta(); documento.setEmpId(origen.getEmpId()); documento.setDovTip(tipo);
         if ("FAC".equals(tipo)) documento.setDovTipFac(configuracion.tipoFactura(origen.getEmpId()));
         documento.setDovNum(numerador.siguiente(origen.getEmpId(),tipo)); documento.setPerId(origen.getPerId());
-        documento.setDovFec(LocalDate.now()); documento.setDovEst("SIMPLIFICADA".equals(documento.getDovTipFac())?"EMITIDO":"BORRADOR");
+        documento.setDovFec(LocalDate.now()); documento.setDovEst("ALB".equals(tipo) ? (entregado(origen) ? "ENTREGADO" : "BORRADOR") : "SIMPLIFICADA".equals(documento.getDovTipFac()) ? "EMITIDO" : "BORRADOR");
         documento.setDovIdOri(origen.getDovId()); documento.setDovIdRai(origen.getDovIdRai()); documento.setDovOri(origen.getDovOri());
         documento.setDovMod(origen.getDovMod()); documento.setDovUbi(origen.getDovUbi()); documento.setDovDirEnv(origen.getDovDirEnv());
         documento.setDovFilMal(origen.getDovFilMal()); documento.setDovColMal(origen.getDovColMal());
