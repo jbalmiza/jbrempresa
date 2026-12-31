@@ -78,7 +78,7 @@ La cantidad debe ser positiva y la lista no vacía. El proveedor, precios, stock
 
 ### Compras: contrato real
 
-El contrato vigente es `/documentos-compra`, descrito en [Módulos](MODULOS.md). En la recepción (`POST /documentos-compra/PED/{id}/recibir`), cada línea admite `productoDestinoId` o `componenteDestinoId`, nunca ambos, para dar entrada de stock.
+El contrato vigente es `/documentos-compra`, descrito en [Módulos](MODULOS.md). Cada línea (`DocumentoCompraDtos.Linea`) indica exactamente uno de `proId`, `serId` o `cmpId`. En la recepción (`POST /documentos-compra/PED/{id}/recibir`), cada línea admite `productoDestinoId` o `componenteDestinoId`, nunca ambos, para dar entrada de stock.
 
 
 

@@ -10,6 +10,8 @@ El panel filtra los módulos por disponibilidad empresarial y perfil. Administra
 
 El Empleado registra pedidos mediante el catálogo de **Registro de ventas** y puede consultar, modificar o eliminar sus propios pedidos desde la tabla de Registro. El envío del catálogo del empleado usa rutas autenticadas, separadas del catálogo público, y deja un movimiento `ALTA` con el usuario de sesión tanto en pedidos normales como en reservas Bizum. **Gestión de ventas** permite consultar esos pedidos, también los dados de baja, y operar baja, reactivación, histórico y adjuntos. El filtro se aplica en la API por empresa y autor del movimiento de alta; cada operación sobre un pedido y sus adjuntos vuelve a comprobar esa titularidad. El controlador rechaza con 403 los tipos ajenos, pedidos de otros usuarios y operaciones no autorizadas. La malla global no forma parte de la gestión del empleado. Pedidos antiguos del catálogo público sin autor empleado no se atribuyen retroactivamente.
 
+`PermisoModuloService.exigirAlguno` comprueba en servidor el permiso de módulo del perfil y responde 403 si no tiene ninguno de los indicados. Productos, Componentes y Servicios lo aplican en todos sus endpoints: las consultas admiten los módulos que usan esos maestros (Productos, Servicios, Ventas, Compras, Recursos, Caja y Empleados, que consulta productos y servicios desde su Registro de ventas) y las escrituras solo Productos (productos y componentes) o Servicios.
+
 ## Matriz de empresa efectiva
 
 | Contexto | Origen del ámbito | Condición |

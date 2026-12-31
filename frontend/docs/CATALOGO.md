@@ -1,6 +1,6 @@
 # Experiencia de catálogo
 
-En Registro de Tipos de Producto, al crear un tipo se crea automáticamente su producto Base activo y visible en el catálogo, con precio inicial de 10 €. Sus componentes se completan desde Registro de Productos. Si el tipo aún no tiene imagen, la tarjeta usa la imagen predeterminada. Al eliminar el tipo, el diálogo indica que también se eliminará su Base. Si hay otros productos asociados, la eliminación se bloquea y se muestra el motivo. La Pizza base ya configurada conserva su precio y promoción.
+En Registro de Tipos de Producto, al crear un tipo se crea automáticamente su producto Base activo pero oculto en el catálogo, con precio inicial de 10 €. Sus componentes se completan desde Registro de Productos y se publica cuando el usuario lo decida. Al eliminar el tipo, el diálogo indica que también se eliminará su Base. Si hay otros productos asociados, la eliminación se bloquea y se muestra el motivo. La Pizza base ya configurada conserva su precio y promoción.
 
 Revisión: 2026-09-15. Fuente: [CatalogoPublico](../src/app/pages/catalogoPublico/catalogoPublico.ts) y [rutas](RUTAS.md).
 

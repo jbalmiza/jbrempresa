@@ -52,7 +52,7 @@ Al recalcular un pedido modificado se usa la receta vigente del producto en ese 
 
 ## Recepciones de compra
 
-Cada línea recibida puede dar entrada a un producto propio (`productoDestinoId`) o a un componente propio (`componenteDestinoId`), nunca a ambos. La cantidad recibida se registra en la unidad del artículo de destino. Los servicios no generan entrada. Si el destino no controla stock, la recepción se registra sin movimiento. Al eliminar el albarán se revierte su entrada desde los movimientos del documento, y se rechaza si el stock resultante quedara negativo.
+Una línea de compra puede ser de producto (`proId`), servicio (`serId`) o componente (`cmpId`, solo componentes de la empresa compradora). Una línea de componente da entrada a ese componente al recibirse sin necesidad de indicar destino. Ventas no admite líneas de componente. Cada línea recibida puede dar entrada a un producto propio (`productoDestinoId`) o a un componente propio (`componenteDestinoId`), nunca a ambos. La cantidad recibida se registra en la unidad del artículo de destino. Los servicios no generan entrada. Si el destino no controla stock, la recepción se registra sin movimiento. Al eliminar el albarán se revierte su entrada desde los movimientos del documento, y se rechaza si el stock resultante quedara negativo.
 
 ## API
 

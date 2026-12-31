@@ -113,6 +113,8 @@ En Registro de Pedidos de Ventas, «Preparación desde» y «Preparación hasta�
 
 Compras utiliza el editor documental compartido con Ventas, adaptado a Proveedor. Ambos menús ordenan Pedidos, Albaranes, Facturas y Presupuestos y ofrecen sus cuatro pantallas de Gestión. El acceso antiguo /compras/compras redirige a Pedidos.
 
+Las líneas de Compras pueden seleccionar un producto, un servicio o un componente propio; un componente recibido entra directamente en su stock y la recepción lo muestra como «Componente · nombre». Ventas no ofrece componentes sueltos (decisión del usuario según FE-DIR-061).
+
 - **Registro:** consultar, insertar, ver, modificar y eliminar documentos o cadenas. Un único botón `Eliminar` abre el diálogo común para elegir entre el documento seleccionado y toda su cadena, seguido de una confirmación destructiva; en el registro de empleado solo se ofrece la cadena autorizada. Al actualizar se vuelve a la tabla de origen. Un documento vinculado al proveedor o con movimientos dependientes no se modifica de forma independiente.
 - **Gestión:** consulta, histórico, Adjuntos, baja/reactivación, conversión de presupuesto a pedido y operaciones de recepción/facturación. No contiene Modificar ni Eliminar.
 - **Recepción parcial:** seleccionar pedido, pulsar Recibir e indicar las cantidades de esta entrega. La aplicación impide superar lo pendiente y genera un albarán; el pedido queda PARCIAL o RECIBIDO. En cada línea de producto se puede elegir el producto o el componente propio que recibe el stock. Sin esa selección la recepción es documental; los servicios no generan stock. Nunca se interpreta el código de producto del proveedor como código propio.

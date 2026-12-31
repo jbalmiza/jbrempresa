@@ -1,5 +1,26 @@
 # Cambios del backend
 
+## 2026-12-31 — Revisión de pendientes: líneas sin duración, albarán entregado, compras de componentes y permisos
+
+- Decisiones confirmadas por el usuario:
+  - Las líneas sin duración no generan tarea; un pedido sin trabajo queda terminado al registrarse.
+  - El albarán automático pasa a Entregado al terminar el pedido, o al entregarse si hay reparto.
+  - Compras admite líneas de componente; en Ventas se rechaza el equivalente.
+  - Los productos Base nacen ocultos en el catálogo; se ocultan los existentes salvo la Pizza base.
+  - Al recalcular un pedido modificado se usa la receta vigente (solo se documenta).
+  - Sin margen entre fabricación y servicio.
+  - Comprobar en servidor el permiso de módulo en Productos, Componentes y Servicios.
+- `AsignacionPedidoService`: omite las líneas con duración 0. Si el pedido no tiene tareas de trabajo y está emitido, pasa a FINALIZADO y, si es a domicilio, genera el reparto. Resuelve LIM-14.
+- `FacturacionPedidoService.sincronizarAlbaran`, llamado por `AgendaEmpleadoService` al cambiar el estado del pedido: el albarán automático pasa a ENTREGADO cuando el pedido se entrega, o se finaliza sin reparto a domicilio, y vuelve a BORRADOR en caso contrario. El albarán creado para un pedido ya terminado nace ENTREGADO.
+- Compras: `CompraDetalle.cmpId` y `DocumentoCompraDtos.Linea.cmpId`. `DocumentoCompraService` valida el componente en la empresa compradora y, al recibir, da entrada al componente.
+- `TipoArticuloService.crearBase` crea la Base con `proVisCat=false`. Migración `20261231_bases_ocultas_y_compra_componentes.sql`: columna `compras_detalle.cmp_id`; 28 Bases ocultadas; la Pizza base sigue visible.
+- Nuevo `PermisoModuloService`, aplicado a todos los endpoints de `ProductoController`, `ComponenteController` y `ServicioController`. Actualiza LIM-04. Aplicación en [Seguridad](SEGURIDAD.md).
+- Actualizados BE-DIR-020, BE-DIR-024 y BE-DIR-056, Catálogo, Inventario, API, Módulos, Seguridad y Limitaciones.
+- Verificaciones:
+  - Batería completa: 136 pruebas correctas. Nuevas: `lineaSinDuracionNoGeneraTareaYElPedidoQuedaTerminado`, `elAlbaranPasaAEntregadoCuandoTerminaElPedido`, `compraYRecepcionDeComponente` y `PermisoModuloServiceTest`; además, Base oculta en `TipoArticuloServiceTest`.
+  - Migración aplicada en `saasdb`.
+  - Comprobación documental.
+
 ## 2026-12-30 — Albarán automático y servicios después de la fabricación
 
 - Decisiones confirmadas por el usuario:

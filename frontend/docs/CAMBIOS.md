@@ -1,5 +1,22 @@
 # Cambios del frontend
 
+## 2026-12-31 — Revisión de pendientes
+
+- Decisiones confirmadas por el usuario (contrato en el registro del backend):
+  - Compras admite líneas de componente; Ventas no.
+  - Los productos Base nacen ocultos en el catálogo.
+  - La exportación en CSV es suficiente.
+  - El login aplica también el resaltado de obligatorios.
+- Compras: el selector de concepto incluye los componentes de la empresa (`dvdTipLin = 'C'`, `cmpId` en `documento-compra.service`). La recepción muestra «Componente · nombre».
+- Login: Usuario y Contraseña usan asterisco, resaltado y aviso común (FE-DIR-058).
+- Gestión de Catálogo muestra sus avisos y errores mediante el diálogo común en lugar de un mensaje dentro de la pantalla.
+- Retirado código sin uso:
+  - Gestión de Productos y Gestión de Domicilios: métodos y botones Guardar/Actualizar ocultos que contradecían la separación Registro/Gestión.
+  - `app.spec.ts` heredado de la plantilla.
+- `AGENTS.md`: eliminada la sección duplicada «Referencia para nuevos CRUD».
+- Actualizados Catálogo (Base oculta) y Guía de uso (líneas de componente en Compras); manual de uso regenerado.
+- Verificaciones: compilación Angular, pruebas unitarias del frontend, manual y comprobación documental.
+
 ## 2026-12-30 — Pedidos sin conversión manual
 
 - Como el albarán (si la empresa usa albaranes) y la factura se generan al registrar el pedido, Gestión de Pedidos deja de ofrecer «Convertir a albarán». Albaranes conserva «Convertir a factura» para los albaranes registrados manualmente.
