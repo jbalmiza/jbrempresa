@@ -2,6 +2,7 @@
 
 // Importa libreria para crear componentes Angular
 import { Component } from '@angular/core';
+import { avisarCamposObligatorios } from '../../shared/utils/validacion-formulario.util';
 
 // Importa libreria para activar funcionalidades básicas de HTML
 import { CommonModule } from '@angular/common';
@@ -44,6 +45,7 @@ export class AccesoLogin {
   mensajeError = '';
   mensajeExito = '';
   vista: 'login' | 'solicitar' | 'restablecer' = 'login';
+  mostrarObligatorios = false;
   correoRecuperacion = '';
   tokenRecuperacion = '';
   nuevaPassword = '';
@@ -64,8 +66,9 @@ export class AccesoLogin {
   entrar() {
 
     this.mensajeError = '';
+    this.mostrarObligatorios = true;
     if (!this.usuario.trim() || !this.password) {
-      this.mensajeError = 'Introduce el usuario y la contraseña.';
+      avisarCamposObligatorios();
       return;
     }
 
@@ -157,11 +160,13 @@ export class AccesoLogin {
 
       this.mensajeError = '';
       this.mensajeExito = '';
+      this.mostrarObligatorios = false;
       this.vista = 'solicitar';
 
   }
 
   volverAlAcceso(): void {
+    this.mostrarObligatorios = false;
     this.vista = 'login';
     this.tokenRecuperacion = '';
     this.nuevaPassword = '';
@@ -174,8 +179,9 @@ export class AccesoLogin {
   solicitarRecuperacion(): void {
     this.mensajeError = '';
     this.mensajeExito = '';
+    this.mostrarObligatorios = true;
     if (!this.usuario.trim() || !this.correoRecuperacion.trim()) {
-      this.mensajeError = 'Introduce tu usuario y correo electrónico.';
+      avisarCamposObligatorios();
       return;
     }
     this.procesandoRecuperacion = true;
@@ -188,6 +194,7 @@ export class AccesoLogin {
         this.mensajeExito = respuesta.mensaje;
         if (respuesta.tokenDesarrollo) {
           this.tokenRecuperacion = respuesta.tokenDesarrollo;
+          this.mostrarObligatorios = false;
           this.vista = 'restablecer';
         }
       },
@@ -201,8 +208,9 @@ export class AccesoLogin {
   restablecerPassword(): void {
     this.mensajeError = '';
     this.mensajeExito = '';
+    this.mostrarObligatorios = true;
     if (!this.nuevaPassword || !this.confirmarPassword) {
-      this.mensajeError = 'Introduce y confirma la nueva contraseña.';
+      avisarCamposObligatorios();
       return;
     }
     this.procesandoRecuperacion = true;
@@ -214,6 +222,7 @@ export class AccesoLogin {
       next: () => {
         this.procesandoRecuperacion = false;
         this.password = '';
+        this.mostrarObligatorios = false;
         this.vista = 'login';
         this.mensajeExito = 'Contraseña actualizada. Ya puedes iniciar sesión.';
         this.router.navigate(['/accesoLogin'], { replaceUrl: true });

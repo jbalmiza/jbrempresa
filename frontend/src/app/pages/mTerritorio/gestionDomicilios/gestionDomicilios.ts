@@ -1,5 +1,4 @@
 import {BarraAcciones} from '../../../directives/barraAcciones/barraAcciones';
-import { avisarCamposObligatorios } from '../../../shared/utils/validacion-formulario.util';
 import {avisarAplicacion,confirmarAplicacion} from '../../../core/interaccion/dialogos.service';
 import { DatosMovimiento } from '../../../components/datosMovimiento/datosMovimiento';
 import { DatosIdentificacion } from '../../../components/datosIdentificacion/datosIdentificacion';
@@ -203,34 +202,6 @@ export class GestionDomicilios {
 
 	 }
 
-	 // Este método muestra el formulario de registro y limpia los campos del formulario	
-	insertar() {
-
-		this.vistaActiva = 'registro';
-		
-		this.modoFormulario = 'insertar';
-
-	  	this.limpiarFormulario();
-		
-		// Obtiene el siguiente id en la lista según los registrados en la tabla. Se utiliza para rellenar el campo Id Domicilio.
-		this.domicilioService.obtenerSiguienteId().subscribe({
-
-		  next: (id) => {
-
-			console.log('ID recibido:', id);
-		    this.domicilio.domId = id;
-			
-		  },
-
-		  error: (error) => {
-
-		    console.error(error);
-
-		  }
-		  
-		});
-		
-	}
 	
 	// Este método modifica	
 	modificar() {
@@ -305,58 +276,6 @@ export class GestionDomicilios {
 		this.domicilioService.baja(this.domicilioSeleccionado.domId).subscribe({next:()=>this.consultar(),error:e=>{console.error(e);avisarAplicacion(e?.error?.mensaje||'No se pudo dar de baja el domicilio.');}});
 	}
 
-	// Elimina el registro completo y todas sus versiones.
-	async eliminar() {
-
-	    // Comprueba si hay un usuario seleccionado
-	    if (!this.domicilioSeleccionado || this.domicilioSeleccionado.domTipMov === 'B') {
-
-	      avisarAplicacion('Debe seleccionar un registro');
-
-	      return;
-
-	    }
-
-	    // Solicita confirmación
-	    const confirmado = await confirmarAplicacion(
-	      '¿Desea eliminar definitivamente el domicilio y todos sus movimientos históricos?'
-	    ,true);
-
-	    // Si cancela
-	    if (!confirmado) {
-
-	      return;
-
-	    }
-
-	    // Elimina el domicilio
-	    this.domicilioService.eliminar(
-	      this.domicilioSeleccionado.domId!
-	    ).subscribe({
-
-	      next: () => {
-
-	        avisarAplicacion('Domicilio e histórico eliminados correctamente.');
-
-	        // Limpia selección
-	        this.domicilioSeleccionado = null;
-
-	        // Recarga la tabla
-	        this.consultar();
-
-	      },
-
-	      error: (error) => {
-
-	        console.error(error);
-
-	        avisarAplicacion('Error al eliminar domicilio.');
-
-	      }
-
-	    });
-
-	}
 
 	async reactivar(): Promise<void> {
 
@@ -377,193 +296,8 @@ export class GestionDomicilios {
 	}
 	
 	
-	// Comprueba que los campos obligatorios están informados
-	private validarObligatorios(): boolean {
-		// Comprueba los campos obligatorios; C.I.V. es opcional
-		if (
-			!this.domicilio.domTipVia ||
-			!this.domicilio.domVia ||
-			!this.domicilio.domNum ||
-			!this.domicilio.domCp ||
-			!this.domicilio.domMun ||
-			!this.domicilio.domPro
-		) {
-
-			// Resalta los campos pendientes y muestra el aviso común
-			avisarCamposObligatorios();
-
-			// Indica que el formulario no es válido
-			return false;
-
-		}
-
-		// Indica que el formulario es válido
-		return true;
-
-	}
 	
-	// Este método guarda el contenido del formulario en base de datos
-	guardar() {
-		
-		//Interruptor activo para controlar campos obligatorios
-		this.mostrarObligatorios = true;
-
-		// Comprueba los campos obligatorios
-		if (!this.validarObligatorios()) { return; }
-
-	  	const domicilio = {
-
-			empId: this.domicilio.empId,
-			// Se envía 0 porque la interfaz utiliza 'number' y no admite null.
-			// El backend interpreta este registro como nuevo e ignora este valor,
-			// dejando que la base de datos asigne automáticamente el identificador definitivo.
-		    domId: 0,
-			
-			domCiv: this.domicilio.domCiv,
-		    domTipVia: this.domicilio.domTipVia,
-		    domVia: this.domicilio.domVia,
-			domViaId: this.domicilio.domViaId,
-		    domNum: this.domicilio.domNum,
 	
-		    domKm: this.domicilio.domKm,
-		    domEdi: this.domicilio.domEdi,
-			domBlo: this.domicilio.domBlo,
-		    domPor: this.domicilio.domPor,
-		    domEsc: this.domicilio.domEsc,
-		    domPla: this.domicilio.domPla,
-		    domPue: this.domicilio.domPue,
-
-			domCp:  this.domicilio.domCp,
-			domMun: this.domicilio.domMun,
-			domPro: this.domicilio.domPro,			
-			
-			domObs: this.domicilio.domObs,
-			domDir: this.domicilio.domDir,
-			
-			domCoX: this.domicilio.domCoX,			
-			domCoY: this.domicilio.domCoY,
-			domHus: this.domicilio.domHus,
-	
-		    domUsuMov: this.domicilio.domUsuMov,
-		    domFecMov: this.domicilio.domFecMov,			
-			domAct: this.domicilio.domAct
-
-	  	};
-	  
-	  console.log('DOMICILIO A ENVIAR:', domicilio);
-
-	  this.domicilioService.guardar(domicilio).subscribe({
-
-		next: () => {
-			
-			avisarAplicacion('Domicilio guardado correctamente.');
-		
-		  	this.limpiarFormulario();
-
-		 	this.consultar();
-
-	    	},
-
-	    error: (error: any) => {
-
-	      console.error(error);
-
-	      avisarAplicacion('Error al guardar domicilio.');
-
-	    }
-
-	  });
-
-	}
-	
-	// Este método actualiza el contenido del formulario en base de datos
-	actualizar() {
-		
-		// Interruptor activo para controlar campos obligatorios
-		this.mostrarObligatorios = true;
-
-		// Comprueba los campos obligatorios
-		if (!this.validarObligatorios()) { return; }
-
-		const domicilio = {
-
-			empId: this.domicilio.empId,
-
-		    // Mantiene el identificador del domicilio que se va a modificar
-		    domId: this.domicilio.domId,
-			
-			domCiv: this.domicilio.domCiv,
-
-		    domTipVia: this.domicilio.domTipVia,
-
-		    domVia: this.domicilio.domVia,
-			domViaId: this.domicilio.domViaId,
-
-		    domNum: this.domicilio.domNum,
-
-		    domKm: this.domicilio.domKm,
-
-		    domEdi: this.domicilio.domEdi,
-			
-			domBlo: this.domicilio.domBlo,
-
-		    domPor: this.domicilio.domPor,
-
-		    domEsc: this.domicilio.domEsc,
-
-		    domPla: this.domicilio.domPla,
-
-		    domPue: this.domicilio.domPue,
-
-			domCp: this.domicilio.domCp,
-
-			domMun: this.domicilio.domMun,
-			
-			domPro: this.domicilio.domPro,
-
-			domObs: this.domicilio.domObs,
-
-			domDir: this.domicilio.domDir,
-			
-			domCoX: this.domicilio.domCoX,
-
-			domCoY: this.domicilio.domCoY,
-
-			domHus: this.domicilio.domHus,
-
-		    domUsuMov: this.domicilio.domUsuMov,
-
-		    domFecMov: this.domicilio.domFecMov,
-
-			domAct: this.domicilio.domAct
-
-		};
-
-		console.log('DOMICILIO A ACTUALIZAR:', domicilio);
-
-		this.domicilioService.actualizar(domicilio).subscribe({
-
-			next: () => {
-
-				avisarAplicacion('Domicilio actualizado correctamente.');
-
-				this.limpiarFormulario();
-
-				this.consultar();
-				
-			},
-
-			error: (error: any) => {
-
-				console.error(error);
-
-				avisarAplicacion('Error al actualizar domicilio.');
-
-			}
-
-		});
-
-	}
 
 	// Se define el método volver
 	volver() {
@@ -596,12 +330,6 @@ export class GestionDomicilios {
 
 	}
 	
-	// Este método limpia los valores del formulario
-	private limpiarFormulario() {
-
-		this.domicilio = this.crearDomicilioVacio();
-	  
-	 }
 	 
 	 // Actualiza la dirección completa.
 	 actualizarDireccion() {

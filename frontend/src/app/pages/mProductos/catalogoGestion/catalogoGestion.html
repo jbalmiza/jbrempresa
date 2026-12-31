@@ -9,7 +9,6 @@
       <button class="boton boton-accion accion-preview" [class.activa]="vista==='preview'" (click)="vista='preview'">Vista previa</button>
       <button class="boton boton-accion accion-volver" (click)="volver()">Volver</button>
     </nav>
-    <p *ngIf="mensaje" class="mensaje">{{mensaje}}</p>
 
     <section *ngIf="vista==='configuracion'" class="form-contenedor" data-ayuda-vista="configuracion">
       <div class="form-grupo">

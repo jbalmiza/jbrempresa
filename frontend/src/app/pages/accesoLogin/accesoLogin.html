@@ -9,7 +9,7 @@
 	
 	<div class="titulo"> Iniciar sesión </div>
 
-		<input 
+		<input [class.campo-obligatorio-pendiente]="mostrarObligatorios && !usuario.trim()"
 		
 			type="text" 
 			name="usuario" 
@@ -22,6 +22,7 @@
 				[type]="mostrarPassword ? 'text' : 'password'" 
 				name="password" 
 				placeholder="Contraseña" 
+				[class.campo-obligatorio-pendiente]="mostrarObligatorios && !password"
 				autocomplete="current-password" 
 				[(ngModel)]="password">
 			<button type="button" class="mostrar-password" [attr.aria-label]="mostrarPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'" (click)="mostrarPassword = !mostrarPassword">
@@ -45,8 +46,8 @@
 	<form *ngIf="vista === 'solicitar'" (ngSubmit)="solicitarRecuperacion()">
 		<div class="titulo">Recuperar contraseña</div>
 		<p class="descripcion-recuperacion">Te enviaremos un enlace de un solo uso, válido durante 30 minutos.</p>
-		<input type="text" name="usuarioRecuperacion" placeholder="Usuario" autocomplete="username" [(ngModel)]="usuario">
-		<input type="email" name="correoRecuperacion" placeholder="Correo electrónico" autocomplete="email" [(ngModel)]="correoRecuperacion">
+		<input [class.campo-obligatorio-pendiente]="mostrarObligatorios && !usuario.trim()" type="text" name="usuarioRecuperacion" placeholder="Usuario" autocomplete="username" [(ngModel)]="usuario">
+		<input [class.campo-obligatorio-pendiente]="mostrarObligatorios && !correoRecuperacion.trim()" type="email" name="correoRecuperacion" placeholder="Correo electrónico" autocomplete="email" [(ngModel)]="correoRecuperacion">
 		<p *ngIf="mensajeError" class="mensaje-error" role="alert">{{ mensajeError }}</p>
 		<p *ngIf="mensajeExito" class="mensaje-exito" role="status">{{ mensajeExito }}</p>
 		<button type="submit" [disabled]="procesandoRecuperacion">{{ procesandoRecuperacion ? 'Enviando…' : 'Enviar enlace' }}</button>
@@ -56,8 +57,8 @@
 	<form *ngIf="vista === 'restablecer'" (ngSubmit)="restablecerPassword()">
 		<div class="titulo">Nueva contraseña</div>
 		<p class="descripcion-recuperacion">Utiliza al menos 8 caracteres, con mayúscula, minúscula y número.</p>
-		<input type="password" name="nuevaPassword" placeholder="Nueva contraseña" autocomplete="new-password" [(ngModel)]="nuevaPassword">
-		<input type="password" name="confirmarPassword" placeholder="Confirmar contraseña" autocomplete="new-password" [(ngModel)]="confirmarPassword">
+		<input [class.campo-obligatorio-pendiente]="mostrarObligatorios && !nuevaPassword" type="password" name="nuevaPassword" placeholder="Nueva contraseña" autocomplete="new-password" [(ngModel)]="nuevaPassword">
+		<input [class.campo-obligatorio-pendiente]="mostrarObligatorios && !confirmarPassword" type="password" name="confirmarPassword" placeholder="Confirmar contraseña" autocomplete="new-password" [(ngModel)]="confirmarPassword">
 		<p *ngIf="mensajeError" class="mensaje-error" role="alert">{{ mensajeError }}</p>
 		<button type="submit" [disabled]="procesandoRecuperacion">{{ procesandoRecuperacion ? 'Actualizando…' : 'Actualizar contraseña' }}</button>
 		<button type="button" class="boton-secundario" (click)="volverAlAcceso()">Cancelar</button>

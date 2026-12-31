@@ -14,12 +14,12 @@ import { BarraAcciones } from '../../../directives/barraAcciones/barraAcciones';
 export class CatalogoGestion implements OnInit{mostrarObligatorios=false;
   private readonly blobs = new BlobUrlUtil();
   moduloOrigen:'productos'|'servicios'='productos';
-  vista:'configuracion'|'qr'|'preview'='configuracion';config:CatalogoConfiguracion={publicado:false,permitirDomicilio:false,tokenGeneral:'',alias:'',empresaConImagen:false};posiciones:CatalogoPosicion[]=[];posicion:CatalogoPosicion=this.vacia();mensaje='';
+  vista:'configuracion'|'qr'|'preview'='configuracion';config:CatalogoConfiguracion={publicado:false,permitirDomicilio:false,tokenGeneral:'',alias:'',empresaConImagen:false};posiciones:CatalogoPosicion[]=[];posicion:CatalogoPosicion=this.vacia();
   constructor(private catalogo:CatalogoService,private router:Router,private route:ActivatedRoute){}
   ngOnInit(){this.moduloOrigen=this.route.snapshot.data['moduloOrigen']==='servicios'?'servicios':'productos';this.cargar();}
-  cargar(){this.catalogo.configuracion().subscribe({next:c=>this.config=c,error:e=>this.mensaje=this.textoError(e)});this.catalogo.posiciones().subscribe({next:p=>this.posiciones=p});}
-  guardarConfig(){this.mensaje='';this.catalogo.configurar(this.config).subscribe({next:c=>{this.config=c;this.mensaje='Configuración guardada.';},error:e=>this.mensaje=this.textoError(e)});}
-  guardarPosicion(){this.mostrarObligatorios=true;if(!this.posicion.capUbi?.trim()||!(this.posicion.capFil>=1)||!(this.posicion.capCol>=1)){avisarCamposObligatorios();return;}this.catalogo.guardarPosicion(this.posicion).subscribe({next:()=>{this.posicion=this.vacia();this.mostrarObligatorios=false;this.cargar();},error:e=>this.mensaje=this.textoError(e)});}
+  cargar(){this.catalogo.configuracion().subscribe({next:c=>this.config=c,error:e=>avisarAplicacion(this.textoError(e))});this.catalogo.posiciones().subscribe({next:p=>this.posiciones=p});}
+  guardarConfig(){this.catalogo.configurar(this.config).subscribe({next:c=>{this.config=c;avisarAplicacion('Configuración guardada.');},error:e=>avisarAplicacion(this.textoError(e))});}
+  guardarPosicion(){this.mostrarObligatorios=true;if(!this.posicion.capUbi.trim()||!(this.posicion.capFil>=1)||!(this.posicion.capCol>=1)){avisarCamposObligatorios();return;}this.catalogo.guardarPosicion(this.posicion).subscribe({next:()=>{this.posicion=this.vacia();this.mostrarObligatorios=false;this.cargar();},error:e=>avisarAplicacion(this.textoError(e))});}
   editar(p:CatalogoPosicion){this.posicion={...p};}
   async regenerar(p:CatalogoPosicion){if(!await confirmarAplicacion('El QR anterior dejará de funcionar. ¿Desea continuar?',true))return;this.catalogo.regenerar(p.capId!).subscribe(()=>this.cargar());}
   descargar(p:CatalogoPosicion){this.catalogo.qr(p).subscribe(blob=>this.blobs.descargar(blob,`qr-${p.capUbi.replace(/[^a-z0-9]+/gi,'-')}.png`));}
