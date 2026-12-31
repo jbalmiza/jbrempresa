@@ -24,8 +24,8 @@ public class DocumentoCompraService {
  private final ProductoRepository productos; private final ServicioRepository servicios;
  private final DocumentoVentaRepository ventas; private final DocumentoVentaDetalleRepository ventaLineas;
  @jakarta.persistence.PersistenceContext private jakarta.persistence.EntityManager em;
- private final ObjectMapper json; private final InventarioService inventario;
- public DocumentoCompraService(CompraRepository compras,CompraDetalleRepository lineas,CompraMovimientoRepository movimientos,ContextoOperacion contexto,AccesoPerfilService permisos,PersonaRepository personas,ProductoRepository productos,ServicioRepository servicios,DocumentoVentaRepository ventas,DocumentoVentaDetalleRepository ventaLineas,ObjectMapper json,InventarioService inventario){
+ private final ObjectMapper json; private final InventarioService inventario; private final ComponenteRepository componentes;
+ public DocumentoCompraService(CompraRepository compras,CompraDetalleRepository lineas,CompraMovimientoRepository movimientos,ContextoOperacion contexto,AccesoPerfilService permisos,PersonaRepository personas,ProductoRepository productos,ServicioRepository servicios,DocumentoVentaRepository ventas,DocumentoVentaDetalleRepository ventaLineas,ObjectMapper json,InventarioService inventario,ComponenteRepository componentes){this.componentes=componentes;
   this.compras=compras;this.lineas=lineas;this.movimientos=movimientos;this.contexto=contexto;this.permisos=permisos;this.personas=personas;this.productos=productos;this.servicios=servicios;this.ventas=ventas;this.ventaLineas=ventaLineas;this.json=json;this.inventario=inventario;
  }
  private void autorizar(){if(!permisos.permite(contexto.usuarioActual(),"COMPRAS"))throw new ResponseStatusException(HttpStatus.FORBIDDEN,"Acceso a Compras no permitido.");}
@@ -44,8 +44,9 @@ public class DocumentoCompraService {
   if("FAC".equals(t)&&(e.numeroProveedor()==null||e.numeroProveedor().isBlank()))throw error("El número de factura del proveedor es obligatorio.");
   validarNumeroFactura(c);
   List<CompraDetalle> nuevas=new ArrayList<>();for(Linea l:e.detalles()){
-   if((l.proId()==null)==(l.serId()==null))throw error("Seleccione un producto o un servicio por línea.");CompraDetalle d=new CompraDetalle();
+   if(java.util.stream.Stream.of(l.proId(),l.serId(),l.cmpId()).filter(Objects::nonNull).count()!=1)throw error("Seleccione un producto, un servicio o un componente por línea.");CompraDetalle d=new CompraDetalle();
    if(l.proId()!=null){var p=productos.findByEmpIdAndProIdAndProActTrue(c.getEmpId(),l.proId()).filter(v->!"B".equals(v.getProTipMov())).orElseThrow(()->error("Producto no válido."));d.setProId(p.getProId());d.setNombre(p.getProNom());}
+   else if(l.cmpId()!=null){var p=componentes.findByEmpIdAndCmpIdAndCmpActTrue(c.getEmpId(),l.cmpId()).filter(v->!"B".equals(v.getCmpTipMov())).orElseThrow(()->error("Componente no válido."));d.setCmpId(p.getCmpId());d.setNombre(p.getCmpNom());}
    else{var p=servicios.findByEmpIdAndSerIdAndSerActTrue(c.getEmpId(),l.serId()).filter(v->!"B".equals(v.getSerTipMov())).orElseThrow(()->error("Servicio no válido."));d.setSerId(p.getSerId());d.setNombre(p.getSerNom());}
    d.setObservaciones(l.observaciones());d.setComDetCan(l.cantidad());d.setComDetPre(l.precio());d.setComDetDes(l.descuento());d.setComDetIva(l.iva());nuevas.add(d);
   }
@@ -70,6 +71,8 @@ public class DocumentoCompraService {
  private Map<Long,Integer> cantidadesRecibidas(Compra c){Map<Long,Integer> r=new HashMap<>();for(Compra a:relacionadas(c))if("ALB".equals(a.getTipo())&&Objects.equals(a.getOrigenId(),c.getComId()))for(CompraDetalle d:cargar(a).getDetalles())if(d.getOrigenLineaId()!=null)r.merge(d.getOrigenLineaId(),d.getComDetCan(),Integer::sum);return r;}
  // Entrada de stock en el producto o componente propio elegido para la línea recibida; sin destino no se mueve stock.
  private InventarioService.Consumo entradaRecepcion(Compra c,CompraDetalle d,RecepcionLinea l){
+  // Una línea de componente entra siempre en el stock de ese componente.
+  if(d.getCmpId()!=null){inventario.validarDestino(c.getEmpId(),InventarioService.COMPONENTE,d.getCmpId());return new InventarioService.Consumo(InventarioService.COMPONENTE,d.getCmpId(),BigDecimal.valueOf(l.cantidad()));}
   if(l.productoDestinoId()!=null&&l.componenteDestinoId()!=null)throw error("Elija un único destino de stock por línea.");
   if(l.productoDestinoId()==null&&l.componenteDestinoId()==null)return null;
   if(d.getProId()==null)throw error("Un servicio no genera entrada de stock.");
@@ -78,7 +81,7 @@ public class DocumentoCompraService {
   return new InventarioService.Consumo(clase,destino,BigDecimal.valueOf(l.cantidad()));
  }
  public Compra recibir(Long id,Recepcion e){Compra c=obtener(id);activo(c);if(!"PED".equals(c.getTipo()))throw error("Solo se reciben pedidos.");Map<Long,Integer> recibidas=cantidadesRecibidas(c);Set<Long> ids=new HashSet<>();Compra a=derivado(c,"ALB");a.setFecha(e.fecha());a.setNumeroProveedor(e.numeroProveedor());a.setEstado("RECIBIDO");List<CompraDetalle> nuevas=new ArrayList<>();List<InventarioService.Consumo> entradas=new ArrayList<>();
-  for(RecepcionLinea l:e.lineas()){if(!ids.add(l.lineaId()))throw error("Línea repetida.");CompraDetalle d=c.getDetalles().stream().filter(v->v.getComDetId().equals(l.lineaId())).findFirst().orElseThrow(()->error("Línea ajena al pedido."));int pendiente=d.getComDetCan()-recibidas.getOrDefault(d.getComDetId(),0);if(l.cantidad()>pendiente)throw error("La cantidad supera lo pendiente de recibir.");CompraDetalle n=copiar(d);n.setComDetCan(l.cantidad());n.setProductoDestinoId(l.productoDestinoId());n.setComponenteDestinoId(l.componenteDestinoId());InventarioService.Consumo entrada=entradaRecepcion(c,d,l);if(entrada!=null)entradas.add(entrada);nuevas.add(n);recibidas.merge(d.getComDetId(),l.cantidad(),Integer::sum);}
+  for(RecepcionLinea l:e.lineas()){if(!ids.add(l.lineaId()))throw error("Línea repetida.");CompraDetalle d=c.getDetalles().stream().filter(v->v.getComDetId().equals(l.lineaId())).findFirst().orElseThrow(()->error("Línea ajena al pedido."));int pendiente=d.getComDetCan()-recibidas.getOrDefault(d.getComDetId(),0);if(l.cantidad()>pendiente)throw error("La cantidad supera lo pendiente de recibir.");CompraDetalle n=copiar(d);n.setComDetCan(l.cantidad());n.setProductoDestinoId(l.productoDestinoId());n.setComponenteDestinoId(d.getCmpId()!=null?d.getCmpId():l.componenteDestinoId());InventarioService.Consumo entrada=entradaRecepcion(c,d,l);if(entrada!=null)entradas.add(entrada);nuevas.add(n);recibidas.merge(d.getComDetId(),l.cantidad(),Integer::sum);}
   a.setDetalles(nuevas);persistir(a,"RECEPCION","Entrega parcial o completa del pedido "+c.getNumero());inventario.registrarRecepcion(c.getEmpId(),a.getComId(),a.getNumero(),entradas,contexto.nombreUsuario());c.setEstado(c.getDetalles().stream().allMatch(d->recibidas.getOrDefault(d.getComDetId(),0).equals(d.getComDetCan()))?"RECIBIDO":"PARCIAL");persistir(c,"RECEPCION","Recepción registrada: "+a.getNumero());return a;
  }
  public Compra facturar(Factura e){autorizar();List<Long> ids=e.albaranes().stream().distinct().sorted().toList();if(ids.size()!=e.albaranes().size())throw error("Albarán repetido.");List<Compra> albs=ids.stream().map(this::obtener).toList();Compra primero=albs.get(0);for(Compra a:albs){activo(a);if(!"ALB".equals(a.getTipo())||!mismoProveedor(primero,a))throw error("Seleccione albaranes del mismo proveedor.");if(relacionadas(a).stream().anyMatch(f->f.getAlbaranes().contains(a.getComId())))throw error("Un albarán ya está facturado.");}

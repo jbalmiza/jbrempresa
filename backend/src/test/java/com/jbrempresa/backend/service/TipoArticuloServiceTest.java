@@ -21,7 +21,7 @@ class TipoArticuloServiceTest {
     private final LocalDateTime fecha = LocalDateTime.of(2026, 9, 28, 12, 0);
 
     @Test
-    void altaCreaBaseActivaYVisibleConDiezEuros() {
+    void altaCreaBaseActivaOcultaConDiezEuros() {
         TipoArticulo entrada = new TipoArticulo();
         entrada.setNombre("PIZZAS");
         when(tipos.findByEmpIdAndClaseAndNombreIgnoreCase(1L, "PRODUCTO", "PIZZAS")).thenReturn(List.of());
@@ -36,7 +36,7 @@ class TipoArticuloServiceTest {
             assertThat(base.getProNom()).isEqualTo("Pizza Base");
             assertThat(base.getProTipPro()).isEqualTo("PIZZAS");
             assertThat(base.getProPreFin()).isEqualByComparingTo("10.00");
-            assertThat(base.getProVisCat()).isTrue();
+            assertThat(base.getProVisCat()).isFalse();
             assertThat(base.getProOrdCat()).isEqualTo(1);
             base.setProId(300L);
             return base;

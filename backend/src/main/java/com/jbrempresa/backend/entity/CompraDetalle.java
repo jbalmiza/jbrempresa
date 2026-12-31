@@ -11,6 +11,9 @@ public class CompraDetalle {
     public Long getOrigenLineaId(){return origenLineaId;} public void setOrigenLineaId(Long v){origenLineaId=v;}
     @Column(name="producto_destino_id") private Long productoDestinoId;
     public Long getProductoDestinoId(){return productoDestinoId;} public void setProductoDestinoId(Long v){productoDestinoId=v;}
+    // Línea de compra de un componente (alternativa a producto o servicio); al recibirse entra en su stock.
+    @Column(name="cmp_id") private Long cmpId;
+    public Long getCmpId(){return cmpId;} public void setCmpId(Long v){cmpId=v;}
     @Column(name="componente_destino_id") private Long componenteDestinoId;
     public Long getComponenteDestinoId(){return componenteDestinoId;} public void setComponenteDestinoId(Long v){componenteDestinoId=v;}
     @Id @GeneratedValue(strategy=GenerationType.IDENTITY)

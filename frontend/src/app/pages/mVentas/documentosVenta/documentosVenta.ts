@@ -65,6 +65,8 @@ export class DocumentosVenta {
  private pdfRegistro=inject(DocumentoRegistroPdfService);
  private componenteService=inject(ComponenteService);
  componentesDestino: Componente[] = [];
+ // En Compras las líneas pueden ser componentes; su referencia en el editor se desplaza para no coincidir con productos.
+ private static readonly REF_COMPONENTE = 1_000_000_000;
  get documentoImprimible():DocumentoVenta|null {
   if(this.registroEmpleado||this.operacionCompra)return null;
   if(this.vista==='tabla')return this.seleccionado?.dovId?this.seleccionado:null;
@@ -302,7 +304,7 @@ export class DocumentosVenta {
       ...this.seleccionado,
       detalles: (this.seleccionado.detalles || []).map((l) => ({
         ...l,
-        referencia: l.dvdTipLin === 'S' ? -(l.serId || 0) : l.proId || 0,
+        referencia: l.dvdTipLin === 'S' ? -(l.serId || 0) : l.dvdTipLin === 'C' ? DocumentosVenta.REF_COMPONENTE + (l.cmpId || 0) : l.proId || 0,
       })),
     };
     this.vista = 'registro';
@@ -315,7 +317,7 @@ export class DocumentosVenta {
       avisarAplicacion((this.esCompra?'Proveedor':'Cliente')+' y al menos una línea son obligatorios.');
       return;
     }
-    if (this.documento.detalles.some((linea) => !linea.dvdTipLin || (!linea.proId && !linea.serId))) {
+    if (this.documento.detalles.some((linea) => !linea.dvdTipLin || (!linea.proId && !linea.serId && !linea.cmpId))) {
       avisarAplicacion('Seleccione un producto o servicio en todas las líneas.');
       return;
     }
@@ -399,6 +401,7 @@ export class DocumentosVenta {
     l.dvdTipLin = c.tipo;
     l.proId = c.tipo === 'P' ? c.id : null;
     l.serId = c.tipo === 'S' ? c.id : null;
+    l.cmpId = c.tipo === 'C' ? c.id : null;
     l.dvdNom = c.nombre;
     l.dvdPre = c.precio;
     l.dvdDes = c.descuento;
@@ -448,6 +451,10 @@ export class DocumentosVenta {
       this.productos = r;
       this.construirConceptos();
     },error:(e)=>this.error(e)});
+    if (this.esCompra) this.componenteService.listar().subscribe({next:(r) => {
+      this.componentesDestino = r.filter((c) => c.cmpTipMov !== 'B');
+      this.construirConceptos();
+    },error:(e)=>this.error(e)});
     this.servicioService.consultar().subscribe({next:(r) => {
       this.servicios = r;
       this.construirConceptos();
@@ -481,6 +488,17 @@ export class DocumentosVenta {
           iva: s.serPreIva || 0,
           duracion: s.serDurMin,
         })),
+      ...(this.esCompra ? this.componentesDestino : []).map((c) => ({
+        ref: DocumentosVenta.REF_COMPONENTE + c.cmpId,
+        tipo: 'C',
+        id: c.cmpId,
+        etiqueta: `Componente · ${c.cmpNom}${c.cmpUniMed ? ' (' + c.cmpUniMed + ')' : ''}`,
+        nombre: c.cmpNom,
+        precio: 0,
+        descuento: 0,
+        iva: c.cmpIva || 0,
+        duracion: 0,
+      })),
     ];
   }
   private vacio(): DocumentoVenta {

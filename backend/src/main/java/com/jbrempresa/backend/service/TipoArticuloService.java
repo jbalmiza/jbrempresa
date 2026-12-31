@@ -108,7 +108,8 @@ public class TipoArticuloService {
         base.setProStoMin(0);
         base.setProConSto(false);
         base.setProUniMed("unidad");
-        base.setProVisCat(true);
+        // La Base nace oculta en el catálogo; cada empresa decide si la publica.
+        base.setProVisCat(false);
         base.setProOrdCat(1);
         base.setProCauMov("Alta automática del producto Base del tipo " + tipo.getNombre());
         return productoService.guardar(empresa, usuario, base);

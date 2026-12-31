@@ -1,9 +1,10 @@
 export interface DocumentoVentaDetalle {
   dvdId: number;
   dovId: number;
-  dvdTipLin: '' | 'P' | 'S';
+  dvdTipLin: '' | 'P' | 'S' | 'C';
   proId: number | null;
   serId: number | null;
+  cmpId?: number | null;
   dvdNom: string;
   dvdObs?: string;
   dvdCan: number;
